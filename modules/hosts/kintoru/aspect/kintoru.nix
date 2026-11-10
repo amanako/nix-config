@@ -31,9 +31,17 @@
 
     packageChannels.forgejo = "nixpkgs";
 
-    nixos = {host, ...}: let
+    nixos = {
+      host,
+      pkgs,
+      ...
+    }: let
       cfg = host.settings.security.pi-hole-dhcp;
     in {
+      environment.systemPackages = with pkgs; [
+        pup
+        jq
+      ];
       networking.dhcpcd.extraConfig = ''
         interface end0
         static ip_address=${cfg.address}/24
