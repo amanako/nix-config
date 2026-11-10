@@ -40,8 +40,8 @@ test host=hostname:
 
 # Run disko configuration for a host, defaults to current host
 [group('packages')]
-disko host=hostname:
-    nix --accept-flake-config run .#diskoScripts.{{ host }}
+disko host=hostname *args:
+    nix --accept-flake-config run .#diskoScripts.{{ host }} -- {{ args }}
 
 # Build a raw SD card image for a host, defaults to current host
 [group('packages')]
