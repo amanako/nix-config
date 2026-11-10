@@ -71,7 +71,7 @@ in {
       den.aspects.extra.nix-utils.nix-index-database
       den.aspects.extra.gaming.optimizations
       den.aspects.extra.gaming.steam
-      den.aspects.extra.gaming.lutris
+      den.aspects.extra.gaming.lutris.gamescope
       den.aspects.extra.gaming.unstable-packages
       den.aspects.dev.terminal.vix
 
