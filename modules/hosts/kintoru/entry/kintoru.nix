@@ -27,8 +27,12 @@
         ];
 
         forgejo.user = "git";
-        forgejo-serve.domain = "kintoru.tail729600.ts.net";
         book-library.path = "/srv/library";
+
+        tailscale-serve = {
+          forgejo.domain = "kintoru.tail729600.ts.net";
+          pi-hole.domain = "kintoru.tail729600.ts.net";
+        };
       };
 
       security = {
@@ -39,7 +43,6 @@
             "https://big.oisd.nl"
           ];
         };
-        pi-hole-serve.domain = "kintoru.tail729600.ts.net";
         pi-hole-dhcp = {
           address = "192.168.100.81";
           router = "192.168.100.1";

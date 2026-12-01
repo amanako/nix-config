@@ -11,22 +11,21 @@
 
       den.aspects.core.nix.common
       den.aspects.core.nix.lix
-      den.aspects.sys.harmonia-serve
 
       den.aspects.security.ssh
       den.aspects.security.tailscale
       den.aspects.security.tailscale.authkey-sops
       den.aspects.security.pi-hole-dhcp
-      den.aspects.security.pi-hole-serve
 
-      den.aspects.sys.grafana-serve
       den.aspects.sys.node-exporter
       den.aspects.sys.prometheus
 
-      den.aspects.sys.syncthing-serve
-      den.aspects.sys.calibre-web-serve
-
-      den.aspects.sys.forgejo-serve
+      den.aspects.sys.tailscale-serve.pi-hole
+      den.aspects.sys.tailscale-serve.harmonia
+      den.aspects.sys.tailscale-serve.syncthing
+      den.aspects.sys.tailscale-serve.calibre-web
+      den.aspects.sys.tailscale-serve.grafana
+      den.aspects.sys.tailscale-serve.forgejo
     ];
 
     packageChannels.forgejo = "nixpkgs";

@@ -12,6 +12,10 @@ in {
   den.aspects.security.tailscale = {
     description = "The easiest, most secure way to use WireGuard and 2FA.";
 
+    includes = [
+      den.aspects.security.tailscale._exposure-collector
+    ];
+
     hostSettings = {host, ...}: {
       exitNode = let
         isServer = host: (host |> lib.attrByPath ["settings" "core" "hardware" "deviceType"] "") == "server";
