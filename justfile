@@ -38,6 +38,11 @@ test host=hostname:
     just fwrite
     nh os test --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
 
+# Copy persisted state into the persistent dir for a host, defaults to current host
+[group('config')]
+migrate host=hostname *args:
+    nix --accept-flake-config run .#persist-migrate -- {{ host }} {{ args }}
+
 # Run disko configuration for a host, defaults to current host
 [group('packages')]
 disko host=hostname *args:
