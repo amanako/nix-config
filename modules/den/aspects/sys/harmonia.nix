@@ -9,25 +9,18 @@
     types
     ;
 in {
-  den.aspects.core.nix.harmonia = {
+  den.aspects.sys.harmonia = {
     description = ''
-      Serve this host's /nix/store as a signed Harmonia binary cache, reachable
-      at `settings.endpoint` (default: the host's Tailscale Serve URL). Also
-      registers that cache as a substituter for every machine evaluating this
-      flake (client wiring lives in the `flake-file.nixConfig` above).
+      Serve this host's /nix/store as a signed Harmonia binary cache. Pair with
+      `sys.harmonia-serve` to expose it over the tailnet via Tailscale Serve.
 
-      Use over Tailscale Serve rather than a raw LAN port: Serve terminates TLS
-      with an auto-issued *.ts.net certificate and is reachable from anywhere on
-      the tailnet, so subscribers need no VPN-specific firewall rules. For a
-      publicly reachable cache, replace Serve with Funnel and set `serve = false`.
-
-      narinfo signatures guarantee integrity, so Transport security is provided
+      narinfo signatures guarantee integrity, so transport security is provided
       end-to-end by Tailscale's WireGuard (or by Serve's TLS) and this cache is
       therefore trusted by `extra-trusted-public-keys`.
     '';
 
     includes = [
-      den.aspects.security.tailscale
+      den.aspects.security.sops-host
     ];
 
     hostSettings = {host, ...}:
@@ -65,16 +58,6 @@ in {
             Substituter priority. Lower wins: cache.nixos.org advertises 40 and
             amanako.cachix.org 10, so 5 makes this cache preferred while a miss
             still falls through to the others.
-          '';
-        };
-
-        serve = mkOption {
-          type = types.bool;
-          default = true;
-          description = ''
-            Expose the cache via Tailscale Serve (tailnet-only). Set to false when
-            fronting it another way, e.g. `tailscale funnel` for a publicly
-            reachable cache.
           '';
         };
       }
@@ -116,7 +99,7 @@ in {
       host,
       ...
     }: let
-      cfg = host.settings.core.nix.harmonia;
+      cfg = host.settings.sys.harmonia;
     in {
       sops.secrets.harmonia-key = {
         key = "key";
@@ -143,30 +126,6 @@ in {
             inherit (cfg.gc) ensureFree deleteOlderThan;
           };
         };
-
-      # Harmonia listens on [::]:port (systemd socket activation). Only expose
-      # it on the tailnet, not the LAN or the world.
-      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [cfg.port];
-
-      systemd.services.tailscale-serve-harmonia = lib.mkIf cfg.serve {
-        description = "Expose the Harmonia cache via Tailscale Serve";
-        after = ["tailscaled.service"];
-        requires = ["tailscaled.service"];
-        wantedBy = ["multi-user.target"];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          Restart = "on-failure";
-          RestartSec = "10s";
-          TimeoutStartSec = "30s";
-          # Raw TCP forwarder: this is *not* TLS-terminated by Serve (TLS is
-          # only offered on 443/8443/10000, which are taken by Grafana and
-          # Pi-hole). Harmonia is still only reachable over the tailnet, and
-          # Tailscale's WireGuard encrypts it, so the substituter URL stays
-          # plain http://.
-          ExecStart = "${lib.getExe' config.services.tailscale.package "tailscale"} serve --yes --bg --tcp=8080 tcp://127.0.0.1:${toString cfg.port}";
-        };
-      };
     };
   };
 }

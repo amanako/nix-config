@@ -11,7 +11,7 @@
 
       den.aspects.core.nix.common
       den.aspects.core.nix.lix
-      den.aspects.core.nix.harmonia
+      den.aspects.sys.harmonia-serve
 
       den.aspects.security.ssh
       den.aspects.security.tailscale
