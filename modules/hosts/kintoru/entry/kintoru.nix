@@ -29,7 +29,7 @@
         forgejo.user = "git";
         book-library.path = "/srv/library";
 
-        tailscale-serve = {
+        tailscale-exposure = {
           forgejo.domain = "kintoru.tail729600.ts.net";
           pi-hole.domain = "kintoru.tail729600.ts.net";
         };

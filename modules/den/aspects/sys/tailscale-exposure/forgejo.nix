@@ -1,14 +1,12 @@
 {
   den,
   lib,
-  mkTailscaleServe,
+  mkTailscaleExposure,
   ...
 }: {
-  den.aspects.sys.tailscale-serve.forgejo = mkTailscaleServe {
+  den.aspects.sys.tailscale-exposure.forgejo = mkTailscaleExposure {
     name = "forgejo";
-    description = "Expose forgejo over the tailnet via Tailscale serve.";
     includes = [
-      den.aspects.security.tailscale
       den.aspects.core.hardware
       den.aspects.sys.forgejo
     ];
@@ -57,6 +55,7 @@
       portSuffix = lib.optionalString (cfg.port != 443) ":${toString cfg.port}";
       isServer = host.settings.core.hardware.deviceType == "server";
     in
+      lib.recursiveUpdate
       {
         services.forgejo.settings = {
           session = {
@@ -74,12 +73,12 @@
           };
         };
       }
-      // lib.optionalAttrs isServer {
+      (lib.optionalAttrs isServer {
         networking.firewall.interfaces.tailscale0.allowedTCPPorts = [2222];
         services.forgejo.settings.server = {
           START_SSH_SERVER = true;
           SSH_PORT = 2222;
         };
-      };
+      });
   };
 }

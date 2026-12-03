@@ -138,6 +138,9 @@ auto-generates into the `user.settings` / `host.settings` namespace. See
 **decoupled from consumption** (any aspect can read any `settings.<path>`), and
 how it differs from quirks.
 
+For the Tailscale Serve/Funnel exposure helpers and their settings, see
+[tailscale-exposure.md](tailscale-exposure.md).
+
 ## Secure boot setup
 
 After rebuilding, extra steps are needed to enable secure boot.

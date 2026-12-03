@@ -1,7 +1,7 @@
 {
   den,
   lib,
-  mkTailscaleServe,
+  mkTailscaleExposure,
   ...
 }: let
   inherit
@@ -10,13 +10,9 @@
     types
     ;
 in {
-  den.aspects.sys.tailscale-serve.syncthing = mkTailscaleServe {
+  den.aspects.sys.tailscale-exposure.syncthing = mkTailscaleExposure {
     name = "syncthing";
-    description = "Expose the Syncthing web UI over the tailnet via Tailscale Serve.";
-    includes = [
-      den.aspects.security.tailscale
-      den.aspects.sys.syncthing.book-serve
-    ];
+    includes = [den.aspects.sys.syncthing.book-serve];
     port = 8445;
     localPort = {cfg, ...}: cfg.listenPort;
     openFirewall = true;

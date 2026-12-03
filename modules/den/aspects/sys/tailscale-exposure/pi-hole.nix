@@ -1,7 +1,7 @@
 {
   den,
   lib,
-  mkTailscaleServe,
+  mkTailscaleExposure,
   ...
 }: let
   inherit
@@ -10,14 +10,9 @@
     types
     ;
 in {
-  den.aspects.sys.tailscale-serve.pi-hole = mkTailscaleServe {
+  den.aspects.sys.tailscale-exposure.pi-hole = mkTailscaleExposure {
     name = "pi-hole";
-    serviceName = "tailscale-serve-pihole";
-    description = "Expose the Pi-hole web interface over the tailnet via Tailscale Serve with an automatically issued certificate.";
-    includes = [
-      den.aspects.security.tailscale
-      den.aspects.security.pi-hole
-    ];
+    includes = [den.aspects.security.pi-hole];
     port = 8443;
     localPort = {host, ...}: host.settings.security.pi-hole.webPort;
     openFirewall = true;

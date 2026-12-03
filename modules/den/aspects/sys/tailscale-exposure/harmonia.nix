@@ -1,15 +1,11 @@
 {
   den,
-  mkTailscaleServe,
+  mkTailscaleExposure,
   ...
 }: {
-  den.aspects.sys.tailscale-serve.harmonia = mkTailscaleServe {
+  den.aspects.sys.tailscale-exposure.harmonia = mkTailscaleExposure {
     name = "harmonia";
-    description = "Expose the Harmonia binary cache over the tailnet via Tailscale Serve.";
-    includes = [
-      den.aspects.security.tailscale
-      den.aspects.sys.harmonia
-    ];
+    includes = [den.aspects.sys.harmonia];
     port = 8080;
     proto = "tcp";
     # Raw TCP forwarder: this is *not* TLS-terminated by Serve (TLS is only

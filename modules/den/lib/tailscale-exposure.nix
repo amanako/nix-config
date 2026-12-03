@@ -1,5 +1,5 @@
-{lib, ...}: let
-  mkTailscaleExposure = import ../../../lib/tailscale-exposure.nix lib;
+{den, lib, ...}: let
+  mkTailscaleExposure = import ../../../lib/tailscale-exposure.nix lib den;
 
   mkTailscaleServe = args: mkTailscaleExposure (args // {mode = "serve";});
   mkTailscaleFunnel = args: mkTailscaleExposure (args // {mode = "funnel";});
