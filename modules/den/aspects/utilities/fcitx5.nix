@@ -24,12 +24,12 @@
         enable = true;
         type = "fcitx5";
 
-        # Suppress some warnings
-        fcitx5.waylandFrontend = true;
-
-        fcitx5.settings =
-          fcitx5Settings
-          |> lib.foldl' lib.recursiveUpdate {};
+        fcitx5 =
+          {waylandFrontend = true;}
+          // (
+            fcitx5Settings
+            |> lib.foldl' lib.recursiveUpdate {}
+          );
       };
     };
   };
