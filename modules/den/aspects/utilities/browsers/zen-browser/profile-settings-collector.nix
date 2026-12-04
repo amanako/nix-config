@@ -15,11 +15,8 @@
 
     hm = {
       zenProfileSettings,
-      zenSearchEngines,
       user,
       lib,
-      pkgs,
-      inputs',
       config,
       ...
     }: let
@@ -27,14 +24,6 @@
     in {
       programs.zen-browser.profiles.${cfg.profileName} =
         zenProfileSettings
-        # Handle function by providing required lambda parameters
-        # Handle as static aspects otherwise
-        |> map (
-          settingAspect:
-            if builtins.isFunction settingAspect
-            then settingAspect {inherit pkgs lib inputs' zenSearchEngines;}
-            else settingAspect
-        )
         |> lib.foldl lib.recursiveUpdate {}
         |> lib.recursiveUpdate
         {
