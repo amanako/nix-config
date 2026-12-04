@@ -4,45 +4,18 @@
       den.aspects.utilities.fcitx5
     ];
 
-    # Reference: https://wiki.nixos.org/wiki/Fcitx5#Configuration
     fcitx5Settings = {pkgs, ...}: {
       addons = with pkgs; [
         fcitx5-gtk
       ];
 
+      groups = [
+        "srCyrillic"
+        "srLatin"
+        "default"
+      ];
+
       settings = {
-        inputMethod = {
-          # Niri does not let fcitx5 change the compositor XKB layout (only GNOME/KDE can), so the real keymap stays us.
-          # Fcitx5's keyboard engine only does its own keycode→keysym translation when the current IM's layout differs from the group's Default Layout;
-          # Otherwise it "uses system one" and passes niri's us keysyms through.
-          GroupOrder = {
-            "0" = "SR - Cyrilic";
-            "1" = "SR - Latin";
-            "2" = "Default";
-          };
-
-          "Groups/0" = {
-            Name = "SR - Cyrilic";
-            "Default Layout" = "us";
-            DefaultIM = "keyboard-rs-alternatequotes";
-          };
-          "Groups/0/Items/0".Name = "keyboard-rs-alternatequotes";
-
-          "Groups/1" = {
-            Name = "SR - Latin";
-            "Default Layout" = "us";
-            DefaultIM = "keyboard-rs-latinalternatequotes";
-          };
-          "Groups/1/Items/0".Name = "keyboard-rs-latinalternatequotes";
-
-          "Groups/2" = {
-            Name = "Default";
-            "Default Layout" = "us";
-            DefaultIM = "keyboard-us";
-          };
-          "Groups/2/Items/0".Name = "keyboard-us";
-        };
-
         globalOptions = {
           Behavior = {
             ActiveByDefault = true;
