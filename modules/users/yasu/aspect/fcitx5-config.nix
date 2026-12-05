@@ -1,17 +1,10 @@
 {den, ...}: {
   den.aspects.yasu.fcitx5-config = {
     includes = [
-      den.aspects.utilities.fcitx5
+      den.aspects.utilities.fcitx5.mozc
     ];
 
     # Reference: https://wiki.nixos.org/wiki/Fcitx5#Configuration
-    # Groups are selected from the catalog in fcitx5-settings-collector
-    fcitx5Settings = {pkgs, ...}: {
-      addons = with pkgs; [
-        fcitx5-gtk
-        fcitx5-mozc-ut
-      ];
-
     # Groups are selected from the catalog in settings-collector
     fcitx5Settings = {
       groups = [
