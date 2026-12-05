@@ -1,5 +1,5 @@
 {den, ...}: {
-  den.aspects.yasu.fcitx5 = {
+  den.aspects.yasu.fcitx5-config = {
     includes = [
       den.aspects.utilities.fcitx5
     ];
@@ -12,11 +12,12 @@
         fcitx5-mozc-ut
       ];
 
+    # Groups are selected from the catalog in settings-collector
+    fcitx5Settings = {
       groups = [
-        "default"
-        "jp"
-        "srLatin"
-        "srCyrillic"
+        "us"
+        "rs-latinalternatequotes"
+        "rs-alternatequotes"
       ];
 
       settings = {

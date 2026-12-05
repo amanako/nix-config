@@ -10,9 +10,9 @@
       ];
 
       groups = [
-        "srCyrillic"
-        "srLatin"
-        "default"
+        "rs-alternatequotes"
+        "rs-latinalternatequotes"
+        "us"
       ];
 
       settings = {
