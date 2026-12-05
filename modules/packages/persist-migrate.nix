@@ -1,5 +1,4 @@
-{inputs, ...}:
-{
+{inputs, ...}: {
   perSystem = {pkgs, ...}: let
     mkApp = name: backend:
       pkgs.writeShellApplication {

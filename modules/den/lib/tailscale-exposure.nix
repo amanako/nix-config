@@ -1,4 +1,8 @@
-{den, lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   mkTailscaleExposure = import ../../../lib/tailscale-exposure.nix lib den;
 
   mkTailscaleServe = args: mkTailscaleExposure (args // {mode = "serve";});
