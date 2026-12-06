@@ -26,7 +26,11 @@
           "kintoru:9100"
         ];
 
-        forgejo.user = "git";
+        forgejo = {
+          user = "git";
+          useLtsPackage = false;
+        };
+
         book-library.path = "/srv/library";
 
         tailscale-exposure = {

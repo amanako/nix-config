@@ -57,6 +57,26 @@
         example = "/var/forgejo";
         description = "Directory for keeping all persistent forgejo data.";
       };
+
+      useLtsPackage = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        example = false;
+        description = "Whether to use the default pkgs.forgejo-lts for the service. If false, uses pkgs.forgejo instead.";
+      };
+
+      disableRegistration = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        example = false;
+        description = ''
+          It isn’t the server or the admin CLI
+          Whether to disallow registration of new users.
+          When set to default of true, admin has to be created via the CLI, and users can be created from the web UI by admin, but can't register themselves.
+          With this option set to false, anyone who has access to the instance can create account effortlessly, via the web UI,
+          admin or not (first created user on web UI becomes admin).
+        '';
+      };
     };
 
     persistHost = {host, ...}: let
@@ -73,9 +93,13 @@
       ...
     }: let
       cfg = host.settings.sys.forgejo;
+      forgejoPackage =
+        if cfg.useLtsPackage
+        then pkgs.forgejo-lts
+        else pkgs.forgejo;
     in {
       # Interacting with instance via CLI.
-      environment.systemPackages = [pkgs.forgejo];
+      environment.systemPackages = [forgejoPackage];
 
       # Module system assertion fires if two users with the same name have different homes.
       # Temporary satisfy module system condition so the custom descriptive host assertion above fires instead.
@@ -92,9 +116,11 @@
 
       services.forgejo = {
         enable = true;
-        package = pkgs.forgejo;
+        package = forgejoPackage;
         inherit (cfg) user group;
         stateDir = cfg.persistDir;
+
+        settings.service.DISABLE_REGISTRATION = cfg.disableRegistration;
       };
     };
   };
