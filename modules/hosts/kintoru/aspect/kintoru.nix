@@ -19,9 +19,9 @@
 
       den.aspects.sys.node-exporter
       den.aspects.sys.prometheus
+      den.aspects.sys.cloudflared.forgejo
 
       den.aspects.sys.tailscale-exposure.calibre-web
-      den.aspects.sys.tailscale-exposure.forgejo
       den.aspects.sys.tailscale-exposure.grafana
       den.aspects.sys.tailscale-exposure.harmonia
       den.aspects.sys.tailscale-exposure.pi-hole

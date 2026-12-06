@@ -42,7 +42,7 @@ ASPECT_COMMENTS = {
     "core": "# boot, hardware, disks, nix, impermanence",
     "dev": "# editors, shells, tools, terminal",
     "security": "# gpg, sops, ssh",
-    "sys": "# system services: forgejo, grafana, prometheus, syncthing",
+    "sys": "# system services: forgejo, grafana, prometheus, syncthing, tailscale-exposure, cloudflared, calibre-web, pi-hole",
     "ui": "# bars, desktop-shells, launchers, niri, notifications, wallpaper-managers",
     "utilities": "# anki, browsers, mpv, pdf-viewers, terminal TUIs",
     "extra": "# opt-in: gaming, performance, stylix, nix-utils, bleeding-edge",

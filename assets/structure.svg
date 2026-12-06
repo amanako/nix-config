@@ -71,7 +71,7 @@
 <line x1="116.8" y1="316.0" x2="116.8" y2="336.0" stroke="#504945" stroke-width="1.2"/>
 <line x1="116.8" y1="326.0" x2="150.4" y2="326.0" stroke="#504945" stroke-width="1.2"/>
 <text x="150.4" y="331.0" fill="#ebdbb2">sys             </text>
-<text x="284.8" y="331.0" fill="#928374"># system services: forgejo, grafana, prometheus, syncthing</text>
+<text x="284.8" y="331.0" fill="#928374"># system services: forgejo, grafana, prometheus, syncthing, tailscale-exposure, cloudflared, calibre-web, pi-hole</text>
 <line x1="49.6" y1="336.0" x2="49.6" y2="356.0" stroke="#504945" stroke-width="1.2"/>
 <line x1="83.2" y1="336.0" x2="83.2" y2="356.0" stroke="#504945" stroke-width="1.2"/>
 <line x1="116.8" y1="336.0" x2="116.8" y2="356.0" stroke="#504945" stroke-width="1.2"/>
