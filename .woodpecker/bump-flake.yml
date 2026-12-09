@@ -86,7 +86,7 @@ steps:
         fi
         BRANCH=$(cat .branch)
         [ -f .flake-update-changes ] || : > .flake-update-changes
-        CHANGES=$(nix run nixpkgs#sed -- -e 's/\\/\\\\/g' -e 's/"/\\"/g' .flake-update-changes | nix run nixpkgs#gawk -- 'BEGIN{ORS=""} {printf "%s\\n", $0}')
+        CHANGES=$(sed -- -e 's/\\/\\\\/g' -e 's/"/\\"/g' .flake-update-changes | awk -- 'BEGIN{ORS=""} {printf "%s\\n", $0}')
         curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/pulls" \
           -H "Authorization: token $${GITEA_TOKEN}" \
           -H "Content-Type: application/json" \
