@@ -1429,6 +1429,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_25": {
+      "locked": {
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_3": {
       "locked": {
         "lastModified": 1795234589,
@@ -1758,6 +1774,7 @@
         "noctalia-shell": "noctalia-shell",
         "node-exporter-full": "node-exporter-full",
         "oravim-nvim": "oravim-nvim",
+        "sip-crawler": "sip-crawler",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
         "systems": "systems_5",
@@ -1789,9 +1806,27 @@
         "type": "github"
       }
     },
-    "sops-nix": {
+    "sip-crawler": {
       "inputs": {
         "nixpkgs": "nixpkgs_19"
+      },
+      "locked": {
+        "lastModified": 1796836283,
+        "narHash": "sha256-mEysnB1JBTg2Jds66ZIrAvfZxJvLlbh7BYcVFtdGs08=",
+        "ref": "refs/heads/excessive-jq",
+        "rev": "dd077987cc3ad494f894a115a5ea25874b9376e8",
+        "revCount": 44,
+        "type": "git",
+        "url": "https://git.karatabi.org/amanako/sip-crawler"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.karatabi.org/amanako/sip-crawler"
+      }
+    },
+    "sops-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_20"
       },
       "locked": {
         "lastModified": 1795471345,
@@ -1860,7 +1895,7 @@
         "firefox-gnome-theme": "firefox-gnome-theme",
         "flake-parts": "flake-parts_8",
         "gnome-shell": "gnome-shell",
-        "nixpkgs": "nixpkgs_20",
+        "nixpkgs": "nixpkgs_21",
         "nur": "nur",
         "systems": "systems_4",
         "tinted-kitty": "tinted-kitty",
@@ -2132,7 +2167,7 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": "nixpkgs_21",
+        "nixpkgs": "nixpkgs_22",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
         "systems": "systems_6"
@@ -2154,7 +2189,7 @@
     "vicinae-extensions": {
       "inputs": {
         "flake-compat": "flake-compat_5",
-        "nixpkgs": "nixpkgs_22",
+        "nixpkgs": "nixpkgs_23",
         "systems": "systems_7",
         "vicinae": "vicinae_2"
       },
@@ -2251,7 +2286,7 @@
     "yazi": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs_23",
+        "nixpkgs": "nixpkgs_24",
         "rust-overlay": "rust-overlay"
       },
       "locked": {
@@ -2271,7 +2306,7 @@
     "zen-browser": {
       "inputs": {
         "home-manager": "home-manager_4",
-        "nixpkgs": "nixpkgs_24"
+        "nixpkgs": "nixpkgs_25"
       },
       "locked": {
         "lastModified": 1795668840,

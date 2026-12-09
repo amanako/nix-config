@@ -3,6 +3,7 @@
     description = "Raspberry Pi 4 model B, 4GB RAM.";
 
     includes = [
+      den.aspects.kintoru._
       den.aspects.core.hardware.raspberry-pi.common
       den.aspects.core.hardware.usb-gadget-ether-device
 
