@@ -84,10 +84,23 @@ steps:
           echo "no branch pushed – nothing to do."
           exit 0
         fi
+        apk add --no-cache jq >/dev/null
         BRANCH=$(cat .branch)
         [ -f .flake-update-changes ] || : > .flake-update-changes
-        CHANGES=$(sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' .flake-update-changes | awk 'BEGIN{ORS=""} {printf "%s\\n", $0}')
+        # Let jq do the JSON escaping. Woodpecker runs the raw YAML through
+        # drone/envsubst before parsing, which collapses double backslashes to
+        # single ones (and escaped slashes to plain slashes) outside of variable
+        # references. Hand-rolled escapes therefore arrive mangled at the shell.
+        jq -n \
+          --arg head "$BRANCH" \
+          --rawfile changes .flake-update-changes \
+          '{
+            head: $head,
+            base: "dev",
+            title: "chore(flake): update lock",
+            body: ("Automated flake.lock update, opened by Woodpecker.\n\nChanges to flake inputs:\n\n" + $changes)
+          }' > .pr-payload
         curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/pulls" \
           -H "Authorization: token $${GITEA_TOKEN}" \
           -H "Content-Type: application/json" \
-          -d "{\"head\":\"$BRANCH\",\"base\":\"dev\",\"title\":\"chore(flake): update lock\",\"body\":\"Automated flake.lock update, opened by Woodpecker.\\n\\nChanges to flake inputs:\\n\\n${CHANGES}\"}"
+          -d @.pr-payload
