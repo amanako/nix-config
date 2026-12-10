@@ -20,7 +20,11 @@ steps:
         )
       - |
         bash -o pipefail -c 'nix --accept-flake-config shell nixpkgs#just -c just fu 2>&1 | tee .flake-update-log'
-        nix run nixpkgs#gawk -- '/^• (Updated|Removed) input/{show=1} show && /^fetching /{exit} show' .flake-update-log > .flake-update-changes
+        nix run nixpkgs#gawk -- '
+          /^• (Updated|Added|Removed) input/ { in_entry = 1; print; next }
+          in_entry && /^[[:space:]]/         { print; next }
+          { in_entry = 0 }
+        ' .flake-update-log > .flake-update-changes
 
   - name: commit-and-push
     image: alpine/git:latest
@@ -98,7 +102,7 @@ steps:
             head: $head,
             base: "dev",
             title: "chore(flake): update lock",
-            body: ("Automated flake.lock update, opened by Woodpecker.\n\nChanges to flake inputs:\n\n" + $changes)
+            body: ("Automated flake.lock update, opened by Woodpecker.\n\nChanges to flake inputs:\n\n```text\n" + $changes + "```\n")
           }' > .pr-payload
         curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/pulls" \
           -H "Authorization: token $${GITEA_TOKEN}" \
