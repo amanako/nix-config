@@ -1804,11 +1804,11 @@
         "nixpkgs": "nixpkgs_19"
       },
       "locked": {
-        "lastModified": 1796850030,
-        "narHash": "sha256-vQdbDNJ09wuMnQqDa8WGBYi/roaO7r9DJfeNb1c2+A0=",
+        "lastModified": 1797004276,
+        "narHash": "sha256-nodWhsa7BYRmb/u60RZxKr6UkTk8gcAYfNqpyKHDkCE=",
         "ref": "refs/heads/excessive-jq",
-        "rev": "38dc181cf139da6e5c899e877507de1ef8b373da",
-        "revCount": 47,
+        "rev": "a4411af3e6b770ea2b48022cfa8afc0b0a44e68f",
+        "revCount": 54,
         "type": "git",
         "url": "https://git.karatabi.org/amanako/sip-crawler"
       },

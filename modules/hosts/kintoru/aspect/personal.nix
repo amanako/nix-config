@@ -6,16 +6,31 @@
 
     nixos = {
       host,
+      pkgs,
       config,
       ...
     }: let
       port = "8081";
     in {
+      services.sip-crawler.instances = {
+        najnovije-vesti-feed.newsSection = 1;
+        vazna-obavestenja-feed.newsSection = 2;
+      };
+
       services.caddy = {
         enable = true;
-        virtualHosts.":${port}".extraConfig = ''
+        virtualHosts.":${port}".extraConfig = let
+          feedRoot = pkgs.linkFarm "feed-root" [
+            {
+              name = "sip";
+              path = config.services.sip-crawler.resultFileDir;
+            }
+          ];
+        in ''
           bind 127.0.0.1
-          root ${config.services.sip-crawler.resultFileDir}
+          header Cache-Control "max-age=600"
+
+          root * ${feedRoot}
           file_server browse
         '';
       };

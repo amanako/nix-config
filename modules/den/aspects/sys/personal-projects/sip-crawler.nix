@@ -4,20 +4,25 @@
   den.aspects.sys.personal-projects.sip-crawler = {
     description = "Configure crawler service for the SIP(studentski informacioni portal) service.";
 
-    persistHost = {config, ...}: {
-      directories = [
-        {
-          directory = config.services.sip-crawler.resultFileDir;
+    persistHost = {
+      config,
+      lib,
+      ...
+    }: {
+      directories =
+        config.services.sip-crawler.instances
+        |> lib.mapAttrsToList (_: inst: inst.resultFileDir)
+        |> lib.unique
+        |> map (dir: {
+          directory = dir;
           user = "sip-crawler";
           group = "sip-crawler";
           mode = "0755";
-        }
-      ];
+        });
     };
 
     nixos = {
       imports = [inputs.sip-crawler.nixosModules.default];
-      services.sip-crawler.enable = true;
     };
   };
 }
