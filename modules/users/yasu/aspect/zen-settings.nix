@@ -46,35 +46,30 @@
       spacesForce = true;
       spaces = {
         "Personal" = {
-          id = "10000000-0000-4000-8000-000000000001";
           icon = "☕";
           position = 1;
           container = 1;
         };
 
         "College" = {
-          id = "10000000-0000-4000-8000-000000000002";
           icon = "🎓";
           position = 2;
           container = 2;
         };
 
         "JP" = {
-          id = "10000000-0000-4000-8000-000000000003";
           icon = "🈳";
           position = 3;
           container = 3;
         };
 
         "Dev" = {
-          id = "10000000-0000-4000-8000-000000000004";
           icon = "🖥️";
           position = 4;
           container = 4;
         };
 
         "Other" = {
-          id = "10000000-0000-4000-8000-000000000005";
           icon = "✨";
           position = 5;
           container = 5;
