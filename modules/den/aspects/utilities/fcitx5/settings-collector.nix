@@ -23,9 +23,9 @@
       `xkeyboard-config`'s layout registry via IFD. Contributors pick a list of
       group slugs; the engine is inferred and the group's fcitx name is the
       registry's human-readable description. The first group is the default
-      one, and groups from several contributors are concatenated. `addons` and
-      `settings` (e.g. `globalOptions`) are forwarded as-is and folded. (with
-      `lib.recursiveUpdate`).
+      one, and groups from several contributors are concatenated. `addons` are
+      concatenated and `settings` (e.g. `globalOptions`) are folded with
+      `lib.recursiveUpdate`.
     '';
 
     hm = {
@@ -122,12 +122,9 @@
       groupType = lib.types.enum validGroups;
 
       validateGroups = groups: let
-        invalid =
-          if builtins.isList groups
-          then lib.filter (group: !(groupType.check group)) groups
-          else [];
+        invalid = lib.filter (group: !(groupType.check group)) groups;
       in
-        if builtins.isList groups && invalid == []
+        if invalid == []
         then groups
         else let
           esc = builtins.fromJSON ''"\u001b"'';
@@ -167,10 +164,7 @@
 
       allGroups =
         fcitx5Settings
-        |> lib.concatMap (entry:
-          if entry ? groups
-          then validateGroups entry.groups
-          else [])
+        |> lib.concatMap (entry: validateGroups entry.groups)
         |> lib.unique;
 
       allGroupsWithFallback =
@@ -178,14 +172,21 @@
         then allGroups ++ [defaultLayout]
         else allGroups;
 
-      forwarded =
+      addons =
         fcitx5Settings
-        |> map (entry: removeAttrs entry ["groups"])
+        |> lib.concatMap (entry: entry.addons)
+        |> lib.unique;
+
+      settings =
+        fcitx5Settings
+        |> map (entry: entry.settings)
         |> lib.foldl' lib.recursiveUpdate {};
     in {
       i18n.inputMethod.fcitx5 = lib.mkMerge [
-        {waylandFrontend = lib.mkDefault true;}
-        forwarded
+        {
+          waylandFrontend = lib.mkDefault true;
+          inherit addons settings;
+        }
         {
           settings.inputMethod = mkInputMethod allGroupsWithFallback;
         }
