@@ -19,6 +19,7 @@
   };
 
   zen-browser.entry = {user, ...}: let
+    cfg = user.settings.zen-browser.profileSettingsCollector;
     preferredBrowser = user.preferences.browser;
     isZenPreferred = preferredBrowser != null && lib.hasPrefix "zen" preferredBrowser;
 
@@ -52,7 +53,7 @@
       ".config/zen/${user.userName}"
     ];
 
-    stylixHMSettings.targets."zen-browser".profileNames = ["${user.userName}"];
+    stylixHMSettings.targets."zen-browser".profileNames = ["${cfg.profileName}"];
 
     hm = let
       # The Zen variant whose package we deploy (mirrors the home module below).
