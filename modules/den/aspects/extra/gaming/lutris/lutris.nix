@@ -39,12 +39,12 @@
         extraPkgs = p:
           lutrisSandbox
           |> lib.concatMap (entry:
-            (entry.packages or [])
+            entry.packages
             |> lib.concatMap (inject: inject p));
         extraLibraries = p:
           lutrisSandbox
           |> lib.concatMap (entry:
-            (entry.libraries or [])
+            entry.libraries
             |> lib.concatMap (inject: inject p));
       };
     in {
