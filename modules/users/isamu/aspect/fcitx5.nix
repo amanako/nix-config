@@ -10,9 +10,9 @@
       ];
 
       groups = [
+        "us"
         "rs-alternatequotes"
         "rs-latinalternatequotes"
-        "us"
       ];
 
       settings = {
