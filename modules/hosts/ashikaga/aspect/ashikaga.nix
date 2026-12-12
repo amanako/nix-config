@@ -18,6 +18,8 @@
       den.aspects.core.nix.nh
 
       den.aspects.extra.stylix-host
+
+      den.aspects.sys.prometheus.node-exporter
     ];
 
     nixos.boot = {

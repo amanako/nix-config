@@ -18,8 +18,8 @@
       den.aspects.security.tailscale.authkey-sops
       den.aspects.security.pi-hole-dhcp
 
-      den.aspects.sys.node-exporter
       den.aspects.sys.prometheus
+      den.aspects.sys.prometheus.node-exporter
       den.aspects.sys.cloudflared.forgejo
 
       den.aspects.sys.tailscale-exposure.calibre-web

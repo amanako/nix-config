@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,22 +10,20 @@
     ;
 in {
   den.aspects.sys.prometheus = {
-    description = "Scrape and retain node_exporter metrics from included hosts.";
+    description = "Scrape and retain metrics.";
+
+    includes = [
+      den.policies.collect-prometheus-metrics
+    ];
 
     hostSettings = {
-      scrapeTargets = mkOption {
-        type = types.listOf types.str;
-        example = [
-          "hostname1:9100"
-          "hostname2:9100"
-        ];
-        description = ''
-          Host and port pairs (`host:port`) of node_exporter instances to scrape.
-          Names must resolve on this host (e.g. via Tailscale MagicDNS).
-        '';
+      port = mkOption {
+        type = lib.types.port;
+        default = 9090;
+        description = "Local port to listen on for this prometheus instance.";
       };
 
-      retention = mkOption {
+      retentionTime = mkOption {
         type = types.str;
         default = "14d";
         example = "30d";
@@ -44,23 +46,33 @@ in {
       ];
     };
 
-    nixos = {host, ...}: let
+    nixos = {
+      host,
+      prometheusMetrics,
+      ...
+    }: let
       cfg = host.settings.sys.prometheus;
     in {
       services.prometheus = {
         enable = true;
-        port = 9090;
-        retentionTime = cfg.retention;
+        inherit (cfg) port retentionTime;
         globalConfig.scrape_interval = "15s";
-        scrapeConfigs = [
-          {
-            job_name = "node";
-            static_configs = [{targets = cfg.scrapeTargets;}];
-          }
-        ];
+        scrapeConfigs =
+          prometheusMetrics
+          |> builtins.groupBy (metric: metric.job)
+          |> lib.mapAttrsToList (job_name: endpoints: {
+            inherit job_name;
+            static_configs = [
+              {
+                targets =
+                  endpoints
+                  |> map (e: "${e.host}:${toString e.port}");
+              }
+            ];
+          });
       };
 
-      networking.firewall.allowedTCPPorts = [9090];
+      networking.firewall.allowedTCPPorts = [cfg.port];
     };
   };
 }

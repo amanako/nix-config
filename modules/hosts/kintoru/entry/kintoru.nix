@@ -26,10 +26,6 @@
           forgejo.domain = "git.karatabi.org";
         };
 
-        prometheus.scrapeTargets = [
-          "kintoru:9100"
-        ];
-
         forgejo = {
           user = "git";
           useLtsPackage = false;
