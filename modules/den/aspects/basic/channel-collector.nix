@@ -29,20 +29,17 @@
     |> lib.foldl'
     (
       acc: entry:
-        if !(lib.isAttrs entry)
-        then acc
-        else
-          acc
-          // lib.mapAttrs (
-            pkg: channel:
-              if acc ? ${pkg} && acc.${pkg} != channel
-              then
-                lib.warn
-                "Channel conflict for '${pkg}': '${acc.${pkg}}' vs '${channel}'; using '${channel}'."
-                channel
-              else channel
-          )
-          entry
+        acc
+        // lib.mapAttrs (
+          pkg: channel:
+            if acc ? ${pkg} && acc.${pkg} != channel
+            then
+              lib.warn
+              "Channel conflict for '${pkg}': '${acc.${pkg}}' vs '${channel}'; using '${channel}'."
+              channel
+            else channel
+        )
+        entry
     )
     {};
 
@@ -69,30 +66,15 @@ in {
       the `packageChannels` quirk from their chosen channel.
     '';
 
+    # Channel names are validated by the quirk's type.
     nixos = {
       host,
       packageChannels,
       config,
       ...
-    }: let
-      usedChannels =
-        packageChannels
-        |> lib.concatMap (entry:
-          if lib.isAttrs entry
-          then builtins.attrValues entry
-          else [])
-        |> lib.unique
-        |> lib.filter (channel: !(channelInputs ? ${channel}));
-    in {
+    }: {
       nixpkgs.overlays = [
         (overlay host packageChannels config.nixpkgs.config)
-      ];
-
-      assertions = lib.optionals (usedChannels != []) [
-        {
-          assertion = false;
-          message = "Unknown channel(s) in packageChannels quirk: ${lib.concatStringsSep ", " usedChannels}. Available channels: ${lib.concatStringsSep ", " channels}.";
-        }
       ];
     };
   };
@@ -109,26 +91,10 @@ in {
       userPackageChannels,
       config,
       ...
-    }: let
-      usedChannels =
-        userPackageChannels
-        |> lib.concatMap (entry:
-          if lib.isAttrs entry
-          then builtins.attrValues entry
-          else [])
-        |> lib.unique
-        |> lib.filter (channel: !(channelInputs ? ${channel}));
-    in {
+    }: {
       # The host supplies the base package set for each user's Home Manager config.
       nixpkgs.overlays = [
         (overlay host userPackageChannels config.nixpkgs.config)
-      ];
-
-      assertions = lib.optionals (usedChannels != []) [
-        {
-          assertion = false;
-          message = "Unknown channel(s) in userPackageChannels quirk: ${lib.concatStringsSep ", " usedChannels}. Available channels: ${lib.concatStringsSep ", " channels}.";
-        }
       ];
     };
   };

@@ -1,4 +1,14 @@
 {
+  lib,
+  inputs,
+  ...
+}: let
+  channels =
+    inputs
+    |> lib.attrNames
+    |> lib.filter (lib.hasPrefix "nixpkgs")
+    |> lib.types.enum;
+in {
   den.quirks.packageChannels = {
     description = ''
       Set the channel from which a package should be resolved in the host's
@@ -7,6 +17,8 @@
       name in nixpkgs and CHANNEL is a channel name (full nixpkgs flake input
       name, e.g. `nixpkgs-stable`), matching the values of `host.defaultChannel`.
     '';
+
+    type = lib.types.attrsOf channels;
   };
 
   den.quirks.userPackageChannels = {
@@ -17,5 +29,7 @@
       the attribute name in nixpkgs and CHANNEL is a channel name (full
       nixpkgs flake input name, e.g. `nixpkgs-stable`).
     '';
+
+    type = lib.types.attrsOf channels;
   };
 }
