@@ -3,16 +3,7 @@
     description = "Validate that Tailscale outward ports are unique per host.";
 
     nixos = {tailscaleExposure, ...}: let
-      entries =
-        tailscaleExposure
-        |> lib.concatMap (
-          entry:
-            if builtins.isList entry
-            then entry
-            else [entry]
-        );
-
-      grouped = entries |> builtins.groupBy (entry: toString entry.port);
+      grouped = tailscaleExposure |> builtins.groupBy (entry: toString entry.port);
 
       duplicates =
         grouped
@@ -23,7 +14,7 @@
         port = toString (lib.head group).port;
         owners =
           group
-          |> map (entry: "${entry.service} (${lib.concatStringsSep "." entry.aspectPath}, ${entry.mode or "serve"}, ${entry.proto})")
+          |> map (entry: "${entry.service} (${lib.concatStringsSep "." entry.aspectPath}, ${entry.mode}, ${entry.proto})")
           |> lib.concatStringsSep ", ";
       in "Tailscale port ${port} is claimed by multiple services: ${owners}";
     in {
