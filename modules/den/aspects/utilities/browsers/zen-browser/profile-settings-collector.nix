@@ -15,7 +15,9 @@
 
     hm = {
       zenProfileSettings,
+      zenSearchEngines,
       user,
+      pkgs,
       lib,
       config,
       ...
@@ -29,6 +31,30 @@
         {
           # These settings should be in sync
           bookmarks.force = config.programs.zen-browser.policies.NoDefaultBookmarks;
+        }
+        |> lib.recursiveUpdate {
+          search.engines = let
+            iconSize = "48"; # Possible values: 16, 22, 24, 32, 42, 48, 64, 84, 96
+            iconBasePath = "${pkgs.papirus-icon-theme}/share/icons/Papirus/${iconSize}x${iconSize}";
+            defaultIcon = "${iconBasePath}/apps/distributor-logo-nixos.svg"; # Fallback icon to use if none specified
+          in
+            zenSearchEngines
+            |> lib.mergeAttrsList
+            |> lib.mapAttrs (name: e: {
+              inherit name;
+              icon =
+                if e.icon != null
+                then "${iconBasePath}${e.icon}"
+                else defaultIcon;
+
+              urls = [
+                {
+                  inherit (e) template;
+                }
+              ];
+
+              definedAliases = e.aliases;
+            });
         };
     };
   };

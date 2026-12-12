@@ -1,12 +1,9 @@
 {
   zen-browser.search.dictionaries = {
-    zenSearchEngines = {iconBasePath, ...}: let
-      merrianWebsterIcon = "${iconBasePath}/apps/org.gnome.Dictionary.svg";
-    in {
-      merriam-webster = {
-        name = "Merriam-Webster Dictionary";
+    zenSearchEngines = {
+      "Merriam-Webster Dictionary" = {
         template = "https://www.merriam-webster.com/dictionary/{searchTerms}";
-        icon = merrianWebsterIcon;
+        icon = "/apps/org.gnome.Dictionary.svg";
         aliases = ["@mw"];
       };
     };
