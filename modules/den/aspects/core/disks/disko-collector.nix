@@ -36,33 +36,30 @@ in {
     }: let
       cfg = host.settings.core.disks.disko-collector;
 
-      allParts =
+      merge = type:
         diskoConfig
-        |> lib.map (item: item.partitions or {})
+        |> lib.map (item: item.${type})
         |> lib.mergeAttrsList;
 
-      allSubvols =
-        diskoConfig
-        |> lib.map (item: item.subvolumes or {})
-        |> lib.mergeAttrsList;
-
+      allParts = merge "partitions";
+      allSubvols = merge "subvolumes";
       luksConfig =
         diskoConfig
-        |> lib.map (item: item.luks or null)
-        |> lib.findFirst (item: item != null) null;
+        |> lib.map (item: item.luks)
+        |> lib.findFirst (luks: luks != null) null;
 
       subvolumes =
         {
           "/root".mountpoint = "/";
           "/nix".mountpoint = "/nix";
         }
-        |> lib.recursiveUpdate allSubvols
+        // allSubvols
         |> lib.mapAttrs (_: applyDefaults);
 
       # Wrap the partition named by the luks contribution's `target` when the
       # luks aspect is included. Independent of the underlying filesystem type.
       wrapLuks = name: part:
-        if luksConfig != null && name == luksConfig.target or "root"
+        if luksConfig != null && name == luksConfig.target
         then
           part
           // {
