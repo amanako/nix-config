@@ -238,15 +238,15 @@ then reboot.
 
 ## Interaction with sops
 
-`sops-host` and `sops-user` cooperate with impermanence so key files survive
+`security.sops` cooperates with impermanence so key files survive
 reboots. In both cases you specify the path **without** the persistence
 prefix — the aspect adds it when the host uses an ephemeral root:
 
 | Entity | Setting | Path style |
 |---|---|---|
-| Host | `security.sops-host.ageKeyFile` | Absolute, e.g. `/var/lib/sops-nix/key.txt`. |
-| Host | `security.sops-host.sshKeyPaths` | Absolute, e.g. `/etc/ssh/ssh_host_ed25519_key`. |
-| User | `security.sops-user.ageKeyFile` | Relative to the home directory, e.g. `.config/sops/age/keys.txt`. |
+| Host | `security.sops.ageKeyFile` | Absolute, e.g. `/var/lib/sops-nix/key.txt`. |
+| Host | `security.sops.sshKeyPaths` | Absolute, e.g. `/etc/ssh/ssh_host_ed25519_key`. |
+| User | `security.sops.ageKeyFile` | Relative to the home directory, e.g. `.config/sops/age/keys.txt`. |
 
 The host files are added to `persistHost`; the user key file is added to
 `persistUser`. With `mountHomeDir = false` the user key lands under

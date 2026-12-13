@@ -65,17 +65,16 @@ an OpenRouter API key as the example.
    # or from a remote:
    ssh-keyscan <host> | nix shell nixpkgs#ssh-to-age -c ssh-to-age
    # or run command similar to step 1:
-   sudo mkdir -p /etc/sops/age && sudo nix shell nixpkgs#age -c age-keygen -o /etc/sops/age/keys.txt
-   sudo nix shell nixpkgs#age -c age-keygen -y /etc/sops/age/keys.txt
+   sudo mkdir -p /var/lib/sops-nix && sudo nix shell nixpkgs#age -c age-keygen -o /var/lib/sops-nix/key.txt
+   sudo nix shell nixpkgs#age -c age-keygen -y /var/lib/sops-nix/key.txt
    ```
 
-   > One advantage of generating age key for host as well is that you don't need to have `/etc/ssh` mounted as filesystem like
-   > with age key file approach where only key is enough to persist
-   > Just reference key folder in ageKeyFile.
+   > One advantage of generating an age key for the host as well is that you don't need to have `/etc/ssh` mounted as a filesystem —
+   > only the key file needs to persist, and you reference it in `host.settings.security.sops.ageKeyFile`.
 
-   > *NOTE: Include sops host aspect to persist the host key
-   > After that run rebuild-switch (`just rs`) to rebuild configuration in place*
-   > This way file will be copied to regular directory and available after reboot
+   > *NOTE: Include `den.aspects.security.sops` so the host key is persisted automatically.*
+   > *After that run rebuild-switch (`just rs`) to rebuild configuration in place.*
+   > *If bootstrapping an impermanent host on initial install (via `nixos-install`), copy the key under `/mnt<persistenceDir><ageKeyFile>` (see [rpi-setup.md](rpi-setup.md)).*
 
 3. Set the public keys in the entries:
 
@@ -154,7 +153,9 @@ secrets of its own. A host including it doesn't give its users sops, nor the rev
 2. For users
 
 - Include `den.aspects.security.sops`
-- Provide `ageKeyFile` (must not have password set) in `user.settings.security.sops`
+- Provide `ageKeyFile` in `user.settings.security.sops`, relative to the home directory
+  (e.g. `.config/sops/age/keys.txt`). The key must not have a password. The aspect
+  persists it and exports `SOPS_AGE_KEY_FILE`.
 
 3. Login passwords (optional)
 
@@ -228,7 +229,7 @@ receives `host`, e.g. for its settings.
 #### 2. An environment variable for a user
 
 ```nix
-den.aspects.yasu.userSecretEnv.OPENROUTER_API_KEY.services = ["vixd"];
+den.aspects.<user>.userSecretEnv.OPENROUTER_API_KEY.services = ["vixd"];
 ```
 
 The secret is `openrouter-api-key`, under that key in `openrouter-api-key.yaml`.
@@ -268,7 +269,7 @@ runtime directory, where the cleartext actually lives.
 Contribute to the `userSecretEnv` quirk from any aspect the user includes:
 
 ```nix
-den.aspects.yasu.userSecretEnv.OPENROUTER_API_KEY.services = ["vixd"];
+den.aspects.<user>.userSecretEnv.OPENROUTER_API_KEY.services = ["vixd"];
 ```
 
 `security.sops` then declares the secret (by default `openrouter-api-key`, in
