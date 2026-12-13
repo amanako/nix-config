@@ -11,6 +11,8 @@
   * [Use in aspect](#use-in-aspect)
     + [Pattern A — the consumer reads a key file](#pattern-a--the-consumer-reads-a-key-file)
     + [Pattern B — the consumer wants an environment variable](#pattern-b--the-consumer-wants-an-environment-variable)
+    + [Pattern C — host-provided user login passwords (`neededForUsers`)](#pattern-c--host-provided-user-login-passwords-neededforusers)
+- [Adding or rotating recipients (`sops updatekeys`)](#adding-or-rotating-recipients-sops-updatekeys)
 - [Troubleshooting](#troubleshooting)
   * [`sops-nix.service` fails: "Error getting data key: 0 successful groups required, got 0"](#sops-nixservice-fails-error-getting-data-key-0-successful-groups-required-got-0)
 
@@ -54,21 +56,21 @@ an OpenRouter API key as the example.
    nix shell nixpkgs#age -c age-keygen -y ~/.config/sops/age/keys.txt
 
    # to get the host key, use ssh-to-age conversion
-   # Requirement: /etc/ssh mounted as a a filesystem
-   nix shell nixpkgs#ssh-to-age -c ssh-to-age < /etc/ssh/ssh_host_ed25519_pub
+   # Requirement: /etc/ssh mounted as a filesystem
+   nix shell nixpkgs#ssh-to-age -c ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
    # or from a remote:
    ssh-keyscan <host> | nix shell nixpkgs#ssh-to-age -c ssh-to-age
    # or run command similar to step 1:
-   sudo mkdir -p /etc/sops/age && sudo nix shell nixpkgs#age -c age-keygen -o /etc/sops/age/keys.txt
-   sudo nix shell nixpkgs#age -c age-keygen -y /etc/sops/age/keys.txt
+   sudo mkdir -p /var/lib/sops-nix && sudo nix shell nixpkgs#age -c age-keygen -o /var/lib/sops-nix/key.txt
+   sudo nix shell nixpkgs#age -c age-keygen -y /var/lib/sops-nix/key.txt
+   ```
 
-   > One advantage of generating age key for host as well is that you don't need to have `/etc/ssh` mounted as filesystem like
-   > with age key file approach where only key is enough to persist
-   > Just reference key folder in ageKeyFile.
+   > One advantage of generating an age key for the host as well is that you don't need to have `/etc/ssh` mounted as a filesystem —
+   > only the key file needs to persist, and you reference it in `host.settings.security.sops-host.ageKeyFile`.
 
-   > *NOTE: Include sops host aspect to persist the host key
-   > After that run rebuild-switch (`just rs`) to rebuild configuration in place*
-   > This way file will be copied to regular directory and available after reboot
+   > *NOTE: Include `den.aspects.security.sops-host` so the host key is persisted automatically.*
+   > *After that run rebuild-switch (`just rs`) to rebuild configuration in place.*
+   > *If bootstrapping an impermanent host on initial install (via `nixos-install`), copy the key under `/mnt<persistenceDir><ageKeyFile>` (see [rpi-setup.md](rpi-setup.md)).*
 
 3. Paste those public keys into `assets/.sops.yaml` as the `&user_...` /
    `&host_...` anchors under `keys:`, referencing them in the `creation_rules`
@@ -114,7 +116,7 @@ repo root will not find the config.
 2. For users
 
 - Include `den.aspects.security.sops-user`
-- Provide `ageKeyFile` (must not have password set)
+- Provide `ageKeyFile` (must not have password set; relative to `$HOME`, e.g. `.config/sops/age/keys.txt`). `sops-user` exports `SOPS_AGE_KEY_FILE` in `home.sessionVariables` and adds `ageKeyFile` to `persistUser.files`.
 
 ### Expose secret
 
@@ -181,6 +183,35 @@ systemd.user.services.some-agent.Service.EnvironmentFile =
 
 The `config.sops.placeholder.<name>` is the decrypted value, substituted during
 the activation phase (cleartext never touches the Nix store).
+
+For multiple environment variables in one file (for example API keys consumed
+by `dev.terminal.vix`'s `vixd` systemd service), render a single
+`sops.templates."secrets.env"` as in `modules/users/yasu/aspect/secrets.nix`.
+
+#### Pattern C — host-provided user login passwords (`neededForUsers`)
+
+To set a user's hashed login password from a host sops file (e.g.
+`assets/hosts/<host>/secrets/user-passwords.yaml` generated with `mkpasswd`),
+declare the secret in `nixos` with `neededForUsers = true` and pass
+`config.sops.secrets.<name>.path` to `user.hashedPasswordFile` (see
+`modules/hosts/kusunoki/aspect/secrets.nix` and
+`modules/hosts/ashikaga/aspect/ashikaga.nix`).
+
+## Adding or rotating recipients (`sops updatekeys`)
+
+When you add a new host/user key to `assets/.sops.yaml` (or rotate an existing
+one) and want existing secret files re-encrypted for the updated `creation_rules`:
+
+```sh
+cd assets
+nix shell nixpkgs#sops -c sops updatekeys hosts/<hostname>/secrets/<file>.yaml
+# or for every secret file under assets/:
+find hosts users -type f -name '*.yaml' -exec nix shell nixpkgs#sops -c sops updatekeys -y {} +
+```
+
+This requires at least one key that can **already** decrypt the file (such as
+your admin user key in `SOPS_AGE_KEY_FILE`). Commit or `git add` the updated
+files afterwards.
 
 ## Troubleshooting
 
