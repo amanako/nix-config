@@ -17,25 +17,37 @@ Descriptions are provided.
 just --list
 Available recipes:
     [config]
-    rebuild-boot host=hostname builder=hostname diff="always"   # Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host (built on `builder`, deployed over SSH when not local) [alias: rb]
-    rebuild-switch host=hostname builder=hostname diff="always" # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host (built on `builder`, deployed over SSH when not local) [alias: rs]
+    facter host=hostname                              # Write this machine's nixos-facter report for a host, stripping serial numbers for privacy (run as root)
+    files                                             # Write the generated files that are committed (.sops.yaml)
+    migrate host=hostname *args                       # Copy persisted state into the persistent dir for a host, defaults to current host
+    # Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host (built on `builder`; `host` may be an SSH destination)
+    rebuild-boot host=hostname builder=hostname diff="always" # [alias: rb]
+    # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host (built on `builder`; `host` may be an SSH destination)
+    rebuild-switch host=hostname builder=hostname diff="always" # [alias: rs]
+    test host=hostname builder=hostname diff="always" # Test new config, defaults to current host (built on `builder`; `host` may be an SSH destination) [alias: t]
 
     [flake]
-    fupdate *inputs              # Update one or more flake inputs, all when no inputs specified [alias: fu]
-    fwrite                       # Update flake inputs using "write-flake" app of flake-file [alias: fw]
-    pull-flake branch="main"     # Pull in changes from remote [alias: pf]
+    fcheck                                            # Run flake checks [alias: fc]
+    fupdate *inputs                                   # Update one or more flake inputs, all when no inputs specified [alias: fu]
+    fwrite                                            # Update flake inputs using "write-flake" app of flake-file [alias: fw]
+    pull-flake branch="main"                          # Pull in changes from remote [alias: pf]
 
     [packages]
-    disko host=hostname          # Run disko configuration for a host, defaults to current host [alias: d]
-    repl                         # Enter nix repl with flake.nix from repo root [alias: r]
-    vm host=hostname             # Spin up a virtual machine for a host, defaults to current host
+    disko host=hostname *args                         # Run disko configuration for a host, defaults to current host [alias: d]
+    image host=hostname                               # Build a raw SD card image for a host, defaults to current host
+    repl                                              # Enter nix repl with flake.nix from repo root [alias: r]
+    vm host=hostname                                  # Spin up a virtual machine for a host, defaults to current host
+
+    [secrets]
+    secret path *args                                 # Create or edit an encrypted secret, e.g. assets/users/<user>/secrets/<name>.yaml
+    secrets-sync                                      # Regenerate .sops.yaml and give its current recipients access to every secret (doesn't change the secrets or their data keys)
 ```
 
 ## Deploying to remote host
 
 `just rs`, `just rb` and `just t` take an SSH destination as `host` and a
 `builder` (both default to this machine), e.g. `just rs root@{host}-lan` builds
-here and switches kintoru. `--diff always` needs `core.nix.nh.deploy-target` on
+here and switches `{host}`. `--diff always` needs `core.nix.nh.deploy-target` on
 the target; pass `diff=auto` for the deploy that first brings it there.
 
 A switch stops changed services, then starts them again on the new system. If
@@ -55,11 +67,11 @@ on those hosts:
 If a remote switch still fails, check the target:
 
 ```bash
-ssh root@kintoru-lan 'readlink /run/current-system; readlink -f /nix/var/nix/profiles/system'
-ssh root@kintoru-lan 'systemctl list-units --type=service --state=inactive'
+ssh root@{host}-lan 'readlink /run/current-system; readlink -f /nix/var/nix/profiles/system'
+ssh root@{host}-lan 'systemctl list-units --type=service --state=inactive'
 ```
 
-If the two paths differ, `just rb root@kintoru-lan` makes the running system
+If the two paths differ, `just rb root@{host}-lan` makes the running system
 the default boot entry. Start the services that went down at the time of the
 switch with `systemctl start`, or reboot.
 
