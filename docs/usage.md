@@ -35,7 +35,7 @@ See [Making a config](#making-a-config).
 
 ## Making a config
 
-> Since flake uses [import-tree] ro recursively import files under modules/ as long as folders or files aren't prefixed with \_ and are tracked by git, their content will be considered by default.<br>
+> Since flake uses [import-tree] to recursively import files under modules/ as long as folders or files aren't prefixed with \_ and are tracked by git, their content will be considered by default.<br>
 > That means it all boils down to individual preference. Therefore following will be my current preference which is subject to change.
 > I accept corrections if I am mistaken somewhere or same can be achieved in an easier-to-understand fashion.
 
@@ -86,11 +86,11 @@ persistUser.directories = [
 
 or
 
-```
+```nix
 persistHost.directories = [
   # Typical nixos configuration path
   "/etc/nixos"
-;]
+];
 ```
 
 ## Build steps
@@ -111,10 +111,10 @@ should run scripts to take care of partitioning.
 
 If this is not the case, manual partitioning is required, I recommend taking a look at this [video].
 
-```
-sudo nixos-install --no-channel-copy --flake $REPO_DIR.$HOSTNAME
+```bash
+sudo nixos-install --no-channel-copy --flake .#$HOSTNAME
 
-Copy configuration over to desired (or persisted) folder (likely in user's home).
+# Copy configuration over to desired (or persisted) folder (likely in user's home).
 cp -r $CONFIG_DIRECTORY $PATH_TO_FOLDER
 
 # reboot into new configuration
@@ -138,14 +138,22 @@ auto-generates into the `user.settings` / `host.settings` namespace. See
 **decoupled from consumption** (any aspect can read any `settings.<path>`), and
 how it differs from quirks.
 
-For the Tailscale Serve/Funnel exposure helpers and their settings, see
-[tailscale-exposure.md](tailscale-exposure.md).
+Cross-aspect guides in `docs/`:
+
+- [preferences.md](preferences.md) — `user.preferences` (`editor`, `term`, `browser`, `fileManager`, `monofont`, fallbacks).
+- [channels.md](channels.md) — `defaultChannel`, `packageChannels`, and `userPackageChannels`.
+- [disks.md](disks.md) and [impermanence.md](impermanence.md) — declarative disko layouts, LUKS, and rolling btrfs roots.
+- [sops-secrets.md](sops-secrets.md) — age key setup and secret decryption with `sops-nix`.
+- [tailscale.md](tailscale.md) and [tailscale-exposure.md](tailscale-exposure.md) — tailnet routing and Serve/Funnel helpers.
+- [rpi-setup.md](rpi-setup.md) and [usb-gadget-ether.md](usb-gadget-ether.md) — Raspberry Pi installation and USB-C tether.
 
 ## Secure boot setup
 
 After rebuilding, extra steps are needed to enable secure boot.
 
-For [limine]: check out [secure-boot-setup.md](../modules/den/aspects/core/boot/limine/secure-boot-setup.md).
+For [limine]: check out [secure-boot-setup.md](../modules/den/aspects/core/boot/limine/secure-boot-setup.md)
+(and [setup-for-existing-installations.md](../modules/den/aspects/core/boot/limine/setup-for-existing-installations.md)
+for updating UEFI boot order on existing machines).
 
 [disko]: https://github.com/nix-community/disko
 [import-tree]: https://github.com/denful/import-tree

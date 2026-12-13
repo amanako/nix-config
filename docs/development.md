@@ -17,18 +17,22 @@ Descriptions are provided.
 just --list
 Available recipes:
     [config]
-    rebuild-boot host=hostname   # Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host [alias: rb]
-    rebuild-switch host=hostname # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host [alias: rs]
+    migrate host=hostname *args      # Copy persisted state into the persistent dir for a host, defaults to current host
+    rebuild-boot host=hostname       # Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host [alias: rb]
+    rebuild-switch host=hostname     # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host [alias: rs]
+    test host=hostname               # Test new config, defaults to current host [alias: t]
 
     [flake]
-    fupdate *inputs              # Update one or more flake inputs, all when no inputs specified [alias: fu]
-    fwrite                       # Update flake inputs using "write-flake" app of flake-file [alias: fw]
-    pull-flake branch="main"     # Pull in changes from remote [alias: pf]
+    fcheck                           # Run flake checks [alias: fc]
+    fupdate *inputs                  # Update one or more flake inputs, all when no inputs specified [alias: fu]
+    fwrite                           # Update flake inputs using "write-flake" app of flake-file [alias: fw]
+    pull-flake branch="main"         # Pull in changes from remote [alias: pf]
 
     [packages]
-    disko host=hostname          # Run disko configuration for a host, defaults to current host [alias: d]
-    repl                         # Enter nix repl with flake.nix from repo root [alias: r]
-    vm host=hostname             # Spin up a virtual machine for a host, defaults to current host
+    disko host=hostname *args        # Run disko configuration for a host, defaults to current host [alias: d]
+    image host=hostname              # Build a raw SD card image for a host, defaults to current host
+    repl                             # Enter nix repl with flake.nix from repo root [alias: r]
+    vm host=hostname                 # Spin up a virtual machine for a host, defaults to current host
 ```
 
 ## Pulling remote changes
