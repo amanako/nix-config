@@ -160,7 +160,7 @@ module system's "defined multiple times". See [networking.md](networking.md).
 - **Verify NixOS `assertions` by forcing the booleans, not the messages.**
   `builtins.filter (a: !a.assertion)` is safe; forcing `message` can trip
   unrelated lazy-evaluation errors (e.g. the `fileSystems'` cycle in nixpkgs).
-- Declare [shorthand for homeManager class to use instead](modules/den/policies/hm-shorthand.nix)(Inspiration: https://github.com/sini/nix-config)
+- Declare [shorthand for homeManager class to use instead](../modules/den/policies/hm-shorthand.nix) (Inspiration: https://github.com/sini/nix-config)
 
 - Prefer using [inherit] over [with], expect in basic list expressions such as `with pkgs`.
   If there are multiple expressions you want to inherit assign one per row.
