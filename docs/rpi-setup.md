@@ -9,6 +9,7 @@ Substitute the actual name for your Raspberry Pi host in every command below.
 <!-- toc -->
 
   * [Prerequisites](#prerequisites)
+  * [Host aspect and settings](#host-aspect-and-settings)
   * [Note on SSH](#note-on-ssh)
   * [The target SD card's device path](#the-target-sd-cards-device-path)
   * [Partition layout](#partition-layout)
@@ -28,14 +29,36 @@ Substitute the actual name for your Raspberry Pi host in every command below.
 
 ### Prerequisites
 
-Include `den.aspects.dev.emulate-aarch64` aspect. It has all the patches
+Include `den.aspects.dev.emulate-aarch64` aspect on the build/install host. It has all the patches
 which may be needed during chroot operations (like `nixos-enter` or `nixos-install`) and aarch64 emulation in general.
+
+### Host aspect and settings
+
+A Raspberry Pi host aspect includes `den.aspects.core.hardware.raspberry-pi.common`
+and `den.aspects.core.disks.disko-btrfs-rpi`, while the host entry selects the
+board model and disk settings:
+
+```nix
+# modules/hosts/<pi-host>/entry/<pi-host>.nix
+settings.core = {
+  disks = {
+    disko-collector.devicePath = "/dev/disk/by-id/<card-or-reader>";
+    rpi-boot.size = "1G"; # default "512M"
+  };
+
+  hardware.raspberry-pi = {
+    board = "raspberry-pi-4"; # raspberry-pi-02 | raspberry-pi-3 | raspberry-pi-4 | raspberry-pi-5
+    enableVc4 = true;         # Pi 4 KMS/display support (default false)
+  };
+};
+```
 
 ### Note on SSH
 
 Before relying on SSH (_and going ahead with this installation_), make sure the Pi config has a user with your SSH public
-key in `openssh.authorizedKeys.keys` (see how the other users in this repo do
-it), since `PasswordAuthentication = false` and the Pi has no interactive
+key in `openssh.authorizedKeys.keys` (or `settings.security.ssh.rootAuthorizedKeys`
+with `permitRootLogin = "prohibit-password"`, see `modules/hosts/kintoru/entry/kintoru.nix`),
+since `PasswordAuthentication = false` and the Pi has no interactive
 login set up. Configure that in the config and rebuild before first boot, or add
 the key to the freshly installed system ahead of time.
 
@@ -87,11 +110,19 @@ the root partition is mounted through its subvolumes (`/root` at `/mnt`,
 
 ### 2. Install secrets
 
-If managing secrets with our `sops-host` aspect, just copy it over to correct destination
-(referenced by `host.settings.security.sops-host.(ageKeyFile|sshKeyPaths)` settings, depending on setup method) like so:
+If managing secrets with our `sops-host` aspect, copy the host age key to the
+target path before rebooting:
+
+- On a non-impermanent host, copy it to `/mnt<ageKeyFile>`.
+- On an **impermanent** host (`core.impermanence`), `sops-host` prefixes
+  `ageKeyFile` with `core.impermanence.persistenceDir`, so copy it under
+  `/mnt<persistenceDir><ageKeyFile>` (for example
+  `/mnt/nix/persist/system/var/lib/sops-nix/key.txt` when `persistenceDir` is
+  at its default `/nix/persist/system` and `ageKeyFile` is
+  `/var/lib/sops-nix/key.txt`):
 
 ```bash
-sudo install -D -m700 <path-to-file> /mnt/<path-to-destination-host-setting>
+sudo install -D -m600 <path-to-key-file> /mnt<persistenceDir><ageKeyFile>
 ```
 
 > Every other configured secret is decrypted and placed in place at the very end of installation by the `sops-nix` service.
@@ -168,7 +199,7 @@ nix run nixpkgs#caligula -- burn result/nixos.raw
 
 ### 3. Install secrets
 
-After the image is burned onto the storage medium, do the same as in [Install secrets](#3-install-secrets).
+After the image is burned onto the storage medium, do the same as in [Install secrets](#2-install-secrets).
 
 ### 4. Resize the root on first boot
 

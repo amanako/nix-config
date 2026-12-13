@@ -10,8 +10,9 @@ aspect layers full-disk encryption on top. Most of the logic lives under
   * [The collector fold](#the-collector-fold)
 - [Standard layout](#standard-layout)
   * [`disko` and `esp`](#disko-and-esp)
-  * [`root-btrfs` and `swap-subvol`](#root-btrfs-and-swap-subvol)
+  * [`root-btrfs` and `swap`](#root-btrfs-and-swap)
   * [`luks`](#luks)
+  * [Raspberry Pi & disk images (`disko-btrfs-rpi`, `image-builder`)](#raspberry-pi--disk-images-disko-btrfs-rpi-image-builder)
 - [Why an ESP is mandatory](#why-an-esp-is-mandatory)
   * [The ESP is included by default](#the-esp-is-included-by-default)
 - [LUKS encryption](#luks-encryption)
@@ -32,7 +33,7 @@ under `diskoConfig`, and the collector folds all fragments into the single
 - `partitions.<name>` — a GPT partition spec (contributed by `esp`,
   `root-btrfs`, …)
 - `subvolumes.<name>` — btrfs subvolume specs that get injected into the btrfs
-  root content (`swap-subvol`, plus the `/root` and `/nix` defaults the
+  root content (`swap`, plus the `/root` and `/nix` defaults the
   collector declares itself)
 - `luks` — an optional single luks wrapper applied to the partition named by
   its `target`
@@ -57,31 +58,49 @@ The only host setting the collector needs is
 
 | Aspect            | Purpose                                                    |
 | ----------------- | ---------------------------------------------------------- |
-| `disko`           | Imports the disko NixOS module; includes collector + `esp` |
+| `disko`           | Imports the disko NixOS module; includes collector + `image-builder` (pair with `esp` or a board boot aspect) |
 | `esp`             | EFI System Partition (vfat, mounted `/boot`, type `EF00`)  |
 | `root-btrfs`      | btrfs root partition filling the rest of the disk          |
-| `swap-subvol`     | swap subvolume with a swapfile                             |
-| `luks`            | opt-in: encrypts the partition named by `target`      |
+| `swap`            | swap subvolume (`/swap`) with a `nodatacow` swapfile       |
+| `zram`            | compressed RAM swap (`zramSwap.enable = true`)             |
+| `luks`            | opt-in: encrypts the partition named by `target`           |
+| `disko-btrfs-rpi` | Raspberry Pi disko preset (`disko` + `rpi-boot` + `root-btrfs` + `image-builder`) |
 
 Hosts list the ones they need in `modules/hosts/<host>/aspect/hardware.nix`.
-Unencrypted hosts today include `disko` + `root-btrfs` + `swap-subvol`.
+Unencrypted desktop/laptop hosts today include `disko` + `esp` + `root-btrfs` + `swap`.
 
 ### `disko` and `esp`
 
 `disko` is what every host includes; it imports `inputs.disko.nixosModules.disko`
-and `includes` the collector **and** `esp` by default. `esp` is configurable via
-`settings.core.disks.esp.size` (default `"4G"`, the laptop host overrides with `"2G"`).
+and `includes` `disko-collector` and `image-builder`. `esp` is configurable via
+`settings.core.disks.esp.size` (default `"4G"`, the laptop hosts override with `"2G"`).
+`disko` itself also exposes `settings.core.disks.disko.imageName` (default `"main"`)
+and `imageSize` (default `"44G"`) for `.#images.<host>` (`just image <host>`).
 
-### `root-btrfs` and `swap-subvol`
+### `root-btrfs` and `swap`
 
 `root-btrfs` contributes `partitions.root` as a `100%` btrfs partition
-(`extraArgs = ["-f"]`). `swap-subvol` contributes
-`subvolumes."/swap"` with a swapfile sized via
-`settings.core.disks.swap-subvol.swapSize` (default `"16G"`).
+(`extraArgs = ["-f"]`). `swap` contributes `subvolumes."/swap"` (`nodatacow`)
+with a swapfile sized via `settings.core.disks.swap.size` (required, no default;
+e.g. `"16G"`).
 
 ### `luks`
 
 Optional. See [LUKS encryption](#luks-encryption).
+
+### Raspberry Pi & disk images (`disko-btrfs-rpi`, `image-builder`)
+
+`disko-btrfs-rpi` bundles `disko`, `disko-collector`, `image-builder`,
+`rpi-boot` (FAT32 `/boot` without UEFI, configured via
+`settings.core.disks.rpi-boot.size`, default `"512M"`), and `root-btrfs`, plus
+sets `boot.loader.raspberry-pi.firmwarePath = "/boot"`. Its own image settings
+live under `settings.core.disks.disko-btrfs-rpi.{imageName, imageSize}`
+(defaults `"nixos"` and `"12G"`). See [rpi-setup.md](rpi-setup.md) for full Pi
+installation steps.
+
+`image-builder` is pulled in automatically by `disko` and adjusts disko's
+builder VM (`vmTools` kernel image name and a `udevadm settle` shim) so
+`.#images.<host>` builds cleanly on current nixpkgs.
 
 ## Why an ESP is mandatory
 
@@ -121,9 +140,10 @@ encrypted volume. Two unlock modes are supported; pick one.
 # modules/hosts/<host>/aspect/hardware.nix
 includes = [
   den.aspects.core.disks.disko
+  den.aspects.core.disks.esp
   den.aspects.core.disks.root-btrfs
   den.aspects.core.disks.luks
-  den.aspects.core.disks.swap-subvol
+  den.aspects.core.disks.swap
 ];
 ```
 
