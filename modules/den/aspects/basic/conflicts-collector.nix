@@ -1,10 +1,15 @@
-{lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   # Fold per-aspect conflict contributions ({ warnings = [...]; assertions = [...] })
   # into config.warnings / config.assertions for the given entity scope.
   collect = {
     entity,
     config,
     conflicts,
+    quirk,
   }: let
     allWarnings = lib.concatMap (entry: entry.warnings or []) conflicts;
     allAssertions = lib.concatMap (entry: entry.assertions or []) conflicts;
@@ -28,17 +33,40 @@
           // {
             inherit lib;
           })
-      else conflict;
+      # A plain entry, which the quirk type also accepts.
+      else [conflict];
+
+    # The quirk type accepts a function entry without looking inside it, so
+    # check what each function returned against the quirk's own type, in a
+    # module evaluation of its own.
+    typeChecked = kind: entries:
+      (lib.evalModules {
+        modules = [
+          {
+            _file = "conflicts-collector: entries resolved from ${quirk}.${kind}";
+            options.resolved = lib.mkOption {type = den.quirks.${quirk}.type;};
+            config.resolved.${kind} = entries;
+          }
+        ];
+      })
+      .config
+      .resolved;
+
+    # Fields are type-checked only when read, and an assertion that holds never
+    # reads its message fields, so read them here.
+    readFields = entry: lib.foldl' (acc: field: builtins.seq entry.${field} acc) entry ["subject" "target" "message"];
+
+    checked = kind: entries: (typeChecked kind entries).${kind} |> map readFields;
 
     resolvedWarnings =
       allWarnings
-      |> map resolve
-      |> lib.concatLists;
+      |> lib.concatMap resolve
+      |> checked "warnings";
 
     resolvedAssertions =
       allAssertions
-      |> map resolve
-      |> lib.concatLists;
+      |> lib.concatMap resolve
+      |> checked "assertions";
 
     formatConflict = c: let
       args = {
@@ -80,6 +108,7 @@ in {
     }:
       collect {
         conflicts = hostConflicts;
+        quirk = "hostConflicts";
         inherit config;
         entity = {
           inherit host;
@@ -94,6 +123,7 @@ in {
     }:
       collect {
         conflicts = userConflicts;
+        quirk = "userConflicts";
         inherit config;
         entity = {
           inherit user;

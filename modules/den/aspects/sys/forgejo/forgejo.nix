@@ -20,14 +20,14 @@
           forgejoUser = host.settings.sys.forgejo.user;
         in [
           {
-            target = "sys.forgejo";
-            subject = "multiple users";
+            target = ["sys.forgejo"];
+            subject = ["multiple users"];
             assertion = !(users |> lib.elem forgejoUser);
             message = {
               target,
               subject,
             }: ''
-              ${target}: ${subject}: Login user under the name "${forgejoUser}" found!
+              ${lib.concatStringsSep ", " target}: ${lib.concatStringsSep ", " subject}: Login user under the name "${forgejoUser}" found!
               Please pick a dedicated system user for `${host.name}.settings.sys.forgejo.user` or rename/remove normal user "${forgejoUser}".
             '';
           }
