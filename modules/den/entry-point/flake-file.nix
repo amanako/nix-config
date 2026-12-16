@@ -64,13 +64,16 @@ in {
         systems.url = "github:nix-systems/default-linux";
       };
 
-    # Community cache used by various tools / cache for nix-auto-follow
+    # This repository's own cache (filled by CI with every host's build),
+    # community cache used by various tools / cache for nix-auto-follow
     nixConfig = {
       extra-substituters = [
+        "https://amanako.cachix.org"
         "https://nix-community.cachix.org"
         "https://fzakaria.cachix.org"
       ];
       extra-trusted-public-keys = [
+        "amanako.cachix.org-1:sYWzosQAXLkVVLsWjl/36EJy5UqYHyvs5ztnKX2mmmY="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "fzakaria.cachix.org-1:qWCiyGu0EmmRlo65Ro7b+L/QB0clhdeEofPxTOkRNng="
       ];

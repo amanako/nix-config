@@ -1,13 +1,5 @@
 {
   flake-file.nixConfig = {
-    extra-substituters = [
-      "https://amanako.cachix.org"
-    ];
-
-    extra-trusted-public-keys = [
-      "amanako.cachix.org-1:sYWzosQAXLkVVLsWjl/36EJy5UqYHyvs5ztnKX2mmmY="
-    ];
-
     abort-on-warn = false;
     auto-optimise-store = true;
     accept-flake-config = true;
