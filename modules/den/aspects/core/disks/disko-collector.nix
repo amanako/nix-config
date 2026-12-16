@@ -43,10 +43,24 @@ in {
 
       allParts = merge "partitions";
       allSubvols = merge "subvolumes";
-      luksConfig =
+      luksContributions =
         diskoConfig
         |> lib.map (item: item.luks)
-        |> lib.findFirst (luks: luks != null) null;
+        |> lib.filter (luks: luks != null);
+      # A throw rather than an assertion: `diskoScripts` reads
+      # `disko.devices` directly, bypassing assertions, and silently dropping a
+      # contribution there would format a partition without encryption.
+      luksConfig =
+        if lib.length luksContributions > 1
+        then
+          throw ''
+            diskoConfig: ${toString (lib.length luksContributions)} aspects contribute `luks`
+            (targets: ${luksContributions |> map (luks: luks.target) |> lib.concatStringsSep ", "}),
+            but the main disk can only be wrapped once. Include a single luks aspect.
+          ''
+        else if luksContributions == []
+        then null
+        else lib.head luksContributions;
 
       subvolumes =
         {

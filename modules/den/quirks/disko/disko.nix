@@ -57,8 +57,8 @@ in {
           });
           default = null;
           description = ''
-            LUKS content wrapping the partition named by `target`. The first
-            non-null contribution wins.
+            LUKS content wrapping the partition named by `target`. At most one
+            contribution may set it; the collector throws on more.
           '';
         };
       };
