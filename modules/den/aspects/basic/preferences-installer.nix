@@ -19,7 +19,9 @@
       pkgs,
       ...
     }: let
-      inherit (host.settings.core.hardware) deviceType;
+      # Every user gets this aspect, but `core.hardware` is only there when the
+      # host includes it; fall back to that option's own default.
+      deviceType = lib.attrByPath ["core" "hardware" "deviceType"] "unspecified" host.settings;
 
       lookup = name: lib.attrByPath (lib.splitString "." name) null pkgs;
 
