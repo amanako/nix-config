@@ -2,6 +2,10 @@
   niri.niriSettingsCollector = {
     description = ''
       Aspect assembling all of settings emitted by niriSettings quirk.
+      Contributions are merged per top-level key: lists are concatenated,
+      attribute sets deep-merged, and anything else (scalars) must agree across
+      contributors. Disagreements and keybinds claimed with different actions
+      are reported as Home Manager assertions.
     '';
 
     hm = {
@@ -11,26 +15,41 @@
       inputs',
       ...
     }: let
+      isMergeable = values:
+        builtins.all builtins.isList values || builtins.all builtins.isAttrs values;
+
+      # Merge one top-level key. Scalars (or mixed kinds) can't be merged; the
+      # first value is kept only so evaluation can reach the assertion below.
+      mergeKey = values:
+        if builtins.all builtins.isList values
+        then values |> builtins.concatLists |> lib.unique
+        else if builtins.all builtins.isAttrs values
+        then values |> lib.foldl' lib.recursiveUpdate {}
+        else builtins.head values;
+
+      merged = niriSettings |> lib.zipAttrsWith (_: mergeKey);
+
+      scalarConflicts =
+        niriSettings
+        |> lib.zipAttrs
+        |> lib.filterAttrs (_: values: !(isMergeable values) && lib.length (lib.unique values) > 1);
+
       # A keybind may declare exactly one action. When several contributors
-      # try to claim the same keybind, the
-      # recursiveUpdate merges their `action` into multiple keys, which
-      # violates niri's `kdl leaf` type before conflict quirk fires.
-      # Coerce such keybinds back to a single action so the conflict surfaces as
-      # a `userConflicts` assertion instead of an upstream kdl type error.
+      # bind the same key, recursiveUpdate merges their `action`s into one
+      # attrset with several keys.
+      hasSeveralActions = keybind:
+        keybind ? action && lib.length (lib.attrNames keybind.action) > 1;
+
+      bindConflicts = (merged.binds or {}) |> lib.filterAttrs (_: hasSeveralActions);
+
+      # Keep a single action on conflicting keybinds, so niri's `kdl leaf` type
+      # doesn't fail before the assertion below can report the conflict.
       coalesceAction = keybind:
-        if keybind ? action && builtins.length (lib.attrNames keybind.action) > 1
+        if hasSeveralActions keybind
         then let
-          actionName = builtins.head (lib.attrNames keybind.action);
+          actionName = lib.head (lib.attrNames keybind.action);
         in
-          keybind
-          // {
-            action = builtins.listToAttrs [
-              {
-                name = actionName;
-                value = keybind.action.${actionName};
-              }
-            ];
-          }
+          keybind // {action.${actionName} = keybind.action.${actionName};}
         else keybind;
 
       normalizeBinds = settings:
@@ -41,32 +60,7 @@
     in {
       # Reference: https://github.com/sodiboo/niri-flake/blob/main/docs.md#programsnirisettings
       programs.niri.settings =
-        # First parameter represents name of attribute list to use(can be omitted in this case).
-        # Second one is list of all elements in this attribute set.
-        # Concatenate lists keeping only unique one's and deep merge attribute sets similarly to den's freeform approach.
-        niriSettings
-        |> lib.zipAttrsWith (
-          _: values: let
-            allLists =
-              values
-              |> (builtins.all builtins.isList);
-            allAttrs =
-              values
-              |> (builtins.all builtins.isAttrs);
-          in
-            if allLists
-            then
-              values
-              |> builtins.concatLists
-              |> lib.unique
-            else if allAttrs
-            then
-              values
-              |> lib.foldl' lib.recursiveUpdate {}
-            else
-              values
-              |> builtins.head
-        )
+        merged
         |> lib.recursiveUpdate {
           xwayland-satellite.path =
             inputs'.niri.packages.xwayland-satellite-unstable
@@ -82,6 +76,24 @@
           };
         }
         |> normalizeBinds;
+
+      assertions =
+        (scalarConflicts
+          |> lib.mapAttrsToList (name: values: {
+            assertion = false;
+            message = ''
+              niriSettings: contributions disagree on `${name}`: ${lib.generators.toPretty {multiline = false;} values}.
+              Set it in a single aspect.
+            '';
+          }))
+        ++ (bindConflicts
+          |> lib.mapAttrsToList (key: keybind: {
+            assertion = false;
+            message = ''
+              niriSettings: keybind `${key}` is bound to several actions (${lib.attrNames keybind.action |> lib.concatStringsSep ", "}).
+              Bind it in a single aspect.
+            '';
+          }));
     };
   };
 }
