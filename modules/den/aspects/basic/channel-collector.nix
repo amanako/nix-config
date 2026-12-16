@@ -23,25 +23,19 @@
         config = rawConfig;
       };
 
-  # Fold per-aspect quirk contributions into one attrset, warning on conflicts.
-  collect = packageChannels:
+  # Fold per-aspect quirk contributions into one attrset. Conflicting pins
+  # are rejected by `conflictAssertions`, so the merge order never matters.
+  collect = packageChannels: packageChannels |> lib.mergeAttrsList;
+
+  conflictAssertions = quirk: packageChannels:
     packageChannels
-    |> lib.foldl'
-    (
-      acc: entry:
-        acc
-        // lib.mapAttrs (
-          pkg: channel:
-            if acc ? ${pkg} && acc.${pkg} != channel
-            then
-              lib.warn
-              "Channel conflict for '${pkg}': '${acc.${pkg}}' vs '${channel}'; using '${channel}'."
-              channel
-            else channel
-        )
-        entry
-    )
-    {};
+    |> lib.zipAttrs
+    |> lib.mapAttrs (_: lib.unique)
+    |> lib.filterAttrs (_: chans: lib.length chans > 1)
+    |> lib.mapAttrsToList (pkg: chans: {
+      assertion = false;
+      message = "${quirk}: '${pkg}' is pinned to several channels (${lib.concatStringsSep ", " chans}); pin it in one place.";
+    });
 
   overlay = entity: packageChannels: rawConfig: _final: prev: let
     declared = packageChannels |> collect;
@@ -76,6 +70,8 @@ in {
       nixpkgs.overlays = [
         (overlay host packageChannels config.nixpkgs.config)
       ];
+
+      assertions = conflictAssertions "packageChannels" packageChannels;
     };
   };
 
@@ -96,6 +92,8 @@ in {
       nixpkgs.overlays = [
         (overlay host userPackageChannels config.nixpkgs.config)
       ];
+
+      assertions = conflictAssertions "userPackageChannels" userPackageChannels;
     };
   };
 }
