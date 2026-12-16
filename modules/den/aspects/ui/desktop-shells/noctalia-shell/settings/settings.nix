@@ -41,7 +41,7 @@ in {
       ...
     }: {
       programs.noctalia-shell.settings =
-        user.settings.noctalia-shell.overrides
+        user.settings.noctalia-shell.settings.overrides
         |> lib.recursiveUpdate
         {
           general = {
