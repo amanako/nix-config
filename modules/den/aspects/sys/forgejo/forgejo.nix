@@ -1,8 +1,4 @@
-{
-  inputs,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.sys.forgejo = {
     description = ''
       Forgejo is a cross-platform, open-source web server for hosting a software development forge.
@@ -11,8 +7,12 @@
 
     hostConflicts.assertions = [
       (
-        {host, ...}: let
-          isNormal = user: inputs.self.nixosConfigurations.${host.name}.config.users.users.${user}.isNormalUser;
+        {
+          host,
+          config,
+          ...
+        }: let
+          isNormal = user: config.users.users.${user}.isNormalUser;
           users =
             host.users
             |> builtins.attrNames
