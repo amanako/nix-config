@@ -32,7 +32,7 @@
         active = launchers |> lib.filter (launcher: user.hasAspect launcher.aspect);
       in [
         {
-          subject = ["everyday.launchers.conflict-manager"];
+          subject = ["ui.launchers.conflict-manager"];
           target = active |> map (launcher: launcher.name);
           assertion = builtins.length active <= 1;
           message = {

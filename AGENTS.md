@@ -110,10 +110,10 @@ Key examples:
   and de-duplicates everything and writes `home.persistence.<dir>`.
 - `den.quirks.niriSettings` gathers `programs.niri.settings` fragments; aspects
   set `niriSettings.<attr> = ...` (see
-  `modules/den/aspects/everyday/browsers/zen-browser/zen-browser.nix`).
+  `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
 - `zen-browser.profileSettingsCollector` folds a list of setting aspects (some of
   which are functions receiving `{pkgs, lib, inputs', zenSearchEngines}`) via
-  `lib.foldl lib.recursiveUpdate {}` (`modules/den/aspects/everyday/browsers/zen-browser/profile-settings-collector.nix`).
+  `lib.foldl lib.recursiveUpdate {}` (`modules/den/aspects/utilities/browsers/zen-browser/profile-settings-collector.nix`).
 
 Prefer quirks over guard-logic custom classes whenever multiple aspects feed one
 output. See `docs/design.md` "Quirks as Top Priority".
@@ -156,7 +156,7 @@ For reliable, scope-invariant membership checks prefer one of:
 
 Larger flake projects that provide many aspects (zen-browser, niri, noctalia,
 nixvim) are brought in as den **namespaces** via `inputs.den.namespace "name" false`
-(e.g. `modules/den/aspects/everyday/browsers/zen-browser/zen-browser.nix`).
+(e.g. `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
 Namespaces expose a `.full` aggregator (`zen-browser.full`, `niri.full`,
 `noctalia.full`) and `._` (all direct subaspects). Include these via
 `includes` rather than listing every sub-aspect. Namespace aspects are also
@@ -360,7 +360,7 @@ Subaspects are reachable by appending `.`, e.g.
   command string. Avoid putting a package in `home.packages` just so a bare
   binary name resolves — interpolate the derivation instead so it's tracked in
   the closure and always available. See
-  `modules/den/aspects/everyday/bars/waybar/waybar.nix` (`wttrbar`, `brightnessctl`,
+  `modules/den/aspects/ui/bars/waybar/waybar.nix` (`wttrbar`, `brightnessctl`,
   `btop`, `libnotify`, `bluetui`, `wifitui` all referenced via
   `lib.getExe`/`lib.getExe'`).
 - **Always pass `--accept-flake-config`** (or rely on the dev shell). The

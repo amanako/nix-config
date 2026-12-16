@@ -32,7 +32,7 @@
         active = bars |> lib.filter (bar: user.hasAspect bar.aspect);
       in
         lib.optional (builtins.length active > 1) {
-          subject = ["everyday.bars.conflict-manager"];
+          subject = ["ui.bars.conflict-manager"];
           target = active |> map (bar: bar.name);
           message = {
             target,

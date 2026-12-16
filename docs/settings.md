@@ -141,9 +141,9 @@ the attrpath from _any_ class lambda that has the entity in scope:
 
 ```nix
 # A sibling aspect reads settings declared by `awww.script`
-# modules/den/aspects/everyday/wallpaper-managers/awww/service-settings.nix
-den.aspects.everyday.wallpaper-managers.awww.userSettings = {user, ...}: let
-  cfg = user.settings.everyday.wallpaper-managers.awww;
+# modules/den/aspects/ui/wallpaper-managers/awww/service-settings.nix
+den.aspects.ui.wallpaper-managers.awww.userSettings = {user, ...}: let
+  cfg = user.settings.ui.wallpaper-managers.awww;
 in {
   service = mkOption {
     type = types.submodule {
@@ -166,8 +166,8 @@ the sibling `service` settings:
 
 ```nix
 hm = {user, ...}: let
-  cfg = user.settings.everyday.wallpaper-managers.awww.script;
-  inherit (user.settings.everyday.wallpaper-managers.awww) service;
+  cfg = user.settings.ui.wallpaper-managers.awww.script;
+  inherit (user.settings.ui.wallpaper-managers.awww) service;
 in {
   systemd.user.services.${service.label} = { /* ... */ };
 };
