@@ -7,9 +7,7 @@
   imports = [(inputs.den.namespace "noctalia" false)];
 
   flake-file = {
-    # Following cachix branch ensures latest *cached* build is used.
-    # This may cause a little lag behind main, but it should be a negligible difference.
-    inputs.noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    inputs.noctalia.url = "github:noctalia-dev/noctalia/3de8094d7c4f661f37e621e64280766887f91d39";
 
     nixConfig = {
       extra-substituters = ["https://noctalia.cachix.org"];

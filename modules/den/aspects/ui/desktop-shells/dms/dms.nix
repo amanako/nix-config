@@ -1,7 +1,7 @@
 {inputs, ...}: {
   imports = [(inputs.den.namespace "dms" false)];
 
-  flake-file.inputs.dms.url = "github:AvengeMedia/DankMaterialShell/stable";
+  flake-file.inputs.dms.url = "github:AvengeMedia/DankMaterialShell/43255a46ea01e9d0de1fe8ce9897c0d71566b2a8";
 
   dms.entry = {
     description = "DankMaterialShell (DMS) — a feature-rich Wayland desktop shell.";

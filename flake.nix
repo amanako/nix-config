@@ -30,8 +30,8 @@
     den.url = "github:denful/den";
     direnv-instant.url = "github:Mic92/direnv-instant";
     disko.url = "github:nix-community/disko";
-    dms.url = "github:AvengeMedia/DankMaterialShell/stable";
-    dms-plugin-registry.url = "github:AvengeMedia/dms-plugin-registry";
+    dms.url = "github:AvengeMedia/DankMaterialShell/43255a46ea01e9d0de1fe8ce9897c0d71566b2a8";
+    dms-plugin-registry.url = "github:AvengeMedia/dms-plugin-registry/a0ce41b66b4f5ae7790bd48aa506f74465684232";
     firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
     flake-file.url = "github:denful/flake-file";
     flake-parts = {
@@ -59,12 +59,12 @@
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     nix-gaming.url = "github:fufexan/nix-gaming";
     nix-index-database.url = "github:nix-community/nix-index-database";
-    nix-monitor.url = "github:antonjah/nix-monitor";
+    nix-monitor.url = "github:antonjah/nix-monitor/ef3db9d5a525ddf41355e8c456b40d56480a6626";
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixvim.url = "github:nix-community/nixvim";
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    noctalia.url = "github:noctalia-dev/noctalia/3de8094d7c4f661f37e621e64280766887f91d39";
     noctalia-shell.url = "github:noctalia-dev/noctalia/f816591afc2f2f606d1f0cf70b51e95c04a7a8aa";
     node-exporter-full = {
       url = "github:rfmoz/grafana-dashboards";

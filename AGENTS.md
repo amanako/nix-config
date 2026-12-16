@@ -381,6 +381,13 @@ Subaspects are reachable by appending `.`, e.g.
   needed before any value), and `mkIf` inside `default` is not processed (the
   raw `mkIf` attrset reaches the type check). For "required when X is set",
   default to `null` and assert in the class lambda.
+- **Unmaintained namespaces are pinned** (dms, its plugin inputs, noctalia,
+  noctalia-shell) to a revision the probes validate. They still follow our
+  `nixpkgs` and home-manager, so the probes keep catching drift there. To bump
+  one, change the revision in its `flake-file` URL, then run `just fw`,
+  `nix --accept-flake-config flake lock` and `just fw` again (the second run
+  re-applies nix-auto-follow to the new lock entries), and fix what its probe
+  reports.
 - **`flake.nix`/`flake.lock` are committed and CI-gated.** CI regenerates
   `flake.nix` via `write-flake` and runs `nix flake check -L` on `main`/`dev`.
   A Woodpecker cron (every 2nd Sunday) bumps `flake.lock` into a dated
