@@ -1,12 +1,10 @@
-{
-  den,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.sys.cloudflared = {
-    includes = [
-      den.aspects.sys.forgejo
-    ];
+    description = ''
+      Cloudflare tunnel daemon. Services attach to the tunnel by adding
+      ingress rules to `services.cloudflared.tunnels.<tunnelID>.ingress`
+      (see `sys.cloudflared.forgejo`).
+    '';
 
     hostSettings = {
       tunnelID = lib.mkOption {
@@ -37,9 +35,6 @@
         tunnels.${cfg.tunnelID} = {
           credentialsFile = config.sops.secrets.cf-tunnel.path;
           default = lib.mkDefault "http_status:404";
-          ingress = {
-            "git.karatabi.org" = "http://127.0.0.1:8003";
-          };
         };
       };
     };

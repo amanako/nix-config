@@ -2,7 +2,10 @@
   den.aspects.sys.cloudflared.forgejo = {
     description = "Expose forgejo instance on cloudflare tunnels.";
 
-    includes = [den.aspects.sys.cloudflared];
+    includes = [
+      den.aspects.sys.cloudflared
+      den.aspects.sys.forgejo
+    ];
 
     hostSettings = {lib, ...}: {
       domain = lib.mkOption {
@@ -33,7 +36,7 @@
       };
 
       services.cloudflared.tunnels.${cfg.tunnelID}.ingress = {
-        "${forgejoCfg.domain}" = "http://127.0.0.1:8003";
+        "${forgejoCfg.domain}" = "http://127.0.0.1:${toString forgejoCfg.port}";
       };
     };
   };
