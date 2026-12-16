@@ -28,6 +28,7 @@
 
         display-managers.ly.batteryID = "BAT1";
 
+        boot.limine.branding = "Paranoia";
         boot.limine.wallpapers = [
           {
             url = "https://cdn.cloudflare.steamstatic.com/steam/apps/2712550/library_hero.jpg";

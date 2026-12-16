@@ -54,6 +54,13 @@ in {
           `boot.loader.limine.style.wallpapers`. If multiple specified, randomized on boot.
         '';
       };
+
+      branding = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "My machine";
+        description = "Title shown at the top of the boot menu, Limine's own title when null.";
+      };
     };
 
     nixos = {
@@ -73,7 +80,7 @@ in {
             interface = {
               helpHidden = true;
               resolution = "1920x1080";
-              branding = "Paranoia";
+              inherit (host.settings.core.boot.limine) branding;
             };
             graphicalTerminal = {
               # Format for background: TTRRGGBB where TT is transparency (not opacity!)
