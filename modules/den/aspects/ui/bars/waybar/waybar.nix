@@ -11,6 +11,7 @@
       den.aspects.ui.bars.waybar.style
       den.aspects.ui.bars.conflict-manager
     ];
+    barProvider = "waybar";
 
     # Finicky when it comes to theming and layering with blur.
     stylixHMSettings.targets."waybar".enable = false;

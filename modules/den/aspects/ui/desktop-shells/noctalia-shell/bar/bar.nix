@@ -8,6 +8,7 @@
       noctalia-shell.bar.widgets
       den.aspects.ui.bars.conflict-manager
     ];
+    barProvider = "noctalia-shell";
 
     hm.programs.noctalia-shell.settings.bar = {
       barType = "framed";

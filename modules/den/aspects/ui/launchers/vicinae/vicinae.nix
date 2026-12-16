@@ -18,6 +18,7 @@
     includes = [
       den.aspects.ui.launchers.conflict-manager
     ];
+    launcherProvider = "vicinae";
 
     persistUser = {
       directories = [

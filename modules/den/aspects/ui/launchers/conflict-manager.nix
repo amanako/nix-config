@@ -1,49 +1,24 @@
-{
-  den,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.ui.launchers.conflict-manager = {
     description = ''
-      Aspect handling conflicts arising from usage of multiple launchers at the same time throwing an assertion.
-      Included by every launcher-providing aspect; asserts when more than one launcher is active.
+      Collector asserting that at most one launcher is active. Included by
+      every launcher-providing aspect, each of which names itself through the
+      `launcherProvider` quirk. Only included aspects contribute, so the count
+      is exact.
     '';
 
-    userConflicts.assertions = [
-      ({user, ...}: let
-        launchers = [
-          {
-            name = "noctalia";
-            aspect = den.ful.noctalia.niri;
-          }
-          {
-            name = "noctalia-shell";
-            aspect = den.ful.noctalia-shell.niri;
-          }
-          {
-            name = "dms";
-            aspect = den.ful.dms.niri;
-          }
-          {
-            name = "vicinae";
-            aspect = den.aspects.ui.launchers.vicinae;
-          }
-        ];
-        active = launchers |> lib.filter (launcher: user.hasAspect launcher.aspect);
-      in [
+    hm = {launcherProvider, ...}: let
+      active = lib.unique launcherProvider;
+    in {
+      assertions = [
         {
-          subject = ["ui.launchers.conflict-manager"];
-          target = active |> map (launcher: launcher.name);
-          assertion = builtins.length active <= 1;
-          message = {
-            subject,
-            target,
-          }: ''
-            ${subject |> lib.concatStringsSep "."}: Multiple aspects providing launchers are active: (${target |> lib.concatStringsSep "\n"}).
+          assertion = lib.length active <= 1;
+          message = ''
+            ui.launchers.conflict-manager: Multiple aspects providing launchers are active: (${lib.concatStringsSep ", " active}).
             They would all claim the same keybinding and the compositor would silently grant it to an unspecified winner; keep exactly one launcher.
           '';
         }
-      ])
-    ];
+      ];
+    };
   };
 }

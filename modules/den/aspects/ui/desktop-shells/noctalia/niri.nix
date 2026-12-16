@@ -8,6 +8,7 @@
     includes = [
       den.aspects.ui.launchers.conflict-manager
     ];
+    launcherProvider = "noctalia";
 
     niriSettings = {
       spawn-at-startup = [

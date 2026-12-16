@@ -8,6 +8,7 @@
       noctalia.bar.widgets
       den.aspects.ui.bars.conflict-manager
     ];
+    barProvider = "noctalia";
 
     hm.programs.noctalia.settings.bar = {
       order = ["main"];

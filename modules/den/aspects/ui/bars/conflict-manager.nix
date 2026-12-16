@@ -1,47 +1,18 @@
-{
-  den,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.ui.bars.conflict-manager = {
     description = ''
-      Aspect handling conflicts arising from usage of multiple bars at the same time by issuing a warning.
-      Included by every bar aspect; only emits a warning when more than one bar is active.
+      Collector warning when more than one top-layer bar is active. Included by
+      every bar aspect, each of which names itself through the `barProvider`
+      quirk. Only included aspects contribute, so the count is exact.
     '';
 
-    userConflicts.warnings = [
-      ({user, ...}: let
-        bars = [
-          {
-            name = "noctalia";
-            aspect = den.ful.noctalia.bar;
-          }
-          {
-            name = "noctalia-shell";
-            aspect = den.ful.noctalia-shell.bar;
-          }
-          {
-            name = "dms";
-            aspect = den.ful.dms.bar;
-          }
-          {
-            name = "waybar";
-            aspect = den.aspects.ui.bars.waybar;
-          }
-        ];
-        active = bars |> lib.filter (bar: user.hasAspect bar.aspect);
-      in
-        lib.optional (builtins.length active > 1) {
-          subject = ["ui.bars.conflict-manager"];
-          target = active |> map (bar: bar.name);
-          message = {
-            target,
-            subject,
-          }: ''
-            ${subject |> lib.concatStringsSep "."}: Multiple aspects providing bars are included: (${target |> lib.concatStringsSep "\n"}).
-            Running multiple top-layer bars is likely unintended; remove all but one choice if you did not intend to stack them.
-          '';
-        })
-    ];
+    hm = {barProvider, ...}: let
+      active = lib.unique barProvider;
+    in {
+      warnings = lib.optional (lib.length active > 1) ''
+        ui.bars.conflict-manager: Multiple aspects providing bars are included: (${lib.concatStringsSep ", " active}).
+        Running multiple top-layer bars is likely unintended; remove all but one choice if you did not intend to stack them.
+      '';
+    };
   };
 }

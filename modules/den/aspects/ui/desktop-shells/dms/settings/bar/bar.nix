@@ -8,6 +8,7 @@
       dms.bar.widgets
       den.aspects.ui.bars.conflict-manager
     ];
+    barProvider = "dms";
 
     hm = {
       programs.dank-material-shell.settings = {
