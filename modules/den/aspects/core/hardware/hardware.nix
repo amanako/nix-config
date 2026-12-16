@@ -1,11 +1,11 @@
-{lib, ...}: {
-  den.aspects.core.hardware = let
-    inherit
-      (lib)
-      mkOption
-      types
-      ;
-  in {
+{lib, ...}: let
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
+in {
+  den.aspects.core.hardware = {
     hostSettings = {
       deviceType = mkOption {
         type = types.enum [
@@ -25,7 +25,7 @@
             options.manufacturer = mkOption {
               type = types.enum [
                 "nvidia"
-                "amdgpu"
+                "amd"
                 "intel"
               ];
               example = "nvidia";
@@ -50,11 +50,11 @@
         default = [];
         example = [
           {
-            type = "intel";
+            manufacturer = "intel";
             busId = "PCI:0@0:2:0";
           }
           {
-            type = "nvidia";
+            manufacturer = "nvidia";
             busId = "PCI:5@1:0:0";
           }
         ];

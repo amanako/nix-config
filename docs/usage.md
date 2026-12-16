@@ -19,14 +19,15 @@ Clone and enter the repo with either of the following commands:
 
 ```
 # For enabled flakes and nix-command
-nix run nixpkgs#git -- clone https://codeberg.org/abyssal-twilight/nix-config.git && cd nix-config
+nix run nixpkgs#git -- clone https://codeberg.org/amanako/nix-config.git && cd nix-config
 
 # For other users (after running installation flakes are used by default so this is temporary workaround)
-nix-shell -p git --run "git clone https://codeberg.org/abyssal-twilight/nix-config.git" && cd nix-config
+nix-shell -p git --run "git clone https://codeberg.org/amanako/nix-config.git" && cd nix-config
 ```
 
-No matter the choice, option `repoRoot` should be set for either host or user,
-where user preference overrides host's choice, making both of them eligible.
+Option `repoRoot` is optional and nullable. Set it on the host, or on a primary
+user to override the host value, when included aspects need to read files from
+the repository.
 
 > While it is possible to read them from environment variables that behaviour is impure therefore avoided)<br>
 
@@ -67,8 +68,9 @@ For such users I would suggest making multiple files within `entry` folder with 
 Furthermore, all files can be broken into easy-to-follow pieces which is displayed in the examples.<br>
 Some users and hosts are provided as a starting point. Please reference [`users`](../modules/users) and [`hosts`](../modules/hosts).
 
-There are some necessary options like `user.repoRoot` taking `host.repoRoot` as fallback value, which is supposed to represent directory of cloned repo, and should be set upfront.
-Other than that some other options which are a must-have likely have an assertion forcing repo users to make a declaration.
+`user.repoRoot` inherits `host.repoRoot` by default; both are nullable and may stay unset.
+Set the host value (or a primary user's value) when included aspects need to read files from the repository.
+Other must-have options likely have an assertion forcing repo users to make a declaration.
 
 When using impermanence: to persist configuration add directory containing configuration to `persistHost` / `persistUser` quirk, either with:
 
@@ -98,8 +100,11 @@ After completing previous section:
 Make sure your disk is formatted. [Disko][disko] is the recommended approach for this purpose.
 If using this method running:
 
-```
-just disko $HOSTNAME
+```bash
+# no flakes
+sudo nix --accept-flake-config --extra-experimental-features "nix-command flakes" run .#diskoScripts.$HOSTNAME
+# flakes enabled
+sudo nix run nixpkgs#just -- disko $HOSTNAME
 ```
 
 should run scripts to take care of partitioning.
@@ -107,8 +112,7 @@ should run scripts to take care of partitioning.
 If this is not the case, manual partitioning is required, I recommend taking a look at this [video].
 
 ```
-# yes unix utility will answer y to all questions regarding usage of flake (trusted extra substituters and keys)
-yes | nixos-install --no-channel-copy --no-bootloader --flake $REPO_DIR.$HOSTNAME
+sudo nixos-install --no-channel-copy --flake $REPO_DIR.$HOSTNAME
 
 Copy configuration over to desired (or persisted) folder (likely in user's home).
 cp -r $CONFIG_DIRECTORY $PATH_TO_FOLDER
@@ -126,9 +130,6 @@ just rb
 
 will build host using [nh].
 
-Pre-build assertions run before the build starts — for example, if Zen Browser is open,
-`ensure-zen-closed` aborts immediately with a clear message. Run standalone via `just ensure-zen-closed`.
-
 ## Settings (`userSettings` / `hostSettings`)
 
 Aspects advertise typed options via `userSettings` / `hostSettings`, which den
@@ -136,6 +137,9 @@ auto-generates into the `user.settings` / `host.settings` namespace. See
 [settings.md](settings.md) for the full mechanism, including that declaration is
 **decoupled from consumption** (any aspect can read any `settings.<path>`), and
 how it differs from quirks.
+
+For the Tailscale Serve/Funnel exposure helpers and their settings, see
+[tailscale-exposure.md](tailscale-exposure.md).
 
 ## Secure boot setup
 

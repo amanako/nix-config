@@ -1,8 +1,15 @@
 {
   den,
+  inputs,
   lib,
   ...
-}: {
+}: let
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
+in {
   den.aspects.core.hardware.nvidia = {
     includes = [
       (den.batteries.unfree [
@@ -33,16 +40,86 @@
           '';
         }
       ])
+      ({host, ...}: let
+        cfg = host.settings.core.hardware;
+        emptyBusId = cfg.gpus |> lib.filter (g: g.busId == "");
+      in [
+        {
+          subject = [
+            "core.hardware.nvidia"
+          ];
+          target = [
+            "core.hardware.nvidia.prime"
+          ];
+          assertion = cfg.nvidia.primeMode == null || emptyBusId == [];
+          message = ''
+            primeMode is set to ${toString cfg.nvidia.primeMode}, however
+            `busId` has a value of "" for these GPUs: ${emptyBusId |> lib.concatMapStringsSep "," (g: g.manufacturer)}.
+            For configuration reference ${host.name}.settings.core.hardware.gpus option.
+          '';
+        }
+      ])
     ];
 
-    hostSettings = {host, ...}: let
-      inherit
-        (lib)
-        mkOption
-        types
-        ;
-      isHybrid = builtins.length host.settings.core.hardware.gpus >= 2;
-    in {
+    hostSettings = {host, ...}: {
+      package = let
+        inherit (inputs.self.nixosConfigurations.${host.name}.config.boot.kernelPackages) nvidiaPackages;
+        channels = [
+          {
+            name = "stable";
+            desc = "the safe default. A well-tested driver that works for most people.";
+          }
+          {
+            name = "production";
+            desc = "nvidia's long-term, thoroughly vetted driver. Choose this if reliability matters more than new features.";
+          }
+          {
+            name = "latest";
+            desc = "the newest regular release. Gets fixes and support for new GPUs sooner, with slightly less testing.";
+          }
+          {
+            name = "beta";
+            desc = "an early preview of the next release. May have bugs or crashes, so only use it if you need a fix that hasn't landed elsewhere.";
+          }
+          {
+            name = "new_feature";
+            desc = "Nvidia's branch for newly added features. Newer than `production`, but not as long-tested.";
+          }
+          {
+            name = "vulkan_beta";
+            desc = "a preview driver for the latest Vulkan graphics features. Mainly for developers and testers.";
+          }
+        ];
+        available =
+          channels
+          |> lib.filter (p: nvidiaPackages ? ${p.name});
+        names =
+          available
+          |> lib.map (p: p.name);
+      in
+        mkOption rec {
+          type = types.enum names;
+          default = "stable";
+          example = names |> lib.findFirst (n: n != default) default;
+          description = ''
+            Which NVIDIA driver version to use. If you're unsure, leave setting on default value.
+
+            ${available |> lib.concatMapStringsSep "\n" (p: "- `${p.name}`: ${p.desc}")}
+          '';
+        };
+
+      open = mkOption {
+        type = types.bool;
+        default = true;
+        example = false;
+        description = ''
+          Use NVIDIA's open kernel modules. Required for Turing and newer
+          (GTX 16xx / RTX 20xx and up); must be `false` for Maxwell, Pascal
+          and Volta (GTX 9xx / 10xx, Titan V). Also gates fine-grained power
+          management, which has the same hardware requirement.
+        '';
+      };
+
       primeMode = mkOption {
         type = types.nullOr (
           types.enum [
@@ -70,7 +147,15 @@
 
           Keep the default to leave `hardware.nvidia.prime` untouched.
         '';
-        readOnly = !isHybrid;
+        readOnly = let
+          cfg = host.settings.core.hardware;
+          isHybrid = builtins.length cfg.gpus >= 2;
+          hasNvidia =
+            cfg.gpus
+            |> lib.any (el: el.manufacturer == "nvidia");
+          isHybridNvidia = isHybrid && hasNvidia;
+        in
+          !isHybridNvidia;
       };
     };
 
@@ -81,12 +166,26 @@
     }: let
       cfg = host.settings.core.hardware;
       isLaptop = cfg.deviceType == "laptop";
-      inherit (cfg.nvidia) primeMode;
+      inherit (cfg.nvidia) primeMode package open;
+      gpuNames = {
+        nvidia = {
+          busIdKey = "nvidiaBusId";
+          videoDriver = "nvidia";
+        };
+        amd = {
+          busIdKey = "amdgpuBusId";
+          videoDriver = "amdgpu";
+        };
+        intel = {
+          busIdKey = "intelBusId";
+          videoDriver = "modesetting";
+        };
+      };
 
       busIds =
         cfg.gpus
         |> map (gpu: {
-          name = "${gpu.manufacturer}BusId";
+          name = gpuNames.${gpu.manufacturer}.busIdKey;
           value = gpu.busId;
         })
         |> builtins.listToAttrs;
@@ -113,24 +212,14 @@
         powerManagement.finegrained = true;
       };
     in {
-      services.xserver.videoDrivers = let
-        hasGPUs =
-          cfg.gpus
-          |> builtins.any (_: true);
-      in
-        lib.mkIf hasGPUs
-        (
-          cfg.gpus
-          |> map (el: el.manufacturer)
-        );
+      services.xserver.videoDrivers =
+        lib.mkIf (cfg.gpus != [])
+        (cfg.gpus |> map (g: gpuNames.${g.manufacturer}.videoDriver) |> lib.unique);
 
       hardware.nvidia =
         {
-          package = config.boot.kernelPackages.nvidiaPackages.stable;
-
-          # Turing and newer architectures must use open kernel modules
-          open = lib.mkDefault true;
-
+          package = config.boot.kernelPackages.nvidiaPackages.${package};
+          inherit open;
           nvidiaSettings = true;
           # Necessary for wayland compositors and generally recommended to reduce tearing
           modesetting.enable = true;
@@ -142,7 +231,7 @@
           # is a runtime decision and checking would be complicated.
           prime = busIds // primeModes.${primeMode};
         }
-        // lib.optionalAttrs (isLaptop && primeMode == "offload")
+        // lib.optionalAttrs (open && isLaptop && primeMode == "offload")
         powerManagement;
     };
   };

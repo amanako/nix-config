@@ -92,11 +92,15 @@ See den's [Namespaces guide](https://den.denful.dev/guides/namespaces) and
 `AGENTS.md` "Namespaces" for the full picture.
 
 ```nix
-# modules/den/aspects/dev/shell-tools/git.nix (simplified)
-{lib, ...}: {
-  den.aspects.dev.shell-tools.git = let
-    inherit (lib) mkOption types;
-  in {
+# modules/den/aspects/dev/tools/git.nix (simplified)
+{lib, ...}:let
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
+  in  {
+  den.aspects.dev.tools.git = {
     userSettings = {
       username = mkOption {
         type = types.str;

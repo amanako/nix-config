@@ -1,14 +1,21 @@
 {lib, ...}: {
   den.aspects.core.impermanence.persist-user-collector = let
+    sanitize = entry:
+      if builtins.isAttrs entry
+      then lib.filterAttrs (_: value: value != null) entry
+      else entry;
+
     mkPersist = data: {
       directories =
         data
-        |> lib.concatMap (entries: entries.directories or [])
+        |> lib.concatMap (entries: entries.directories)
+        |> map sanitize
         |> lib.unique;
 
       files =
         data
-        |> lib.concatMap (entries: entries.files or [])
+        |> lib.concatMap (entries: entries.files)
+        |> map sanitize
         |> lib.unique;
     };
   in {
@@ -18,9 +25,10 @@
       ...
     }: let
       cfg = host.settings.core.impermanence;
-    in {
-      home.persistence.${cfg.persistenceDir} = persistUser |> mkPersist;
-    };
+    in
+      lib.optionalAttrs (!cfg.mountHomeDir) {
+        home.persistence.${cfg.persistenceDir} = persistUser |> mkPersist;
+      };
 
     nixos = {
       host,
@@ -33,7 +41,7 @@
         |> lib.elem "homeManager";
       cfg = host.settings.core.impermanence;
     in
-      lib.optionalAttrs (!isInHM) {
+      lib.optionalAttrs (!isInHM && !cfg.mountHomeDir) {
         environment.persistence.${cfg.persistenceDir}.users.${user.userName} = persistUser |> mkPersist;
       };
   };

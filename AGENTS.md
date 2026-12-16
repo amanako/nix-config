@@ -14,6 +14,7 @@
   * [Validation (mirrors CI)](#validation-mirrors-ci)
 - [Formatting and pre-commit](#formatting-and-pre-commit)
   * [Do not manually run the formatter](#do-not-manually-run-the-formatter)
+  * [Do not commit](#do-not-commit)
 - [Style conventions (from `docs/design.md`)](#style-conventions-from-docsdesignmd)
 - [Adding things](#adding-things)
 - [Important gotchas](#important-gotchas)
@@ -71,11 +72,11 @@ layer.
 Consequences that are easy to get wrong:
 
 - A setting attrpath mirrors the aspect attrpath. In entries you write e.g.
-  `settings.dev.shell-tools.git.username` for `den.aspects.dev.shell-tools.git` (see
-  `modules/users/lunar-scar/entry/lunar-scar.nix`), or
+  `settings.dev.tools.git.username` for `den.aspects.dev.tools.git` (see
+  `modules/users/yasu/entry/yasu.nix`), or
   `settings.core.impermanence.persistenceDir` for
   `den.aspects.core.impermanence` (see
-  `modules/hosts/nebula/entry/nebula.nix`).
+  `modules/hosts/kusunoki/entry/kusunoki.nix`).
 - Settings are **pruned**: only aspects the entity (and its host) actually
   includes produce settings. If you add an aspect to `includes`, its settings
   appear; remove it and they vanish from the type.
@@ -89,7 +90,7 @@ Consequences that are easy to get wrong:
 - Aspects commonly read their _own_ settings inside their class lambda via the
   entity arg, e.g. `cfg = host.settings.core.impermanence;` (see
   `modules/den/aspects/core/impermanence/impermanence.nix`), or
-  `cfg = user.settings.dev.shell-tools.git;` (see `modules/den/aspects/dev/shell-tools/git.nix`).
+  `cfg = user.settings.dev.tools.git;` (see `modules/den/aspects/dev/tools/git.nix`).
 - `hostSettings` / `userSettings` are **reserved key names** (`den.reservedKeys`);
   do not reuse them for other purposes.
 
@@ -186,6 +187,15 @@ just fw        # alias for: nix --accept-flake-config run .#write-flake
 typo in an input URL, after which you should re-run `just fw`. `flake.lock` is
 updated by `just fupdate` and committed by CI (see below).
 
+Declare each input **exactly once**. `flake-file` aggregates every
+`flake-file.inputs.*` across all modules, and `import-tree` already loads them
+all, so redeclaring the same input in several modules is redundant — it changes
+nothing in the generated `flake.nix`. Pick one canonical home, ideally the aspect
+that owns the integration (e.g. `inputs.nixos-raspberrypi` is declared only in
+`modules/den/aspects/core/hardware/raspberry-pi/raspberry-pi.nix`). When moving
+or removing a declaration, confirm with `git diff flake.nix` after `just fwrite`
+that the generated flake is unchanged.
+
 ## Commands
 
 `just` is the primary entry point. Recipes (`just --list`):
@@ -249,6 +259,13 @@ partial commits that then fail CI. Just write code in a reasonable style; the
 hook fixes the rest. If you want to verify formatting before committing, run
 `pre-commit run --all-files` rather than calling a formatter directly.
 
+### Do not commit
+
+Do **not** create history: no `git commit`/`git add`-and-commit, no `jj commit`,
+no amend, no push, and no PRs. Make the edits, stage files only when required
+(new `.nix` files must be `git add`ed for `import-tree` to see them), and leave
+committing — and any history shaping like `jj split` — to the user.
+
 ## Style conventions (from `docs/design.md`)
 
 These are enforced by code review and matter for consistency:
@@ -259,8 +276,32 @@ These are enforced by code review and matter for consistency:
 - **Descriptions** are proper sentences ending with a period. Use `''...''` for
   multi-line, `"..."` for single line.
 - **Prefer `inherit` over `with`**, except in simple list expressions like
-  `with pkgs; [ ... ]`. One `inherit` per row. Use `inherit (lib) mkOption types;`
-  to avoid repeating `lib`.
+  `with pkgs; [ ... ]`. One `inherit` per row. Do not use `with lib;` (including
+  in package/helper lists) — bind needed helpers explicitly with
+  `inherit (lib) ...;` (e.g. `inherit (lib) mkOption types;` or
+  `inherit (lib) optionalAttrs optionals mkIf mkMerge;`) in a `let` close to use,
+  or call them as `lib.<fn>` when only used sparingly.
+- **Prefer `lib.optionalAttrs` for conditional attrset members** instead of
+  excessive null checks or awkward `if ... then { ... } else { }` branches when
+  merging. Compose with `//` or `lib.mergeAttrs`/`lib.recursiveUpdate` as needed
+  (e.g. `base // lib.optionalAttrs cond { extra = value; }`). Do the same for
+  lists with `lib.optionals` (e.g. `base ++ lib.optionals cond [ item ]`)
+  instead of inline conditionals that obscure intent.
+- **Use module-system conditionals where appropriate.** Prefer `lib.mkIf` (and
+  `lib.mkMerge` for combining conditional fragments) for values inside NixOS/Home
+  Manager/module option definitions, rather than plain `if` expressions at a
+  level that prevents proper merging or evaluation semantics.
+- **Prefer standard `lib`/`builtins` combinators** over ad-hoc recursion or
+  imperative-style assembly: `lib.filterAttrs`, `lib.mapAttrs`,
+  `lib.mapAttrs'`, `lib.mapAttrsToList`, `lib.attrNames`, `lib.attrValues`,
+  `lib.genAttrs`, `lib.concatMap`, `lib.foldl'`, `lib.filter`, `lib.any`,
+  `lib.all`, `lib.mergeAttrsList`, etc. Choose the combinator that expresses the
+  intent directly and keeps data flow clear.
+- **Reference executables via derivations, not bare names.** Prefer
+  `lib.getExe pkgs.<pkg>` for a package's main binary and
+  `lib.getExe' pkgs.<pkg> "<bin>"` for a non-main binary; fall back to
+  `${pkgs.<pkg>}/bin/<name>` only when interpolating into a larger command
+  string. This keeps binaries tracked in the closure and avoids PATH assumptions.
 - **Pipe operators** (`|>`, `<|`) are used extensively (an experimental Nix
   feature enabled repo-wide). Use them for data flow instead of nested `let`.
 - Declare flake-file inputs, custom class definitions, and lambda parameters
@@ -268,13 +309,22 @@ These are enforced by code review and matter for consistency:
 - Keep aspects **static** (plain attrsets) and configure via the shorter-scope
   class lambda (`nixos`/`hm`). `lib` may be used at file scope only if the module
   takes `{lib, ...}` at file level; otherwise redeclare it in the inner lambda.
+- **Derive related values; don't expose redundant options.** Prefer computing
+  dependent values from a single option over separate settings that must be kept
+  consistent. Example: the USB-tether host exposes one `subnet` (`10.0.0.0/24`)
+  and derives the host address and DHCP range from it, rather than separate
+  `address`/`dhcpRange` options.
 - Aim for **consistent, moderate file sizes**; split a file when it becomes
   mentally heavy.
 
 ## Adding things
 
 **New flake input:** add `flake-file.inputs.<name>.url` (+ `nixConfig`
-substituters/keys if needed) in the module that uses it, then `just fw`.
+substituters/keys if needed) in the module that uses it, then `just fw`. Declare
+it in exactly one module — see "`flake.nix` is generated" above. To keep an
+input on its own `nixpkgs` (e.g. a vendor cache), add it to the `--ignore` list
+of the `nix-auto-follow` wrapper in `modules/den/entry-point/flake-file.nix`;
+otherwise the tool floats it back to our `nixpkgs` and cache hits disappear.
 
 **New aspect:** create `modules/den/aspects/<group>/<name>.nix` (or a subfolder
 with `default.nix`) setting `den.aspects.<group>.<name> = { includes, nixos?, hm?,
@@ -284,16 +334,17 @@ relevant `includes` (a host/user aspect or parent aspect).
 **New host:** add `modules/hosts/<host>/entry/<host>.nix` with
 `den.hosts.x86_64-linux.<host> = { settings = { ... }; }` and (optionally)
 `modules/hosts/<host>/aspect/<host>.nix` for its aspect includes. Set
-`settings.repoRoot` (or rely on the user's `repoRoot`).
+`repoRoot` (or rely on a primary user's `repoRoot`).
 
 **New user:** add `modules/users/<user>/entry/<user>.nix` with
-`den.hosts.x86_64-linux.<host>.users.<user> = { isPrimaryUser, repoRoot,
-preferences, settings = {...} }`; optionally an `aspect/<user>.nix`. `repoRoot`
-defaults to `host.repoRoot` and is read-only unless `isPrimaryUser = true`.
+`den.hosts.x86_64-linux.<host>.users.<user> = { isPrimaryUser, preferences,
+settings = {...} }`; optionally an `aspect/<user>.nix`. `repoRoot` is optional
+and inherits `host.repoRoot` (both may be null); it is read-only unless
+`isPrimaryUser = true`.
 
 Subaspects are reachable by appending `.`, e.g.
-`den.aspects.lunar-scar._` includes all of that user's direct subaspects
-(`modules/users/lunar-scar/aspect/lunar-scar.nix`).
+`den.aspects.yasu._` includes all of that user's direct subaspects
+(`modules/users/yasu/aspect/yasu.nix`).
 
 ## Important gotchas
 
@@ -320,7 +371,7 @@ Subaspects are reachable by appending `.`, e.g.
   f` parses as `(lib.mapAttrs' f) x` *only* when `f` is fully applied; writing
   `x |> (attrs: lib.mapAttrs' f attrs)` leaves a **partially-applied function**
   as the pipeline result and fails with `expected a set but found a function`
-  (seen at `modules/users/lunar-scar/aspect/secrets.nix`). When a `lib` higher-
+  (seen at `modules/users/yasu/aspect/secrets.nix`). When a `lib` higher-
   order function needs both a fn and the attrset, pipe into a lambda that fully
   applies it and returns the *result*, e.g.
   `secretEnv |> lib.mapAttrsToList (k: v: ...) |> builtins.listToAttrs`, or
@@ -328,11 +379,36 @@ Subaspects are reachable by appending `.`, e.g.
 - **`flake.nix`/`flake.lock` are committed and CI-gated.** CI regenerates
   `flake.nix` via `write-flake` and runs `nix flake check -L` on `main`/`dev`.
   A Woodpecker cron (every 2nd Sunday) bumps `flake.lock` into a dated
-  `weekly-flake-update/YYYY-MM-DD` branch and does **not** open a PR; integrate
+  `flake-lock-update/YYYY-MM-DD` branch and does **not** open a PR; integrate
   it into `dev` manually (e.g. by fast-forwarding `dev` to it). Don't
   hand-edit `flake.lock` except via `just fupdate`.
-- **`repoRoot` is mandatory** for any host/user using paths/data from the repo;
-  assertions fail if neither host nor user sets it.
+- **Vendor-pinned kernels may predate our module tooling.** Keeping a vendor
+  input on its own `nixpkgs` (e.g. `nixos-raspberrypi` → nixos-26.05) preserves
+  its cache hits, but its kernel/module outputs can be older than our nixpkgs.
+  Nixpkgs ≥26.11's `aggregateModules` unconditionally copies `modules.cer`,
+  which a 26.05 kernel does not produce, so `system.modulesTree` fails with
+  `cp: cannot stat .../modules.cer`. Override `aggregateModules` in the vendor
+  aspect with the vendor's matching package set
+  (`inputs.<vendor>.legacyPackages.${final.stdenv.hostPlatform.system}.aggregateModules`)
+  instead of patching or rebuilding the kernel. A pinned kernel may also lack
+  newer attrs such as `kernel.target`; derive `system.boot.loader.kernelFile`
+  with a fallback. See
+  `modules/den/aspects/core/hardware/raspberry-pi/raspberry-pi.nix`.
+- **The disko image-builder VM is not the target system.** It runs
+  `vmTools.runInLinuxVM`, so it needs a bootable build-platform kernel and its
+  full module set; a target/vendor kernel can leave the VM without modules its
+  initrd expects (the RPi kernel's `CONFIG_PCI_HOST_GENERIC=m` is not loaded by
+  the builder VM's initrd, so the VM may see no virtio PCI devices). Keep
+  `disko.imageBuilder.kernelPackages = pkgs.buildPackages.linuxPackages`
+  (generic and cached) and let only the image contents use the vendor kernel.
+  `runInLinuxVM` also declares `requiredSystemFeatures = [ "kvm" ]`: on a
+  runner without `/dev/kvm`, either advertise `kvm` in `system-features` (qemu
+  then falls back to TCG, slowly) or build on a KVM-capable host.
+- **`repoRoot` is optional and nullable.** Both `host.repoRoot` and
+  `user.repoRoot` default to `null`; a user's value inherits the host's and is
+  read-only unless the user is primary. Aspects that interpolate repo paths
+  (e.g. nh, neovim, sops, noctalia) still need it, so set it on the host or a
+  primary user when they are included.
 - **nixpkgs tracks `nixos-unstable`.** Expect frequent upstream churn; flake
   bumps land on `dev` first.
 - This config targets impermanence (tmpfs root) with persistent dirs collected
@@ -343,7 +419,19 @@ Subaspects are reachable by appending `.`, e.g.
   `docs/design.md`, including an aspect means opt-in and not-including means
   opt-out. Configure variation through `hostSettings`/`userSettings`, never a
   boolean `enable` guard (see `modules/den/aspects/security/sops-user.nix` for the
-  pattern).
+  pattern). This applies to device hardware features too: give an includable
+  feature its own aspect (e.g. `core.hardware.usb-gadget-ether-device`) instead of
+  an `enableUsbGadget` boolean buried in a broad `hostSettings` bag like
+  `core.hardware.raspberry-pi`.
+- **Cross-host contracts are convention, not construction.** den settings are
+  per-entity, so two cooperating hosts (e.g. a host and a device joined by a USB
+  tether) cannot share a value. Encode the contract as **identically named,
+  identically defaulted** options on two separate aspects and cross-reference each
+  other in their `description`s — e.g. `core.hardware.usb-gadget-ether-host` and
+  `core.hardware.usb-gadget-ether-device` both expose `hostMac` and `subnet`.
+  Nothing enforces agreement; a one-sided edit silently breaks the link (the
+  original symptom here was `g_ether` randomising its MAC so it never matched the
+  host's systemd `.link`). Prefer few, symmetric options and document the pairing.
 - **Quirk data is always a *list* of per-aspect contributions**
   Den's pipe assembly passes quirk data to collectors as a flat list
   where each element is what a single aspect emitted. Accessing like
@@ -352,6 +440,23 @@ Subaspects are reachable by appending `.`, e.g.
   — the same pattern used by every existing collector (`persist-user-collector`,
   `niri-settings-collector`, `conflicts-collector`). See
   `modules/den/aspects/basic/conflicts-collector.nix` for a corrected example.
+- **Never overlay a scope-arg-colliding attribute onto the top-level package set.**
+  `callPackage` auto-fills arguments from the enclosing `pkgs` scope, and
+  nixpkgs keeps a self-referential `pkgs` attribute there (assembled by
+  `pkgs/development/interpreters/python/passthrufun.nix`, among others). An
+  overlay that injects a bare attr whose name collides with such a scope
+  argument silently retargets every internal consumer — e.g. adding
+  `pkgs.pkgs = <other nixpkgs import>` makes the *entire* `python313Packages`
+  set resolve `pkgs` from the other channel, mixing channels inside one
+  package set until something asserts (seen as `python3.13-protobuf` failing
+  its protoc-version assertion on kintoru, whose `defaultChannel` is
+  `nixpkgs-stable`). This is why `modules/den/aspects/basic/channel-collector.nix`
+  exposes secondary channels as `pkgs.<channel>` using raw flake input names
+  (`nixpkgs-stable` can never be a function parameter because of the dash, and
+  `nixpkgs` is not used as a package-set scope argument anywhere); if you ever
+  need to expose more from an overlay, pick a name no `callPackage` argument
+  uses (grepping the relevant nixpkgs trees for `, <name>,` declarations is a
+  decent smoke test).
 - Primary development branch is **`dev`**; `main` is "stable". README's `old`
   branch holds the pre-den config for reference only.
 

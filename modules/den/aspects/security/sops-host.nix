@@ -3,17 +3,17 @@
   lib,
   inputs,
   ...
-}: {
+}: let
+  inherit
+    (lib)
+    mkIf
+    mkOption
+    types
+    ;
+in {
   flake-file.inputs.sops-nix.url = "github:Mic92/sops-nix";
 
-  den.aspects.security.sops-host = let
-    inherit
-      (lib)
-      mkIf
-      mkOption
-      types
-      ;
-  in {
+  den.aspects.security.sops-host = {
     description = "Sops-nix secret management for machine secrets.";
 
     hostSettings = {host, ...}: {
@@ -28,7 +28,7 @@
           Should be specified WITHOUT persist mounpoint.
           Must be persisted across reboots for ephemeral systems, otherwise
           the host can no longer decrypt its own secrets after a reboot.
-          Either set this or ${host.hostName}.settings.security.sops.ageKeyFile, but not both as it's unnecessary.
+          Either set this or ${host.name}.settings.security.sops-host.ageKeyFile, but not both as it's unnecessary.
         '';
       };
 
@@ -40,7 +40,7 @@
           Optional dedicated age key file used for decryption instead of deriving it
           from SSH host keys. Must be persisted across reboots for ephemeral setups.
           Should be specified WITHOUT persist mounpoint.
-          Either set this or ${host.hostName}.settings.security.sops.ageKeyFile, but not both as it's unnecessary.
+          Either set this or ${host.name}.settings.security.sops-host.sshKeyPaths, but not both as it's unnecessary.
         '';
       };
 
@@ -59,10 +59,10 @@
       # relative to this aspect module so Nix copies the files into the store
       # (sops-install-secrets reads them inside a pure-eval sandbox, where an
       # absolute `repoRoot` path is invisible). Reference a secret with
-      # `sopsFile = host.settings.security.sops.secretsDir + "/name.yaml"`.
+      # `sopsFile = host.settings.security.sops-host.secretsDir + "/name.yaml"`.
       secretsDir = mkOption {
         type = types.path;
-        default = ../../../../assets/hosts/${host.hostName}/secrets;
+        default = ../../../../assets/hosts/${host.name}/secrets;
         description = ''
           Directory of this host's encrypted secret files, imported into the Nix
           store. Convenience tool. Use it to set `sopsFile` on host secrets without hardcoding a
@@ -74,9 +74,7 @@
     persistHost = {host, ...}: let
       cfg = host.settings.security.sops-host;
     in {
-      directories = lib.optionals (cfg.sshKeyPaths != null) [
-        "/etc/ssh"
-      ];
+      directories = cfg.sshKeyPaths;
 
       files = lib.optionals (cfg.ageKeyFile != null) [
         cfg.ageKeyFile
@@ -100,8 +98,8 @@
           assertion =
             cfg.sshKeyPaths != [] || cfg.ageKeyFile != null;
           message = ''
-            security.sops-host: set either `${host.hostName}.settings.security.sops-host.sshKeyPaths`
-            or `${host.hostName}.settings.security.sops-host.ageKeyFile` so the host can decrypt its secrets.
+            security.sops-host: set either `${host.name}.settings.security.sops-host.sshKeyPaths`
+            or `${host.name}.settings.security.sops-host.ageKeyFile` so the host can decrypt its secrets.
           '';
         }
       ])
@@ -120,8 +118,7 @@
       ];
 
       sops = {
-        age.sshKeyPaths =
-          lib.optionals (cfg.sshKeyPaths != null)
+        gnupg.sshKeyPaths =
           cfg.sshKeyPaths
           |> map (path: persistenceDir + path);
 

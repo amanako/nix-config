@@ -1,6 +1,7 @@
 when:
+  - event: pull_request
   - event: push
-    branch: [main, dev]
+    branch: [dev, main]
 
 steps:
   - name: check flake

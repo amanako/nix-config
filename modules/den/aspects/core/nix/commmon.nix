@@ -1,7 +1,7 @@
 {
   flake-file.nixConfig = {
     extra-substituters = [
-      "https://amanako.cachix.org" # Cache for this repo
+      "https://amanako.cachix.org"
     ];
 
     extra-trusted-public-keys = [

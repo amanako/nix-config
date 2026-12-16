@@ -2,7 +2,7 @@
 name: build-and-push
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, "flake-lock-update/**"]
     paths:
       - modules/**
       - .github/workflows/*
@@ -13,10 +13,11 @@ jobs:
   build-hosts:
     runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
-        runner: [ubuntu-latest, ubuntu-24.04-arm]
+        runner: [ubuntu-26.04, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: wimpysworld/nothing-but-nix@v10
 
       - uses: samueldr/lix-gha-installer-action@a0fee77b2a98bb7c5c0ed7ae6d6ad4903dbdad0d
@@ -29,7 +30,7 @@ jobs:
             --no-link \
             > /tmp/out-paths.txt
 
-      - name: Push to cache
+      - name: Push to Cachix
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
         run: |

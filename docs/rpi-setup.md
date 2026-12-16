@@ -1,129 +1,112 @@
-This guide details out installation on raspberry pi version 4. Adjust according to preferences.
+This guide details out installation on raspberry pi. Adjust according to preferences.
 
-The pi4 host uses **disko** for partitioning (btrfs root with subvolumes) with
-**impermanence** (fresh btrfs root on every boot, selective persistence), same
-as the other hosts — but with a Raspberry Pi-specific `rpi-boot` FAT32 partition
-instead of an EFI System Partition, since the RPi boot ROM does not use UEFI.
+Throughout this document the Raspberry Pi host is referred to as `{pi-host}`, which
+stands for its name in this repo — the `nixosConfigurations.{pi-host}` attribute and
+the `diskoScripts.{pi-host}` / `vms.{pi-host}` / `images.{pi-host}`
+flake outputs derived from it (`just d`, `just vm`, `just image`, `just rs`).
+Substitute the actual name for your Raspberry Pi host in every command below.
 
 <!-- toc -->
 
-- [Prerequisites](#prerequisites)
-  * [Cross-compilation (optional)](#cross-compilation-optional)
-  * [A live environment](#a-live-environment)
+  * [Prerequisites](#prerequisites)
+  * [Note on SSH](#note-on-ssh)
   * [The target SD card's device path](#the-target-sd-cards-device-path)
-- [Partition layout](#partition-layout)
-- [Quick path: flash a pre-built installer image](#quick-path-flash-a-pre-built-installer-image)
-- [Declarative path: partition with disko](#declarative-path-partition-with-disko)
-  * [1. Run the `pi4-disko` package](#1-run-the-pi4-disko-package)
-  * [2. Install NixOS](#2-install-nixos)
-  * [3. Install the bootloader manually](#3-install-the-bootloader-manually)
-  * [4. First boot & SSH](#4-first-boot--ssh)
+  * [Partition layout](#partition-layout)
+- [Partition and install with disko (method 1: **Recommended**)](#partition-and-install-with-disko-method-1-recommended)
+  * [1. Run the `diskoScripts.{pi-host}` package](#1-run-the-diskoscriptspi-host-package)
+  * [2. Install secrets](#2-install-secrets)
+  * [3. Install NixOS](#3-install-nixos)
+- [Build a bootable SD card image (method 2)](#build-a-bootable-sd-card-image-method-2)
+  * [1. Build the image](#1-build-the-image)
+  * [2. Burn the image](#2-burn-the-image)
+  * [3. Install secrets](#3-install-secrets)
+  * [4. Resize the root on first boot](#4-resize-the-root-on-first-boot)
 - [Deploying updates after first boot](#deploying-updates-after-first-boot)
 - [Device naming notes](#device-naming-notes)
 
 <!-- tocstop -->
 
-## Prerequisites
+### Prerequisites
 
-### Cross-compilation (optional)
+Include `den.aspects.dev.emulate-aarch64` aspect. It has all the patches
+which may be needed during chroot operations (like `nixos-enter` or `nixos-install`) and aarch64 emulation in general.
 
-If you build the pi4 image on another host, make sure that host builds with
-`boot.binfmt.emulatedSystems = ["aarch64-linux"]`. If not, add and rebuild:
+### Note on SSH
 
-```nix
-boot.binfmt.emulatedSystems = ["aarch64-linux"];
-```
+Before relying on SSH (_and going ahead with this installation_), make sure the Pi config has a user with your SSH public
+key in `openssh.authorizedKeys.keys` (see how the other users in this repo do
+it), since `PasswordAuthentication = false` and the Pi has no interactive
+login set up. Configure that in the config and rebuild before first boot, or add
+the key to the freshly installed system ahead of time.
 
-### A live environment
-
-Partitioning and installing require a running Linux environment that can see the
-SD card. Your regular PC works fine: plug the SD card (or card+adapter) into a
-card reader and connect it. You do **not** need to boot the Pi itself.
+The Pi can include the **USB gadget Ethernet** aspect
+(`core.hardware.usb-gadget-ether-device`) along with the host PC including
+`core.hardware.usb-gadget-ether-host`, which allows plugging the Pi into the host PC over a
+USB-C cable and makes it appear as a USB Ethernet adapter — useful for reaching it
+headlessly on first boot before it joins the Wi-Fi network via iwd or other methods.
 
 ### The target SD card's device path
 
-On the live environment (your PC), find the card's device path:
+On the live environment (PC), find the card's device path:
 
 ```bash
 lsblk -o NAME,SIZE,MODEL
 ```
 
 It will typically appear as `/dev/sda` or `/dev/sdb` (a USB card reader), or
-`/dev/mmcblk0` (an internal card reader). Note it; you'll use it below.
+`/dev/mmcblk0` (an internal card reader). Note it; you'll use it when burning the
+image.
 
-## Partition layout
+### Partition layout
 
-| Partition | Type | Filesystem | Size | Mount |
-| --------- | ---- | ---------- | ---- | ----- |
-| `BOOT`    | `0C01` (W95 FAT32 LBA) | vfat | 256M (default) | `/boot` |
-| `root`    | btrfs | btrfs | 100% of remaining | `/` on tmpfs |
-| &nbsp;`/root`   | btrfs subvolume | | | `/` (fresh per boot) |
-| &nbsp;`/nix`    | btrfs subvolume | | | `/nix` |
-| &nbsp;`/swap`   | btrfs subvolume (nodatacow) | | swapfile, 4G (default set for pi4) | `/swap` |
-| &nbsp;`/nix/persist/system` | btrfs subvolume | | | persistent state |
+The layout is assembled from all the included aspects in `den.aspects.core.disks.disko-collector`.
+Include all the desired partitioning-related aspects for the device.
 
-The layout is assembled from `den.aspects.core.disks.disko-rpi` (collector +
-`rpi-boot` instead of `esp`), `root-btrfs`, `swap-subvol`, and `impermanence`,
-all already included by the pi4 host aspect. The disks live under
-`modules/den/aspects/core/disks/`; see `docs/disks.md` for how the `diskoConfig`
-quirk folds them together.
+## Partition and install with disko (method 1: **Recommended**)
 
-## Quick path: flash a pre-built installer image
+> The complete installation should take about 10-20 minutes depending on closure size.
 
-If you don't want declarative partitioning yet (e.g. just to get the pi4
-booted to try things out), flash the upstream installer image instead:
+If you'd rather lay out a real card directly (and install onto it by hand), use
+the same disko config as the image.
 
-1. Build the image
+### 1. Run the `diskoScripts.{pi-host}` package
+
+From this repository on your PC configure the disko device and run its corresponding package. For the device path, use the one as it appears on the current host:
 
 ```bash
-nix --accept-flake-config --always-allow-substitutes build github:nvmd/nixos-raspberrypi#installerImages.rpi4
-```
-
-2. Burn it to the SD card
-
-```bash
-nix run nixpkgs#caligula -- burn <PATH_TO_COMPRESSED_IMAGE>
-```
-
-3. Follow through the on-screen setup, then move on to configuring users/SSH
-   (see below) before relying on remote access.
-
-Note: this image's root partition only uses a few GB — the rest of a 64GB card
-is wasted. Switching to the [declarative disko path](#declarative-path-partition-with-disko)
-later reclaims that space.
-
-## Declarative path: partition with disko
-
-This wipes the SD card and lays out the full 64GB using the pi4 host's disko
-config. **Run it from your PC**, with the card connected — not from the Pi while
-it's running off that card.
-
-### 1. Run the `pi4-disko` package
-
-From this repository on your PC configure disko device and run it's corresponding package. For device path use one as it appears on current host:
-
-```bash
-# Format card device
-sudo nix --accept-flake-config run .#${pi-host}-disko
+# via just
+just disko {pi-host}
+# or via nix
+nix --accept-flake-config run .#diskoScripts.{pi-host}
 ```
 
 `--mode destroy,format,mount` is baked into the wrapper, so this wipes the card,
-formats it, and mounts it at `/mnt`.
+formats it, and mounts it at `/mnt`. The FAT partition is mounted at `/mnt/boot`;
+the root partition is mounted through its subvolumes (`/root` at `/mnt`,
+`/nix` at `/mnt/nix`, and so on).
 
-### 2. Install NixOS
+### 2. Install secrets
 
-`nixos-install` applies the pi4 host configuration onto `/mnt`. Either build it
-here or flash a system already built elsewhere. Both install commands below
-pass `--no-bootloader`; installing from an x86_64 host runs the aarch64
-binaries via QEMU binfmt, and `nixos-install`'s chrooted bootloader step fails
-there. The store, profile symlink and `/etc/NIXOS` get written correctly; the
-bootloader is finished manually right after (next subsection).
-
-**Build locally** (needs this machine to be able to build `aarch64-linux`, see
-[Cross-compilation](#cross-compilation-optional)):
+If managing secrets with our `sops-host` aspect, just copy it over to correct destination
+(referenced by `host.settings.security.sops-host.(ageKeyFile|sshKeyPaths)` settings, depending on setup method) like so:
 
 ```bash
-sudo nixos-install --root /mnt --no-bootloader --flake .#pi4
+sudo install -D -m700 <path-to-file> /mnt/<path-to-destination-host-setting>
+```
+
+> Every other configured secret is decrypted and placed in place at the very end of installation by the `sops-nix` service.
+> You _might see a warning about non-existent ssh keys_. It's because `sops-nix` always tries to find an ssh configured key for sops, but fails.
+> You can just ignore the warning.
+
+### 3. Install NixOS
+
+`nixos-install` copies the Pi system closure into `/mnt` and registers it as the
+installed system. Either build it here or use a system built elsewhere.
+
+```bash
+sudo nixos-install --root /mnt --flake .#{pi-host} \
+  --option accept-flake-config true \
+  --option extra-experimental-features "pipe-operator pipe-operators"
 ```
 
 **Flash a pre-built system** (built on another machine or present on cache, e.g. because binfmt
@@ -133,97 +116,87 @@ emulation isn't set up on current one):
    symlink:
 
 ```bash
-export closure=$(nix --accept-flake-config build --no-link --print-out-paths .#nixosConfigurations.${hostname}.config.system.build.toplevel)
+export closure=$(nix --accept-flake-config build --no-link --print-out-paths .#nixosConfigurations.{pi-host}.config.system.build.toplevel)
 ```
 
 2. Point `nixos-install` at it instead of `--flake`:
 
 ```bash
-sudo nixos-install --root /mnt --no-bootloader --system $closure
+sudo nixos-install --root /mnt --system $closure \
+  --option accept-flake-config true \
+  --option extra-experimental-features "pipe-operator pipe-operators"
 ```
 
-> This command will likely result in an error like:
-> chroot: failed to run command ‘/nix/var/nix/profiles/system/activate’: No such file or directory
-> chroot: failed to run command ‘/nix/var/nix/profiles/system/sw/bin/bash’: No such file or directory
-> meaning /mnt/boot isn't populated, that is card isn't bootable yet. Just continue along and it should be resolved.
+## Build a bootable SD card image (method 2)
 
-### 3. Install the bootloader manually
+> **Not recommended**: needs a lot of space for VM depending on presence of swap, zram and in general time-consuming compared to first method, not tested well.
 
-The chroot `nixos-install` uses can't run the aarch64 `switch-to-configuration`
-because the kernel resolves the QEMU binfmt interpreter
-(`/run/binfmt/aarch64-linux`, a symlink into the **host's** `/nix/store`) against
-the chroot root, and QEMU isn't part of the card's store. Fix it by binding the
-needed host dirs into the target, creating the dir the uboot firmware builder
-assumes exists, then running the bootloader install inside a plain `chroot`:
+The Pi disk aspect configures disko's **image builder**, so the exact disko
+layout (FAT boot partition + btrfs root with subvolumes + installed bootloader)
+is produced as a raw disk image you can flash directly. This works for every
+disko host: `.#images.<host>` / `just image <host>` emits a bootable image of
+that host's own layout (use it to re-image the Pi or any other machine),
+but watch out as size grows quickly - make sure enough space is allocated
+in the VM (`host.settings.core.disks.disko-btrfs-rpi.imageSize` host option).
+
+### 1. Build the image
 
 ```bash
-sudo mkdir /mnt/run
-sudo mount --bind /run /mnt/run
-# host store: bring QEMU binfmt interpreter into pi's store.
-sudo mount --bind /nix/store /mnt/nix/store
-sudo mount -o remount,bind,ro /nix/store /mnt/nix/store
-
-# 2. The uboot firmware builder copies into /boot/firmware but never creates it so create it ourselves to avoid error.
-sudo mkdir -p /mnt/boot/firmware
-
-# 3. Install the bootloader (aarch64 via binfmt inside the chroot)
-sudo chroot /mnt /nix/var/nix/profiles/system/bin/switch-to-configuration boot
+just image {pi-host}
 ```
 
-Verify the boot partition got populated (`sudo ls /mnt/boot /mnt/boot/firmware`
-should show `extlinux/extlinux.conf`, `config.txt`, DTB files, `start*.elf`,
-`bootcode.bin`, the kernel and initrd). When it finishes, unmount everything
-and eject:
+or, to see the derivation being built:
 
 ```bash
-sudo umount -R /mnt
-sudo eject /dev/sdX
+nix --accept-flake-config build .#images.{pi-host} --print-build-logs
 ```
 
-### 4. First boot & SSH
+disko creates an image of `host.settings.core.disks.disko-btrfs-rpi.imageSize` (default `12G`,
+set it in the host entry if your system stores more data), partitions and formats
+it, copies the system closure in, and runs the bootloader install — all inside a
+build VM (on x86_64 this builds via binfmt emulation and can be slow; prefer an ARM build host or remote builder). The result is a directory containing the raw image, e.g.
+`result/nixos.raw` (file name comes from `host.settings.core.disks.disko-btrfs-rpi.imageName`).
 
-Before relying on SSH, make sure the pi4 config has a user with your SSH public
-key in `openssh.authorizedKeys.keys` (see how `lunar-scar` does it on other
-hosts), since `PasswordAuthentication = false` and the Pi has no interactive
-login set up. Configure that in the config and rebuild before first boot, or add
-the key to the freshly installed system ahead of time.
+### 2. Burn the image
 
-Because pi4 has the **USB gadget** enabled (`enableUsbGadget = true`), plugging
-the Pi into your PC over a USB-C cable makes it appear as a USB Ethernet
-adapter — useful for reaching it headlessly on first boot before it joins the
-Wi-Fi network via iwd.
+```bash
+# Directly with dd (raw image, no intermediate file)
+sudo dd if=result/nixos.raw of=/dev/sdX bs=4M conv=fsync status=progress
+# or with a graphical flasher
+nix run nixpkgs#caligula -- burn result/nixos.raw
+```
+
+### 3. Install secrets
+
+After the image is burned onto the storage medium, do the same as in [Install secrets](#3-install-secrets).
+
+### 4. Resize the root on first boot
+
+The btrfs root partition fills the whole fixed-size image, so it won't use all of
+a larger card. After first boot (over SSH), expand it to the card:
+
+```bash
+sudo growpart /dev/mmcblk0 2
+sudo btrfs filesystem resize max /
+```
 
 ## Deploying updates after first boot
 
 Flashing is only needed to get the system onto the card. Once booted, update
-the Pi like any other NixOS host: switch its running system over SSH. The
-machine you run this from (typically the build host) must be able to build
-`aarch64-linux` and reach the Pi over SSH with the user that has your key
-installed (see [First boot & SSH](#4-first-boot--ssh)):
+the Pi like any other NixOS host: switch its running system. Update it regularly if on a graphical setup, or over SSH:
 
 ```bash
-sudo nixos-rebuild switch --flake .#pi4 --target-host <user>@pi4
+sudo nixos-rebuild switch --flake .#{pi-host} --target-host {user}@{pi-host}
 ```
 
-Or via `nh`, matching how the other hosts in this repo are deployed:
+Or via `nh`:
 
 ```bash
-nh os switch --accept-flake-config --ask --diff always --show-trace --hostname pi4 --target-host <user>@pi4
+nh os switch --accept-flake-config --ask --diff always --show-trace --hostname {pi-host} --target-host {user}@{pi-host}
 ```
-
-`--hostname pi4` selects the flake's pi4 configuration and `--target-host`
-the machine it gets activated on. If the Pi has no user with your key yet,
-install one (or add the key) before first boot.
 
 ## Device naming notes
 
 - The RPi kernel always names its SD card `/dev/mmcblk0`, partitions
   `/dev/mmcblk0p1`, `/dev/mmcblk0p2`. This is determined by the MMC controller
   and isn't configurable.
-- The pi4 config references `/dev/mmcblk0` (whole disk for `devicePath`) and
-  `/dev/mmcblk0p2` (btrfs root, for impermanence's `disk-partition`). Neither
-  changes after flashing; they describe what the Pi sees while booting, not what
-  the card looks like in another machine's reader.
-- Impermanence's `disk-partition` setting is only consulted at boot by the
-  rolling-root initrd service — a `nixos-rebuild switch` on the Pi doesn't need
-  to match your PC's device naming.

@@ -15,9 +15,14 @@ fupdate *inputs:
     nix --accept-flake-config flake update -L {{ inputs }} --flake .
     just fwrite
 
+# Run flake checks
+[group('flake')]
+fcheck:
+    nix flake check -L --accept-flake-config --show-trace --all-systems
+
 # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host
 [group('config')]
-rebuild-switch host=hostname: ensure-zen-closed
+rebuild-switch host=hostname:
     just fwrite
     nh os switch --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
 
@@ -27,15 +32,31 @@ rebuild-boot host=hostname:
     just fwrite
     nh os boot --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
 
+# Test new config, defaults to current host
+[group('config')]
+test host=hostname:
+    just fwrite
+    nh os test --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
+
+# Copy persisted state into the persistent dir for a host, defaults to current host
+[group('config')]
+migrate host=hostname *args:
+    nix --accept-flake-config run .#persist-migrate -- {{ host }} {{ args }}
+
 # Run disko configuration for a host, defaults to current host
 [group('packages')]
-disko host=hostname:
-    nix --accept-flake-config run .#{{ host }}-disko
+disko host=hostname *args:
+    nix --accept-flake-config run .#diskoScripts.{{ host }} -- {{ args }}
+
+# Build a raw SD card image for a host, defaults to current host
+[group('packages')]
+image host=hostname:
+    nix --accept-flake-config build .#images.{{ host }} --print-build-logs
 
 # Spin up a virtual machine for a host, defaults to current host
 [group('packages')]
 vm host=hostname:
-    nix --accept-flake-config run .#{{ host }}-vm
+    nix --accept-flake-config run .#vms.{{ host }}
 
 # Enter nix repl with flake.nix from repo root
 [group('packages')]
@@ -52,16 +73,6 @@ pull-flake branch="main":
     # Fetch flake.lock
     git restore --source=origin/{{ branch }} -- flake.nix flake.lock
 
-[group('assertions')]
-[private]
-ensure-zen-closed:
-    #!/usr/bin/env nu
-    if (ps | any {|proc| $proc.name | str contains "zen"}) {
-      error make {
-        msg: "Zen browser is currently running, please close it before proceeding."
-      }
-    }
-
 hostname := `uname -n`
 
 alias h := help
@@ -72,3 +83,5 @@ alias rb := rebuild-boot
 alias d := disko
 alias r := repl
 alias pf := pull-flake
+alias t := test
+alias fc := fcheck

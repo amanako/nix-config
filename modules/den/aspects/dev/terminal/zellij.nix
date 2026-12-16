@@ -1,14 +1,14 @@
-{lib, ...}: {
+{lib, ...}: let
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
+in {
   den.aspects.dev.terminal.zellij = {
     description = "A terminal workspace and multiplexer with batteries included.";
 
-    userSettings = {user, ...}: let
-      inherit
-        (lib)
-        mkOption
-        types
-        ;
-    in {
+    userSettings = {user, ...}: {
       autoAttach = mkOption {
         default = false;
         example = true;
@@ -31,7 +31,6 @@
         };
     };
 
-    stylixHMSettings.targets."zellij".enable = true;
     # Zellij uses cache folders to revive sessions on reboot or crashes
     persistUser.directories = [
       ".cache/zellij"

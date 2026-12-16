@@ -2,13 +2,19 @@
   inputs,
   lib,
   ...
-}: {
+}: let
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
+in {
   flake-file = {
     inputs.nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
     nixConfig = {
-      extra-substituters = ["https://attic.xuyh0120.win/lantian"];
-      extra-trusted-public-keys = ["lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="];
+      extra-substituters = ["https://cache.lantian.pub/lantian"];
+      extra-trusted-public-keys = ["lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="];
     };
   };
 
@@ -16,12 +22,6 @@
     description = "CachyOS Linux kernel with various scheduler and optimization variants.";
 
     hostSettings = let
-      inherit
-        (lib)
-        mkOption
-        types
-        ;
-
       variants = [
         "bore"
         "latest"

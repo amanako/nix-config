@@ -5,32 +5,47 @@
 }: {
   den.aspects.core.hardware.raspberry-pi.common = {
     description = ''
-      Common includes for a Raspberry Pi system.
-      Includes the base board module plus optional VC4, USB-gadget
-      and bluetooth configuration, then wires up the user-level
-      pieces (openssh, iwd, wpa-supplicant, etc.).
-
-      Override `board`, `enableVc4` and `enableUsbGadget` in the
-      host entry to tune per-board.
+      Common includes for a Raspberry Pi system: the base board module
+      plus the SD-image fallback. Tune the board and display via
+      `board`/`enableVc4` in the host entry. For a USB gadget Ethernet
+      tether, include `core.hardware.usb-gadget-ether-device` separately.
     '';
 
     includes = [
       den.aspects.core.hardware.raspberry-pi
+      den.aspects.core.hardware.raspberry-pi.sd-image
+      # Sensible default on relatively low RAM devices.
+      den.aspects.core.disks.zram
     ];
 
     nixos = {
       host,
-      pkgs,
       lib,
+      config,
       ...
     }: let
       inherit
         (host.settings.core.hardware.raspberry-pi)
         board
         enableVc4
-        enableUsbGadget
         ;
     in {
+      # Fix clock issues on first boot.
+      # Order other services suffering from clock misalignment after `time-sync.target`.
+      systemd.services.wait-for-clock-sync = {
+        description = "Wait until the system clock is synchronized";
+        wantedBy = ["time-sync.target"];
+        before = ["time-sync.target"];
+        after = ["systemd-timesyncd.service"];
+        wants = ["systemd-timesyncd.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${config.systemd.package}/lib/systemd/systemd-time-wait-sync";
+          TimeoutStartSec = "30s"; # don't hang boot forever if there's no network
+        };
+      };
+
       boot = {
         # kernelPackages comes from the upstream `raspberry-pi-*.base` module
         # default (nixos-raspberrypi's own linuxPackages_rpi4), which is
@@ -43,19 +58,13 @@
           "usbhid"
           "usb_storage"
         ];
-
-        loader = {
-          grub.enable = false;
-          generic-extlinux-compatible.enable = true;
-        };
       };
 
       imports =
         [
           inputs.nixos-raspberrypi.nixosModules.${board}.base
         ]
-        ++ lib.optional enableVc4 inputs.nixos-raspberrypi.nixosModules.raspberry-pi-4.display-vc4
-        ++ lib.optional enableUsbGadget inputs.nixos-raspberrypi.nixosModules.usb-gadget-ethernet;
+        ++ lib.optional enableVc4 inputs.nixos-raspberrypi.nixosModules.raspberry-pi-4.display-vc4;
 
       # Firmware / config.txt overrides (Pi 4)
       hardware.raspberry-pi.config = {
@@ -63,21 +72,6 @@
           dt-overlays.vc4-kms-v3d.enable = enableVc4;
         };
       };
-
-      # Networking: USB gadget ethernet when enabled, firewall, and
-      # iwd + wpa-supplicant integration. Wi-Fi is configured per-SSID
-      # in the host entry; this is the fallback wired-only profile.
-      #networking =
-      #lib.optionalAttrs enableUsbGadget {
-      #usbGadgetEthernet = {
-      #   address = "10.0.0.1";
-      #    enableIpv6 = false;
-      #  };
-      #}
-      #// {
-      #  firewall.enable = true;
-      #  wireless.iwd.enable = true;
-      #};
 
       # Allow redistributable firmware (RPi bootloader / wifi firmware)
       hardware.enableRedistributableFirmware = true;

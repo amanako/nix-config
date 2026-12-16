@@ -1,0 +1,62 @@
+# Tag every push to main that passes the check with a CalVer release
+# (YYYY.MM.DD, suffixed .1, .2, ... for further releases on the same day).
+when:
+  - event: push
+    branch: main
+
+# Run only after the check workflow (.woodpecker/check.yml) has passed.
+depends_on:
+  - check
+
+steps:
+  - name: release
+    image: alpine/git:latest
+    environment:
+      GITEA_TOKEN:
+        from_secret: GITEA_TOKEN
+    commands:
+      - apk add --no-cache curl jq >/dev/null
+      - |
+        # The clone step may be shallow and tagless; release notes need both.
+        if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+          git fetch --unshallow --tags --force origin
+        else
+          git fetch --tags --force origin
+        fi
+      - |
+        if [ -n "$(git tag --points-at HEAD)" ]; then
+          echo "HEAD is already tagged ($(git tag --points-at HEAD | xargs)) – nothing to do."
+          exit 0
+        fi
+
+        base="$(date -u +%Y.%m.%d)"
+        tag="$$base"
+        n=1
+        while git rev-parse -q --verify "refs/tags/$$tag" >/dev/null; do
+          tag="$$base.$$n"
+          n=$(($$n + 1))
+        done
+
+        previous="$(git describe --tags --abbrev=0 --match '[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]*' HEAD 2>/dev/null || true)"
+        if [ -n "$$previous" ]; then
+          {
+            echo "Changes since $$previous:"
+            echo
+            git log --no-merges --format='- %s (%h)' "$$previous..HEAD"
+          } > .release-notes
+        else
+          echo "First tagged release." > .release-notes
+        fi
+
+        # Let jq do the JSON escaping (see the note in bump-flake.yml).
+        jq -n \
+          --arg tag "$$tag" \
+          --arg target "${CI_COMMIT_SHA}" \
+          --rawfile body .release-notes \
+          '{tag_name: $$tag, target_commitish: $$target, name: $$tag, body: $$body}' > .release-payload
+
+        curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/releases" \
+          -H "Authorization: token $${GITEA_TOKEN}" \
+          -H "Content-Type: application/json" \
+          -d @.release-payload >/dev/null
+        echo "Released $$tag"

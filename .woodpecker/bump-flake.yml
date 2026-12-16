@@ -1,10 +1,12 @@
 when:
   - event: cron
-    cron: "bump flake" # Runs every 2nd Sunday ~21:56 UTC (cron schedule: @every 336h)
+    cron: "bump flake" # Runs every 2 weeks (cron schedule: @every 336h)
+    branch: dev
   - event: manual
+    branch: dev
 
 steps:
-  - name: update-and-check-flake
+  - name: update-flake
     image: nixos/nix:latest
     environment:
       GITHUB_TOKEN:
@@ -16,8 +18,13 @@ steps:
         access-tokens = github.com=$${GITHUB_TOKEN}
         EOF
         )
-      - nix profile add nixpkgs#just
-      - just fupdate
+      - |
+        bash -o pipefail -c 'nix --accept-flake-config shell nixpkgs#just -c just fu 2>&1 | tee .flake-update-log'
+        nix run nixpkgs#gawk -- '
+          /^• (Updated|Added|Removed) input/ { in_entry = 1; print; next }
+          in_entry && /^[[:space:]]/         { print; next }
+          { in_entry = 0 }
+        ' .flake-update-log > .flake-update-changes
 
   - name: commit-and-push
     image: alpine/git:latest
@@ -55,7 +62,7 @@ steps:
         echo "$(git config --global user.email) namespaces=\"git\" $(cat ~/.ssh/signing_key.pub)" > ~/.ssh/allowed_signers
 
       - |
-        BRANCH="weekly-flake-update/$(date +%F)"
+        BRANCH="flake-lock-update/$(date +%F_%H-%M)"
         git checkout -b $BRANCH
         git add flake.lock
 
@@ -66,5 +73,38 @@ steps:
         fi
 
       - |
-        git commit -S -m "Weekly flake.lock update"
+        git commit -S -m "chore(flake): update lock ($(date +%F))"
         git push https://x-access-token:$${GITEA_TOKEN}@codeberg.org/${CI_REPO}.git "$BRANCH"
+        echo "$BRANCH" > .branch
+
+  - name: open-pr
+    image: alpine/curl:latest
+    environment:
+      GITEA_TOKEN:
+        from_secret: GITEA_TOKEN
+    commands:
+      - |
+        if [ ! -f .branch ]; then
+          echo "no branch pushed – nothing to do."
+          exit 0
+        fi
+        apk add --no-cache jq >/dev/null
+        BRANCH=$(cat .branch)
+        [ -f .flake-update-changes ] || : > .flake-update-changes
+        # Let jq do the JSON escaping. Woodpecker runs the raw YAML through
+        # drone/envsubst before parsing, which collapses double backslashes to
+        # single ones (and escaped slashes to plain slashes) outside of variable
+        # references. Hand-rolled escapes therefore arrive mangled at the shell.
+        jq -n \
+          --arg head "$BRANCH" \
+          --rawfile changes .flake-update-changes \
+          '{
+            head: $head,
+            base: "dev",
+            title: "chore(flake): update lock",
+            body: ("Automated flake.lock update, opened by Woodpecker.\n\nChanges to flake inputs:\n\n```text\n" + $changes + "```\n")
+          }' > .pr-payload
+        curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/pulls" \
+          -H "Authorization: token $${GITEA_TOKEN}" \
+          -H "Content-Type: application/json" \
+          -d @.pr-payload

@@ -37,35 +37,36 @@ an OpenRouter API key as the example.
 ## One-time setup
 
 1. Generate user age key. Write it to the path the
-   repo expects — by default `user.settings.sops-user.security.ageKeyFile`. (look at [den-setup](#den-setup) below)
+   repo expects — by default `user.settings.security.sops-user.ageKeyFile`. (look at [den-setup](#den-setup) below)
    For example:
 
    ```sh
-   mkdir -p ~/.config/sops/age
-   nix shell nixpkgs#age -c age-keygen -o ~/.config/sops/age/keys.txt
+   mkdir -p ~/.config/sops/age && nix shell nixpkgs#age -c age-keygen -o ~/.config/sops/age/keys.txt
    ```
 
    This writes the private key to the file **and prints the public key** on the
-   line starting with `Public key: age1...` — copy that now.
+   line starting with `Public key: age1...`.
 
-2. Get your age public key (only if you didn't copy it in step 1) and each
-   host's age public key:
+2. Get your age public key and each host's age public key:
 
    ```sh
-   # your user key, re-derived from the private key file
+   # to get your user key, re-derive it from the private key file
    nix shell nixpkgs#age -c age-keygen -y ~/.config/sops/age/keys.txt
 
-   # For ssh-to-age conversion, otherwise repear similarly to command above
+   # to get the host key, use ssh-to-age conversion
    # Requirement: /etc/ssh mounted as a a filesystem
    nix shell nixpkgs#ssh-to-age -c ssh-to-age < /etc/ssh/ssh_host_ed25519_pub
-   # or from a remote:  ssh-keyscan <host> | nix shell nixpkgs#ssh-to-age -c ssh-to-age
-   ```
+   # or from a remote:
+   ssh-keyscan <host> | nix shell nixpkgs#ssh-to-age -c ssh-to-age
+   # or run command similar to step 1:
+   sudo mkdir -p /etc/sops/age && sudo nix shell nixpkgs#age -c age-keygen -o /etc/sops/age/keys.txt
+   sudo nix shell nixpkgs#age -c age-keygen -y /etc/sops/age/keys.txt
 
    > One advantage of generating age key for host as well is that you don't need to have `/etc/ssh` mounted as filesystem like
    > with age key file approach where only key is enough to persist
    > Just reference key folder in ageKeyFile.
 
-   > *NOTE: For ephemeral hosts save the age key file directly within persisted directory
+   > *NOTE: Include sops host aspect to persist the host key
    > After that run rebuild-switch (`just rs`) to rebuild configuration in place*
    > This way file will be copied to regular directory and available after reboot
 
@@ -108,7 +109,7 @@ repo root will not find the config.
 1. For hosts
 
 - Include `den.aspects.security.sops-host`
-- Provide `ageKeyFile` or `sshKeyPaths` in `host.settings.sops-host.security`
+- Provide `ageKeyFile` or `sshKeyPaths` in `host.settings.security.sops-host`
 
 2. For users
 
@@ -119,7 +120,7 @@ repo root will not find the config.
 
 As for example: Declare the secret and point it at the encrypted file. Because api key is a
 user-level secret, declare it in a `hm` block (e.g.
-`modules/users/lunar-scar/aspect/secrets.nix`):
+`modules/users/yasu/aspect/secrets.nix`):
 
 ```nix
 hm = {user, ...}: {
@@ -206,10 +207,10 @@ Fix: re-encrypt the file so its recipient matches `.sops.yaml`. From `assets/`:
 ```sh
 cd assets
 # if it still decrypts, just re-save to re-encrypt:
-nix shell nixpkgs#sops -c sops edit users/lunar-scar/secrets/openrouter-api-key.yaml
+nix shell nixpkgs#sops -c sops edit users/yasu/secrets/openrouter-api-key.yaml
 # if it cannot be decrypted, recreate it (write plaintext, then let sops encrypt
 # it using the creation_rules discovered from assets/.sops.yaml):
-nix shell nixpkgs#sops -c sops users/lunar-scar/secrets/openrouter-api-key.yaml
+nix shell nixpkgs#sops -c sops users/yasu/secrets/openrouter-api-key.yaml
 ```
 
 Then `systemctl --user restart sops-nix.service`.

@@ -1,7 +1,7 @@
 # NixOS configuration
 
 <a href="https://nixos.org"><img alt="NixOS" src="https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=%23a89984&labelColor=%2332302f&color=%23a9b665" /></a>
-<a href="https://den.denful.dev"> <img alt="Dendritic Nix" src="https://img.shields.io/badge/Dendritic-Nix-Informational?style=for-the-badge&logo=nixos&logoColor=%23458588&labelColor=%2332302f&color=%23d3869b" /></a>
+<a href="https://den.denful.dev"> <img alt="Den" src="https://img.shields.io/badge/Aspect_oriented-Nix-informational?style=for-the-badge&logo=nixos&logoColor=%23458588&labelColor=%2332302f&color=%23d3869b" /></a>
 
 ![build-and-push](https://img.shields.io/github/actions/workflow/status/amanako/nix-config/build-and-push-to-cache.yml?style=plastic&logo=ebox&logoColor=d4be98&label=build)
 ![checks](https://ci.codeberg.org/api/badges/16923/status.svg)
@@ -24,6 +24,7 @@ Because of diligent work of these people/communities configuration was able to r
 - [Screenshots](#screenshots)
 - [Binary cache](#binary-cache)
 - [Licence and word of warning](#licence-and-word-of-warning)
+- [Host/usernames origin](#hostusernames-origin)
 
 <!-- tocstop -->
 
@@ -36,7 +37,7 @@ General branches are listed below:
 | dev                 | Branch primarily targeted by CI and commits. All the new changes/plans land here first. After enough testing (currently by me solely) main is fast-forwarded to match certain commit or `HEAD` of this branch. |
 | main                | "Stable" branch. Stuff residing here shouldn't be error-prone and is least likely to exhibit unexplainable behaviour. No guarantees though. If anything is breaking fix will be shipped as soon as possible. |
 | old                 | Old pre-den config. This branch is just here to showcase and remind of how mature APIs beats regular nix in terms of readability and potential.                                                              |
-| weekly-flake-update | Dated scratch branches made by Woodpecker CI [here](.woodpecker/bump-flake.yml) containing latest flake files to integrate into `dev` manually (no PR is opened). Older branches are auto-pruned monthly by CI [here](.woodpecker/prune-flake-branches.yml). |
+| flake-lock-update   | Dated scratch branches made by Woodpecker CI [here](.woodpecker/bump-flake.yml) containing latest flake files to integrate into `dev` manually (no PR is opened). Older branches are auto-pruned monthly by CI [here](.woodpecker/prune-flake-branches.yml). |
 
 Other than these, temporary branches may be added but their purpose should be understandable judging by name.
 
@@ -83,6 +84,12 @@ Having a backup of important data is absolutely recommended.<br>
 Den seems to be a niche spot in already niche Nix environment, so most of the time following their [github repo][den repo] updates and conversations will aid you best.<br>
 Assets from third-party repositories(primarily flake-inputs, den included) are licenced under their respective licences.
 
+## Host/usernames origin
+
+They represent character names from [The Mimic on Roblox][mimic]. They can be looked up in the [official wiki][mimic-wiki] and are supposed to be symbolical.
+
 [cache]: https://app.cachix.org/cache/amanako
 [cachix]: https://www.cachix.org
 [den repo]: https://github.com/denful/den
+[mimic]: https://www.roblox.com/games/6243699076/The-Mimic
+[mimic-wiki]: https://mimic.fandom.com/wiki/The_Mimic_Wiki

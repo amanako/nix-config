@@ -3,37 +3,23 @@
   inputs,
   ...
 }: let
-  # Friendly channel name (as used in settings and the quirk) -> flake input name.
-  toFriendly = name:
-    if name == "nixpkgs"
-    then "pkgs"
-    else lib.removePrefix "nixpkgs-" name;
-
+  # Every nixpkgs flake input, keyed by its input name (e.g. "nixpkgs",
+  # "nixpkgs-stable"). Input names double as channel names everywhere:
+  # settings, quirks and the resulting pkgs namespaces.
   channelInputs =
     inputs
-    |> lib.filterAttrs (name: _: lib.hasPrefix "nixpkgs" name)
-    |> lib.mapAttrs' (name: _: {
-      name = toFriendly name;
-      value = name;
-    });
+    |> lib.filterAttrs (name: _: lib.hasPrefix "nixpkgs" name);
 
   channels = lib.attrNames channelInputs;
 
-  secondaryChannels = lib.filter (channel: channel != "pkgs") channels;
+  secondaryChannelsFor = entity: lib.filter (channel: channel != entity.defaultChannel) channels;
 
-  # Accept either a friendly channel name ("stable") or a full input name
-  # ("nixpkgs-stable"), mirroring what the host defaultChannel option allows.
-  normalize = channel:
-    if lib.hasPrefix "nixpkgs" channel
-    then toFriendly channel
-    else channel;
-
-  mkChannelSet = channel: rawConfig: prev:
-    if channel == "pkgs"
+  mkChannelSet = entity: channel: rawConfig: prev:
+    if channel == entity.defaultChannel
     then prev
     else
-      import inputs.${channelInputs.${channel}} {
-        inherit (prev) system;
+      import channelInputs.${channel} {
+        inherit (prev.stdenv.hostPlatform) system;
         config = rawConfig;
       };
 
@@ -43,69 +29,72 @@
     |> lib.foldl'
     (
       acc: entry:
-        if !(lib.isAttrs entry)
-        then acc
-        else
-          acc
-          // lib.mapAttrs (
-            pkg: channel:
-              if acc ? ${pkg} && acc.${pkg} != channel
-              then
-                lib.warn
-                "Channel conflict for '${pkg}': '${acc.${pkg}}' vs '${channel}'; using '${channel}'."
-                channel
-              else channel
-          )
-          entry
+        acc
+        // lib.mapAttrs (
+          pkg: channel:
+            if acc ? ${pkg} && acc.${pkg} != channel
+            then
+              lib.warn
+              "Channel conflict for '${pkg}': '${acc.${pkg}}' vs '${channel}'; using '${channel}'."
+              channel
+            else channel
+        )
+        entry
     )
     {};
 
-  overlay = packageChannels: rawConfig: _final: prev: let
+  overlay = entity: packageChannels: rawConfig: _final: prev: let
     declared = packageChannels |> collect;
 
-    # Each non-root channel as a namespace: pkgs.<channel>.<pkg>.
+    # Each secondary channel as a namespace: pkgs.<channel>.<pkg>.
     namespaces =
-      lib.genAttrs secondaryChannels (channel: mkChannelSet channel rawConfig prev);
+      lib.genAttrs (secondaryChannelsFor entity) (channel: mkChannelSet entity channel rawConfig prev);
 
     # Packages explicitly pinned via the quirk, resolved from their channel.
     swaps =
       declared
-      |> lib.filterAttrs (_pkg: channel: channel != "pkgs")
-      |> lib.mapAttrs (pkg: channel: (mkChannelSet channel rawConfig prev).${pkg});
+      |> lib.filterAttrs (_pkg: channel: channel != entity.defaultChannel)
+      |> lib.mapAttrs (pkg: channel: (mkChannelSet entity channel rawConfig prev).${pkg});
   in
     namespaces // swaps;
 in {
   den.aspects.basic.channel-collector = {
     description = ''
-      Collector which assembles package channels: exposes every non-root channel as
-      `pkgs.<channel>.<pkg>` and resolves packages pinned via the `packageChannels`
-      quirk from their chosen channel.
+      Collector which assembles package channels: exposes every non-default
+      channel as `pkgs.<channel>.<pkg>` (e.g. `pkgs.nixpkgs-stable.<pkg>`, where
+      the channel name is the flake input name) and resolves packages pinned via
+      the `packageChannels` quirk from their chosen channel.
     '';
 
+    # Channel names are validated by the quirk's type.
     nixos = {
+      host,
       packageChannels,
       config,
       ...
-    }: let
-      usedChannels =
-        packageChannels
-        |> lib.concatMap (entry:
-          if lib.isAttrs entry
-          then builtins.attrValues entry
-          else [])
-        |> lib.map normalize
-        |> lib.unique
-        |> lib.filter (channel: !(channelInputs ? ${channel}));
-    in {
+    }: {
       nixpkgs.overlays = [
-        (overlay packageChannels config.nixpkgs.config)
+        (overlay host packageChannels config.nixpkgs.config)
       ];
+    };
+  };
 
-      assertions = lib.optionals (usedChannels != []) [
-        {
-          assertion = false;
-          message = "Unknown channel(s) in packageChannels quirk: ${lib.concatStringsSep ", " usedChannels}. Available channels: ${lib.concatStringsSep ", " channels}.";
-        }
+  den.aspects.basic.channel-user-collector = {
+    description = ''
+      Home Manager collector which applies userPackageChannels to the user's
+      private package set, using the host's defaultChannel as its base and
+      resolving explicitly pinned packages from their selected input.
+    '';
+
+    hm = {
+      host,
+      userPackageChannels,
+      config,
+      ...
+    }: {
+      # The host supplies the base package set for each user's Home Manager config.
+      nixpkgs.overlays = [
+        (overlay host userPackageChannels config.nixpkgs.config)
       ];
     };
   };
