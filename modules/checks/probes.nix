@@ -210,47 +210,50 @@ in {
     probeEntities = probeHosts |> lib.mapAttrsToList (name: probed: probed.den.hosts.${probeSystem}."probe-${name}");
 
     covered = lib.genAttrs (resolvedBy realHosts ++ resolvedBy probeEntities ++ lib.attrNames ignored) (_: true);
-  in
-    lib.optionalAttrs (system == probeSystem) {
-      checks =
-        (probeHosts
-          |> lib.mapAttrs' (name: probed: let
-            host = "probe-${name}";
-            drvPath = probed.flake.nixosConfigurations.${host}.config.system.build.toplevel.drvPath;
-            knownFailure = probesOutline.${name}.knownFailure or null;
-          in {
-            name = host;
-            value =
-              if knownFailure == null
-              then
-                # Discarding the string context keeps the check from depending
-                # on (and so building) the probed system: only its evaluation
-                # counts.
-                pkgs.runCommandLocal host {
-                  drvPath = builtins.unsafeDiscardStringContext drvPath;
-                } ''echo "$drvPath" > $out''
-              else
-                mkEvalTests host {
-                  # Failing means the probe evaluates now: remove its `knownFailure`.
-                  testStillFails = {
-                    expr = throws drvPath;
-                    expected = true;
-                  };
+  in {
+    # Only the value is conditional: flake-parts probes perSystem without a
+    # valid `system` to decide whether `formatter` exists for every system, and
+    # a top-level shape that depends on `system` makes that probe fail.
+    checks = lib.optionalAttrs (system == probeSystem) (
+      (probeHosts
+        |> lib.mapAttrs' (name: probed: let
+          host = "probe-${name}";
+          drvPath = probed.flake.nixosConfigurations.${host}.config.system.build.toplevel.drvPath;
+          knownFailure = probesOutline.${name}.knownFailure or null;
+        in {
+          name = host;
+          value =
+            if knownFailure == null
+            then
+              # Discarding the string context keeps the check from depending
+              # on (and so building) the probed system: only its evaluation
+              # counts.
+              pkgs.runCommandLocal host {
+                drvPath = builtins.unsafeDiscardStringContext drvPath;
+              } ''echo "$drvPath" > $out''
+            else
+              mkEvalTests host {
+                # Failing means the probe evaluates now: remove its `knownFailure`.
+                testStillFails = {
+                  expr = throws drvPath;
+                  expected = true;
                 };
-          }))
-        // {
-          aspect-coverage = mkEvalTests "aspect-coverage" {
-            # A new aspect nothing includes must get a probe or an `ignored` reason.
-            testEveryAspectIsCovered = {
-              expr = lib.filter (aspect: !(covered ? ${aspect})) allAspects;
-              expected = [];
-            };
+              };
+        }))
+      // {
+        aspect-coverage = mkEvalTests "aspect-coverage" {
+          # A new aspect nothing includes must get a probe or an `ignored` reason.
+          testEveryAspectIsCovered = {
+            expr = lib.filter (aspect: !(covered ? ${aspect})) allAspects;
+            expected = [];
+          };
 
-            testIgnoredAspectsExist = {
-              expr = lib.filter (aspect: !(lib.elem aspect allAspects)) (lib.attrNames ignored);
-              expected = [];
-            };
+          testIgnoredAspectsExist = {
+            expr = lib.filter (aspect: !(lib.elem aspect allAspects)) (lib.attrNames ignored);
+            expected = [];
           };
         };
-    };
+      }
+    );
+  };
 }
