@@ -393,6 +393,18 @@ Subaspects are reachable by appending `.`, e.g.
   applies it and returns the *result*, e.g.
   `secretEnv |> lib.mapAttrsToList (k: v: ...) |> builtins.listToAttrs`, or
   simply build the attrset in a `let` instead of forcing it through `|>`.
+- **`|>` binds more loosely than `==`, `&&`, `//` and function application.**
+  `x |> lib.hasAttr "a" && b` is `x |> (lib.hasAttr "a" && b)`;
+  `x |> lib.recursiveUpdate {...} // {...}` merges a *function* with an
+  attrset; `lib.mkIf a == null null` calls `null`. Parenthesise the argument
+  (`lib.recursiveUpdate ({...} // {...})`) or avoid the pipe
+  (`config.programs.x.enable or false`).
+- **Never read `inputs.self.nixosConfigurations.${host.name}` from an
+  aspect.** It reaches into the finished output of the host being defined:
+  it only works for hosts that are real flake outputs (not probes) and risks
+  infinite recursion. Inside a `nixos` lambda use `config`; for option
+  declarations keep the option static and validate against `config` with an
+  assertion.
 - **An option's shape can't depend on another option's value.** Adding or
   omitting `default` based on `cfg.x` recurses infinitely (declarations are
   needed before any value), and `mkIf` inside `default` is not processed (the
