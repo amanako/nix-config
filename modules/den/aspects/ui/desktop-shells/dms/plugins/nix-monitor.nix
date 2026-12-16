@@ -4,7 +4,7 @@
   dms.plugins.nix-monitor = {user, ...}: {
     hm = {pkgs, ...}: {
       imports = [
-        inputs.nix-monitor.hmModules.default
+        inputs.nix-monitor.homeManagerModules.default
       ];
 
       # This plugin won't be included for now for known issues

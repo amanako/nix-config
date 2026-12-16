@@ -3,6 +3,7 @@
     includes = [
       den.aspects.ui.launchers.conflict-manager
     ];
+    launcherProvider = "dms";
 
     niriSettings = {
       user,
@@ -21,49 +22,48 @@
         }
         config;
     in {
-      windows.recent-windows.highlight.corner-radius = 12;
+      recent-windows.highlight = {
+        corner-radius = 12;
+        active-color = colors.base0E;
+        urgent-color = colors.base08;
+      };
+
       layout = {
         background-color = "transparent";
 
         border = {
-          active-color = colors.base0D;
-          inactive-color = colors.base03;
-          urgent-color = colors.base08;
+          width = 2;
+          active.color = colors.base0D;
+          inactive.color = colors.base03;
+          urgent.color = colors.base08;
         };
 
         shadow.color = "#00000070";
 
         gaps = 6;
 
-        border.width = 2;
-
         focus-ring.width = 2;
 
         tab-indicator = {
-          active-color = colors.base0D;
-          inactive-color = colors.base03;
-          urgent-color = colors.base08;
+          active.color = colors.base0D;
+          inactive.color = colors.base03;
+          urgent.color = colors.base08;
         };
 
-        insert-hint.color = "${colors.base0D}80";
-
-        recent-windows.highlight = {
-          active-color = colors.base0E;
-          urgent-color = colors.base08;
-        };
+        insert-hint.display.color = "${colors.base0D}80";
       };
 
       cursor =
         {
-          xcursor-size = 28;
+          size = 28;
           hide-when-typing = true;
           hide-after-inactive-ms = 4004;
         }
         // lib.optionalAttrs ((cursorSettings.cursorName or null) != null) {
-          xcursor-theme = cursorSettings.cursorName;
+          theme = cursorSettings.cursorName;
         };
 
-      window-rule = [
+      window-rules = [
         {
           geometry-corner-radius = {
             top-left = 12.0;
@@ -82,16 +82,16 @@
             bottom-left = 12.0;
             bottom-right = 12.0;
           };
-          match-app-id = "^org.gnome$";
+          matches = [{app-id = "^org.gnome$";}];
           draw-border-with-background = false;
           clip-to-geometry = true;
         }
         {
-          match-app-id = "^org.quickshell$";
+          matches = [{app-id = "^org.quickshell$";}];
           open-floating = true;
         }
         {
-          match-is-active = false;
+          matches = [{is-active = false;}];
           opacity = 0.7;
         }
       ];

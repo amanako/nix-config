@@ -24,7 +24,7 @@
             }
           ]
           ++ lib.optional
-          (config.programs |> lib.hasAttr "nix-monitor" && config.programs.nix-monitor.enable)
+          (config.programs.nix-monitor.enable or false)
           [
             {
               id = "nixMonitor";

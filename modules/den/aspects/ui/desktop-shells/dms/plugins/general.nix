@@ -4,12 +4,11 @@
   dms.plugins.general = {
     hm = {
       imports = [
-        inputs.dms-plugin-registry.modules.default
+        inputs.dms-plugin-registry.homeModules.default
       ];
 
       # Generally useful plugins
       programs.dank-material-shell.plugins = {
-        dankBatteryAlerts.enable = true;
         dankHooks.enable = true;
         dankActions.enable = true;
       };
