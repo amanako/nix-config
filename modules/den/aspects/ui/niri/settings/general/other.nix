@@ -14,19 +14,15 @@ in {
     stylixNixOSSettings.targets."gtksourceview".enable = false;
     stylixHMSettings.targets."gtksourceview".enable = false;
 
-    userSettings = {user, ...}: let
-      cfg = user.settings.niri.other;
-    in {
+    userSettings = {
       cursorName = mkOption {
-        type =
-          if cfg.cursorPackage == null
-          then types.nullOr types.str
-          else types.str;
-        default = lib.mkIf cfg.cursorPackage == null null;
+        type = types.nullOr types.str;
+        default = null;
         example = "Adwaita";
         description = ''
           Cursor theme name used by niri and the `XCURSOR_THEME` session variable.
           When null, niri's default cursor is used and no cursor package is installed.
+          Set together with `cursorPackage`.
         '';
       };
 
@@ -37,7 +33,7 @@ in {
         description = ''
           Nixpkgs package name providing `cursorName`, resolved as `pkgs.''${cursorPackage}`.
           A package name and not a derivation because `pkgs` is not in scope in entries.
-          Required when `cursorName` is set.
+          Set together with `cursorName`.
         '';
       };
     };
@@ -55,12 +51,18 @@ in {
         (lib.splitString "." cursorPackage)
         (throw "no package named \"${cursorPackage}\" in nixpkgs (cursor package)")
         pkgs;
-    in
-      lib.optionalAttrs (cursorName != null) {
-        home.packages = [
-          cursorThemePackage
-        ];
-      };
+    in {
+      assertions = [
+        {
+          assertion = (cursorName == null) == (cursorPackage == null);
+          message = "niri.other: set `cursorName` and `cursorPackage` together, or neither.";
+        }
+      ];
+
+      home.packages = lib.optionals (cursorName != null && cursorPackage != null) [
+        cursorThemePackage
+      ];
+    };
 
     niriSettings = {
       user,

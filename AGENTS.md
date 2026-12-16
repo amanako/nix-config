@@ -376,6 +376,11 @@ Subaspects are reachable by appending `.`, e.g.
   applies it and returns the *result*, e.g.
   `secretEnv |> lib.mapAttrsToList (k: v: ...) |> builtins.listToAttrs`, or
   simply build the attrset in a `let` instead of forcing it through `|>`.
+- **An option's shape can't depend on another option's value.** Adding or
+  omitting `default` based on `cfg.x` recurses infinitely (declarations are
+  needed before any value), and `mkIf` inside `default` is not processed (the
+  raw `mkIf` attrset reaches the type check). For "required when X is set",
+  default to `null` and assert in the class lambda.
 - **`flake.nix`/`flake.lock` are committed and CI-gated.** CI regenerates
   `flake.nix` via `write-flake` and runs `nix flake check -L` on `main`/`dev`.
   A Woodpecker cron (every 2nd Sunday) bumps `flake.lock` into a dated
