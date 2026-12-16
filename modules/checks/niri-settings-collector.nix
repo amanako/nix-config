@@ -1,0 +1,81 @@
+# Tests for `niri.niriSettingsCollector`: how niriSettings contributions merge
+# per top-level key, and which disagreements become assertions.
+{lib, ...}: {
+  perSystem = {
+    pkgs,
+    inputs',
+    ...
+  }: let
+    inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
+
+    collector = (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix).niri.niriSettingsCollector.hm;
+
+    collect = niriSettings:
+      collector {
+        inherit niriSettings lib inputs';
+        config = {};
+      };
+
+    settingsOf = contributions: (collect contributions).programs.niri.settings;
+
+    messagesOf = contributions: map (assertion: assertion.message) (collect contributions).assertions;
+
+    bind = action: {action.${action} = [];};
+  in {
+    checks.niri-settings-collector = mkEvalTests "niri-settings-collector" {
+      testConcatenatesAndDedupesLists = {
+        expr = (settingsOf [{spawn-at-startup = ["a" "b"];} {spawn-at-startup = ["b" "c"];}]).spawn-at-startup;
+        expected = ["a" "b" "c"];
+      };
+
+      testDeepMergesAttrsets = {
+        expr =
+          (settingsOf [
+            {input.keyboard.xkb.layout = "us";}
+            {input.touchpad.tap = true;}
+          ])
+          .input;
+        expected = {
+          keyboard.xkb.layout = "us";
+          touchpad.tap = true;
+        };
+      };
+
+      testAgreeingScalarsPass = {
+        expr = messagesOf [{prefer-no-csd = true;} {prefer-no-csd = true;}];
+        expected = [];
+      };
+
+      testConflictingScalarsAssert = {
+        expr =
+          messagesOf [{prefer-no-csd = true;} {prefer-no-csd = false;}]
+          |> map (lib.hasInfix "disagree on `prefer-no-csd`");
+        expected = [true];
+      };
+
+      testSameKeybindSameActionPasses = {
+        expr = messagesOf [{binds."Mod+Q" = bind "close-window";} {binds."Mod+Q" = bind "close-window";}];
+        expected = [];
+      };
+
+      testKeybindWithSeveralActionsAsserts = {
+        expr =
+          messagesOf [{binds."Mod+Q" = bind "close-window";} {binds."Mod+Q" = bind "quit";}]
+          |> map (lib.hasInfix "keybind `Mod+Q` is bound to several actions (close-window, quit)");
+        expected = [true];
+      };
+
+      # The conflicting keybind keeps one action, so niri's own type check
+      # does not fail before the assertion can report the conflict.
+      testConflictingKeybindKeepsOneAction = {
+        expr =
+          (settingsOf [{binds."Mod+Q" = bind "close-window";} {binds."Mod+Q" = bind "quit";}])
+          .binds
+          ."Mod+Q"
+          .action
+          |> lib.attrNames;
+        expected = ["close-window"];
+      };
+    };
+  };
+}
