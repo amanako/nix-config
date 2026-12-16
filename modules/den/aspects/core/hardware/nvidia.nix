@@ -1,6 +1,5 @@
 {
   den,
-  inputs,
   lib,
   ...
 }: let
@@ -59,11 +58,34 @@ in {
           '';
         }
       ])
+      ({
+        host,
+        config,
+        ...
+      }: let
+        inherit (host.settings.core.hardware.nvidia) package;
+      in [
+        {
+          subject = [
+            "core.hardware.nvidia"
+          ];
+          target = [
+            "core.hardware.nvidia.package"
+          ];
+          assertion = config.boot.kernelPackages.nvidiaPackages ? ${package};
+          message = ''
+            core.hardware.nvidia.package: `${package}` is not available for this
+            host's kernel (${config.boot.kernelPackages.kernel.version}).
+          '';
+        }
+      ])
     ];
 
     hostSettings = {host, ...}: {
+      # Every channel nixpkgs knows of; whether the host's kernel package set
+      # provides the chosen one is asserted in the `nixos` lambda, where that
+      # kernel is known.
       package = let
-        inherit (inputs.self.nixosConfigurations.${host.name}.config.boot.kernelPackages) nvidiaPackages;
         channels = [
           {
             name = "stable";
@@ -90,12 +112,7 @@ in {
             desc = "a preview driver for the latest Vulkan graphics features. Mainly for developers and testers.";
           }
         ];
-        available =
-          channels
-          |> lib.filter (p: nvidiaPackages ? ${p.name});
-        names =
-          available
-          |> lib.map (p: p.name);
+        names = map (p: p.name) channels;
       in
         mkOption rec {
           type = types.enum names;
@@ -104,7 +121,7 @@ in {
           description = ''
             Which NVIDIA driver version to use. If you're unsure, leave setting on default value.
 
-            ${available |> lib.concatMapStringsSep "\n" (p: "- `${p.name}`: ${p.desc}")}
+            ${channels |> lib.concatMapStringsSep "\n" (p: "- `${p.name}`: ${p.desc}")}
           '';
         };
 
