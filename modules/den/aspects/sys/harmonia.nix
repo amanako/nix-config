@@ -28,7 +28,7 @@ in {
         endpoint = mkOption {
           type = types.nullOr types.str;
           default = null;
-          example = "https://kintoru.tail729600.ts.net";
+          example = "https://host.tail000000.ts.net";
           description = ''
             Public base URL at which the cache is reachable. Leave unset to
             derive it from the host's own Tailscale Serve URL.
@@ -38,7 +38,7 @@ in {
         message = mkOption {
           type = types.nullOr types.str;
           default = null;
-          example = "Nix cache for kintoru, reachable over the tailnet.";
+          example = "Nix cache reachable over the tailnet.";
           description = ''
             Value served by the cache's `/nix-cache-info` endpoint for its
             `StoreDir` message field.
@@ -56,7 +56,7 @@ in {
           default = 5;
           description = ''
             Substituter priority. Lower wins: cache.nixos.org advertises 40 and
-            amanako.cachix.org 10, so 5 makes this cache preferred while a miss
+            Cachix caches 10, so 5 makes this cache preferred while a miss
             still falls through to the others.
           '';
         };
