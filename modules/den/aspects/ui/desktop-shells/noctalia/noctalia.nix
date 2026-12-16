@@ -7,6 +7,9 @@
   imports = [(inputs.den.namespace "noctalia" false)];
 
   flake-file = {
+    # Pinned to a revision of the cachix branch (the latest *cached* build at
+    # the time); unmaintained here, probes (modules/checks/probes.nix)
+    # validate this revision.
     inputs.noctalia.url = "github:noctalia-dev/noctalia/3de8094d7c4f661f37e621e64280766887f91d39";
 
     nixConfig = {

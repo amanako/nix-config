@@ -228,6 +228,23 @@ just fwrite
 nix --accept-flake-config flake check -L
 ```
 
+Besides evaluating every host, `flake check` runs the checks in
+`modules/checks/` (build one with
+`nix build -L .#checks.x86_64-linux.<name>`):
+
+- **Collector unit tests** (`*-collector.nix`): call a collector's class lambda
+  with synthetic quirk data via `mkEvalTests` (`_lib.nix`). No host is
+  evaluated.
+- **Probes** (`probes.nix`): aspects no real host or user includes are
+  evaluated on throwaway hosts `probe-<name>`, each in its own second
+  evaluation of the flake, so they never reach real outputs. A probe check
+  forces the system's `drvPath` (evaluates everything, builds nothing).
+  `knownFailure = "<reason>"` marks a probe expected to fail; its check fails
+  once the probe evaluates, so remove the marker then.
+- **`aspect-coverage`**: every aspect must be reached by a real host or user,
+  by a probe, or be listed in `ignored` with a reason. When an aspect becomes
+  unused, add it to a probe (with any settings it requires) or delete it.
+
 The GitHub Action builds `.#hosts` (every host's toplevel for the runner's
 architecture) on x86 and ARM64 runners and pushes the results to the `amanako`
 cachix cache (`modules/packages/hosts.nix`).

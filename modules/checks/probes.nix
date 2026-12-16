@@ -1,0 +1,256 @@
+# Probe evaluations: aspects that no real host or user includes are evaluated
+# on throwaway hosts, so options that went stale upstream, or dependencies an
+# aspect assumes but never includes, fail in CI instead of on the next machine
+# that includes them.
+#
+# Probe hosts exist only in a second evaluation of this flake (`probed`), so
+# they never reach the real outputs (`nixosConfigurations`, `packages.hosts`,
+# images, deploy apps, cross-host policies). A probe check forces the probe
+# system's drvPath: everything is evaluated, nothing is built.
+{
+  config,
+  inputs,
+  lib,
+  ...
+}: let
+  probeSystem = "x86_64-linux";
+
+  # Each probe becomes host `probe-<name>` with one primary user `probe`.
+  # `host`/`user` list the aspects included at either scope; `hostSettings`/
+  # `userSettings` supply settings those aspects require. `knownFailure`
+  # (a reason) marks a probe expected to fail: its check passes while the
+  # evaluation fails, and fails once it succeeds, so the marker gets removed.
+  probes = {
+    den,
+    dms,
+    nixvim,
+    niri,
+    noctalia,
+    noctalia-shell,
+    zen-browser,
+    ...
+  }: {
+    # Small host features that don't conflict, evaluated together.
+    host-extras.host = [
+      den.aspects.core.boot.tweaks.plymouth
+      den.aspects.core.boot.tweaks.silent
+      den.aspects.core.display-managers.lemurs
+      den.aspects.core.hardware
+      den.aspects.core.hardware.wireless-iwd
+      den.aspects.core.nix.gc
+      den.aspects.extra.performance.auto-cpufreq
+    ];
+
+    luks = {
+      host = [
+        den.aspects.core.disks.disko
+        den.aspects.core.disks.esp
+        den.aspects.core.disks.root-btrfs
+        den.aspects.core.disks.luks
+      ];
+      hostSettings.core.disks.disko-collector.devicePath = "/dev/probe";
+    };
+
+    tailscale-forgejo = {
+      host = [den.aspects.sys.tailscale-exposure.forgejo];
+      hostSettings.sys = {
+        forgejo.user = "git";
+        tailscale-exposure.forgejo.domain = "git.example.org";
+      };
+    };
+
+    neovim.user = [den.aspects.dev.editors.neovim];
+
+    nixvim-plugins.user = [
+      nixvim.entry
+      nixvim.plugins.competitest
+      nixvim.plugins.easy-dotnet
+      nixvim.plugins.luasnip
+      nixvim.plugins.mini-files
+      nixvim.plugins.undotree
+    ];
+
+    zen-examples.user = [
+      zen-browser.full
+      zen-browser.containers.example
+      zen-browser.spaces.examples
+    ];
+
+    # Desktop shells pull niri in: their `niri` sub-aspects feed its collector.
+    dms = {
+      user = [
+        niri.full
+        dms._
+        dms.bar._
+        dms.plugins._
+        dms.settings._
+      ];
+      userSettings = niriSettings;
+    };
+
+    noctalia = {
+      user = [
+        niri.full
+        noctalia.full
+        noctalia.bar._
+      ];
+      userSettings = niriSettings;
+    };
+
+    noctalia-shell = {
+      user = [
+        niri.full
+        noctalia-shell._
+        noctalia-shell.bar._
+        noctalia-shell.nplugins._
+        noctalia-shell.settings._
+      ];
+      userSettings = niriSettings;
+    };
+  };
+
+  # Settings `niri.full` requires.
+  niriSettings.niri.mirror.targetOutput = "HDMI-A-1";
+
+  # Aspects deliberately left unprobed, with the reason.
+  ignored = {
+    default-shell = "Resolved at flake-system scope for dev shells, not by hosts or users.";
+    wsl-host-aspect = "den's WSL battery; needs NixOS-WSL, which this flake doesn't use.";
+  };
+
+  # Minimal host the probed aspects are evaluated on. Defaults only, so
+  # probed aspects (disko, impermanence) can define the root themselves.
+  probeBase = {
+    nixos = {
+      fileSystems."/" = lib.mapAttrs (_: lib.mkDefault) {
+        device = "tmpfs";
+        fsType = "tmpfs";
+      };
+      boot.loader.grub.enable = false;
+    };
+  };
+
+  # The probes with placeholder arguments: enough to read names and
+  # `knownFailure` reasons, which never touch the arguments.
+  probesOutline =
+    lib.functionArgs probes
+    |> lib.mapAttrs (arg: _: throw "probes: `${arg}` only exists inside a probe evaluation")
+    |> probes;
+
+  probeNames = lib.attrNames probesOutline;
+
+  # Module adding probe `name` as host `probe-<name>`. `probes` reads den and
+  # the namespaces from the module arguments in `config._module.args`.
+  probeModule = name: {config, ...}: let
+    probe = (probes config._module.args).${name};
+    host = "probe-${name}";
+  in {
+    den = {
+      hosts.${probeSystem}.${host} = {
+        # Some aspects link files from the repository checkout.
+        repoRoot = "/probe";
+        settings = probe.hostSettings or {};
+        users.probe = {
+          isPrimaryUser = true;
+          settings = probe.userSettings or {};
+        };
+      };
+      aspects.${host}.includes = [probeBase] ++ probe.host or [];
+      aspects."probe@${host}".includes = probe.user or [];
+    };
+  };
+
+  # One evaluation of the whole flake per probe. Hosts share flake outputs, so
+  # in a single evaluation one broken probe would fail every other one too.
+  probeHosts = lib.genAttrs probeNames (name:
+    (inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
+      imports = [(inputs.import-tree ../.) (probeModule name)];
+    })
+    .config);
+
+  # Identities of every aspect resolved by any host or user of an evaluation.
+  resolvedBy = hosts:
+    hosts
+    |> lib.concatMap (host: [host] ++ lib.attrValues host.users)
+    |> lib.concatMap (entity: map (aspect: aspect.identity or "") entity.aspects);
+
+  # Every aspect with content of its own, as `group/name` identities. Groups
+  # (e.g. `core`) and `provides` targets are not aspects.
+  allAspects = let
+    contentKeys = lib.attrNames config.den.classes ++ lib.attrNames config.den.quirks ++ config.den.reservedKeys;
+    structuralKeys = ["_" "provides" "meta" "includes" "excludes" "description" "name" "classes" "admits" "policies" "policyEnforcement"];
+    hasContent = node: lib.any (key: node ? ${key}) contentKeys || (node.includes or []) != [];
+    isChild = node: key: value:
+      builtins.isAttrs value
+      && value ? meta
+      && !(lib.hasPrefix "__" key)
+      && !(lib.elem key (contentKeys ++ structuralKeys ++ node.__providesForwarded or []));
+    walk = path: node:
+      lib.optional (hasContent node) (lib.concatStringsSep "/" path)
+      ++ (node
+        |> lib.filterAttrs (isChild node)
+        |> lib.mapAttrsToList (key: walk (path ++ [key]))
+        |> lib.concatLists);
+    # Host and user aspects (`den.aspects.<host>`) are entities' own.
+    entityNames = realHosts |> lib.concatMap (host: [host.name] ++ lib.attrNames host.users);
+  in
+    (removeAttrs config.den.aspects entityNames // config.den.ful)
+    |> lib.mapAttrsToList (key: walk [key])
+    |> lib.concatLists;
+
+  realHosts = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
+in {
+  perSystem = {
+    pkgs,
+    system,
+    ...
+  }: let
+    inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests throws;
+
+    probeEntities = probeHosts |> lib.mapAttrsToList (name: probed: probed.den.hosts.${probeSystem}."probe-${name}");
+
+    covered = lib.genAttrs (resolvedBy realHosts ++ resolvedBy probeEntities ++ lib.attrNames ignored) (_: true);
+  in
+    lib.optionalAttrs (system == probeSystem) {
+      checks =
+        (probeHosts
+          |> lib.mapAttrs' (name: probed: let
+            host = "probe-${name}";
+            drvPath = probed.flake.nixosConfigurations.${host}.config.system.build.toplevel.drvPath;
+            knownFailure = probesOutline.${name}.knownFailure or null;
+          in {
+            name = host;
+            value =
+              if knownFailure == null
+              then
+                # Discarding the string context keeps the check from depending
+                # on (and so building) the probed system: only its evaluation
+                # counts.
+                pkgs.runCommandLocal host {
+                  drvPath = builtins.unsafeDiscardStringContext drvPath;
+                } ''echo "$drvPath" > $out''
+              else
+                mkEvalTests host {
+                  # Failing means the probe evaluates now: remove its `knownFailure`.
+                  testStillFails = {
+                    expr = throws drvPath;
+                    expected = true;
+                  };
+                };
+          }))
+        // {
+          aspect-coverage = mkEvalTests "aspect-coverage" {
+            # A new aspect nothing includes must get a probe or an `ignored` reason.
+            testEveryAspectIsCovered = {
+              expr = lib.filter (aspect: !(covered ? ${aspect})) allAspects;
+              expected = [];
+            };
+
+            testIgnoredAspectsExist = {
+              expr = lib.filter (aspect: !(lib.elem aspect allAspects)) (lib.attrNames ignored);
+              expected = [];
+            };
+          };
+        };
+    };
+}
