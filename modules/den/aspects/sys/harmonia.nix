@@ -11,12 +11,14 @@
 in {
   den.aspects.sys.harmonia = {
     description = ''
-      Serve this host's /nix/store as a signed Harmonia binary cache. Pair with
-      `sys.harmonia-serve` to expose it over the tailnet via Tailscale Serve.
+      Serve this host's /nix/store as a signed Harmonia binary cache. Make it
+      reachable either over the tailnet with `sys.tailscale-exposure.harmonia`
+      or at a URL of your own with `endpoint` (e.g. a public domain); hosts
+      including `core.nix.fleet-caches` then substitute from it.
 
-      narinfo signatures guarantee integrity, so transport security is provided
-      end-to-end by Tailscale's WireGuard (or by Serve's TLS) and this cache is
-      therefore trusted by `extra-trusted-public-keys`.
+      Clients trust the cache through its signing key (`publicKey`), not its
+      transport: every narinfo is checked against the key, so plain HTTP keeps
+      integrity. HTTPS (or the tailnet's WireGuard) adds privacy only.
     '';
 
     includes = [
@@ -28,10 +30,22 @@ in {
         endpoint = mkOption {
           type = types.nullOr types.str;
           default = null;
-          example = "https://host.tail000000.ts.net";
+          example = "https://cache.example.org";
           description = ''
-            Public base URL at which the cache is reachable. Leave unset to
-            derive it from the host's own Tailscale Serve URL.
+            Base URL at which other hosts reach the cache, such as a public
+            domain. Takes precedence over the tailnet. Leave unset to derive it
+            from `sys.tailscale-exposure.harmonia`, when included, as
+            `http://<host>:<port>` (a MagicDNS name). Without either, the cache
+            is not offered to other hosts.
+          '';
+        };
+
+        publicKey = mkOption {
+          type = types.strMatching "[^:]+:.+";
+          example = "host-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+          description = ''
+            Public half of the signing key in `harmonia.yaml`, which other hosts
+            trust. Print it with `nix key convert-secret-to-public`.
           '';
         };
 
@@ -92,6 +106,21 @@ in {
             description = "Delete profile generations older than this.";
           };
         };
+      };
+
+    binaryCaches = {host, ...}: let
+      cfg = host.settings.sys.harmonia;
+      exposure = lib.attrByPath ["sys" "tailscale-exposure" "harmonia"] null host.settings;
+      url =
+        if cfg.endpoint != null
+        then cfg.endpoint
+        else if exposure != null
+        then "http://${host.hostName}:${toString exposure.port}"
+        else null;
+    in
+      lib.optional (url != null) {
+        inherit url;
+        inherit (cfg) publicKey priority;
       };
 
     nixos = {

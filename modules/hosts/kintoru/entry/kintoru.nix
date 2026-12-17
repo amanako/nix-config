@@ -33,6 +33,8 @@
 
         book-library.path = "/srv/library";
 
+        harmonia.publicKey = "amanako-self:Wohj/CUvvZZbmUXYuFEeT+Sjnpk/1BolmF6Y3IgykyA=";
+
         tailscale-exposure = {
           #forgejo.domain = "kintoru.tail729600.ts.net";
           pi-hole.domain = "kintoru.tail729600.ts.net";

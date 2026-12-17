@@ -1,4 +1,4 @@
-{
+{den, ...}: {
   flake-file.nixConfig = {
     abort-on-warn = false;
     auto-optimise-store = true;
@@ -14,6 +14,10 @@
     description = ''
       Highly recommended general-purpose nix settings.
     '';
+
+    includes = [
+      den.aspects.core.nix.fleet-caches
+    ];
 
     # Reduce build time by preserving git caches
     provides.to-users.persistUser.directories = [
