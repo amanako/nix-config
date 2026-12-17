@@ -4,9 +4,40 @@
     mkOption
     types
     ;
+
+  # facter's `hardware.system.form_factor`, from the SMBIOS chassis type.
+  deviceTypes = {
+    laptop = "laptop";
+    desktop = "desktop";
+    server = "server";
+  };
+
+  manufacturers = {
+    "10de" = "nvidia";
+    "1002" = "amd";
+    "8086" = "intel";
+  };
+
+  # sysfs "<domain>:<bus>:<device>.<function>" in hex, to NixOS' decimal
+  # "PCI:<bus>@<domain>:<device>:<function>". Anything else is a report this
+  # can't read: fail with the way out instead of guessing a bus ID.
+  toBusId = manufacturer: sysfsBusId: let
+    parts = builtins.match "([0-9a-f]+):([0-9a-f]{2}):([0-9a-f]{2})[.]([0-7])" sysfsBusId;
+    field = n: parts |> (p: lib.elemAt p n) |> lib.fromHexString |> toString;
+  in
+    if parts == null
+    then
+      throw ''
+        core.hardware.gpus: the facter report lists a ${manufacturer} GPU at "${sysfsBusId}", which is not a PCI address
+        (<domain>:<bus>:<device>.<function>). Set core.hardware.gpus in the host entry instead.''
+    else "PCI:${field 1}@${field 0}:${field 2}:${field 3}";
+
+  reportOf = host: lib.attrByPath ["core" "hardware" "facter" "report"] {} host.settings;
 in {
   den.aspects.core.hardware = {
-    hostSettings = {
+    hostSettings = {host, ...}: let
+      hardware = (reportOf host).hardware or {};
+    in {
       deviceType = mkOption {
         type = types.enum [
           "unspecified"
@@ -14,7 +45,8 @@ in {
           "laptop"
           "server"
         ];
-        default = "unspecified";
+        default = deviceTypes.${hardware.system.form_factor or ""} or "unspecified";
+        defaultText = "the facter report's form factor (`core.hardware.facter`), else \"unspecified\"";
         example = "server";
         description = "Device on which host resides.";
       };
@@ -39,15 +71,26 @@ in {
               default = "";
               example = "PCI:1:0:0";
               description = ''
-                PCI bus ID for the GPU.
-                Can be obtained by running: nix shell nixpkgs#pciutils -c lspci -D -d ::03xx
+                PCI bus ID for the GPU, as `PCI:<bus>@<domain>:<device>:<function>`
+                in decimal. Derived from the facter report when there is one;
+                otherwise lspci's `<domain>:<bus>:<device>.<function>` (hex) from
+                `nix shell nixpkgs#pciutils -c lspci -D -d ::03xx`, reordered.
                 Reference: https://nixos.wiki/wiki/Nvidia#Configuring_Optimus_PRIME:_Bus_ID_Values_.28Mandatory.29.
               '';
             };
           }
         );
 
-        default = [];
+        default =
+          hardware.graphics_card or []
+          |> lib.filter (card: manufacturers ? ${card.vendor.hex or ""})
+          |> map (card: let
+            manufacturer = manufacturers.${card.vendor.hex};
+          in {
+            inherit manufacturer;
+            busId = toBusId manufacturer (card.sysfs_bus_id or "");
+          });
+        defaultText = "the GPUs in the facter report (`core.hardware.facter`) in bus order, else []";
         example = [
           {
             manufacturer = "intel";
@@ -55,7 +98,7 @@ in {
           }
           {
             manufacturer = "nvidia";
-            busId = "PCI:5@1:0:0";
+            busId = "PCI:1@0:0:0";
           }
         ];
 

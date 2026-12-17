@@ -20,6 +20,21 @@ fupdate *inputs:
 fcheck:
     nix flake check -L --accept-flake-config --show-trace --all-systems
 
+# Write this machine's nixos-facter report for a host, stripping serial numbers for privacy (run as root)
+[group('config')]
+facter host=hostname:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Read the whole report first: a failed run must not truncate the old one.
+    report=$(nix run nixpkgs#nixos-facter)
+    out=assets/hosts/{{ host }}/facter.json
+    mkdir -p "$(dirname "$out")"
+    nix run nixpkgs#jq -- --indent 2 'walk(if type == "object" then del(.serial) else . end)' <<<"$report" > "$out"
+    # Leave the report owned by whoever called sudo, not root.
+    if [ -n "${SUDO_USER:-}" ]; then
+      chown "$SUDO_USER": "$out";
+    fi
+
 # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host
 [group('config')]
 rebuild-switch host=hostname:

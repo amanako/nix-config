@@ -41,6 +41,11 @@
       den.aspects.extra.performance.auto-cpufreq
     ];
 
+    facter-modules = {
+      host = [den.aspects.core.hardware.facter.modules];
+      hostSettings.core.hardware.facter.reportPath = ../../assets/hosts/kusunoki/facter.json;
+    };
+
     luks = {
       host = [
         den.aspects.core.disks.disko

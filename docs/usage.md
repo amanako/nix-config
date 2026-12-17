@@ -7,6 +7,7 @@ It isn't 100% foolproof at the moment so remain cautious.
 
 - [Cloning repo](#cloning-repo)
 - [Making a config](#making-a-config)
+- [Hardware report (recommended)](#hardware-report-recommended)
 - [Build steps](#build-steps)
 - [Settings (`userSettings` / `hostSettings`)](#settings-usersettings--hostsettings)
 - [Secure boot setup](#secure-boot-setup)
@@ -93,6 +94,36 @@ persistHost.directories = [
 ;]
 ```
 
+## Hardware report (recommended)
+
+Hosts including `core.hardware.facter` read a [nixos-facter][facter] report
+from `assets/hosts/$HOSTNAME/facter.json`. Their GPUs (with PCI bus IDs) and
+device type then come from the hardware itself instead of being copied by hand:
+a hand-typed bus ID is easy to get wrong and fails quietly. With
+`core.hardware.facter.modules`, the report also sets the kernel modules, CPU
+microcode and firmware a hand-written `hardware-configuration.nix` would.
+Generate it on the target machine (from the live ISO when installing) before
+building:
+
+```bash
+# the live ISO's hostname is "nixos", so name the host explicitly
+sudo nix run nixpkgs#just -- facter $HOSTNAME
+git add assets/hosts/$HOSTNAME/facter.json  # the flake only sees tracked files
+```
+
+> [!WARNING]
+> A facter report describes one physical machine in detail, and committing it
+> publishes that detail with your repository. The recipe strips every `serial`
+> field (disks, Bluetooth, USB devices), and facter itself leaves out MAC
+> addresses and board/system serials and UUIDs, but model names, firmware
+> versions and the full device list remain, and a newer facter may add fields.
+> **Read the report before committing it**, e.g.
+> `grep -n -i -E 'serial|uuid|mac|address' assets/hosts/$HOSTNAME/facter.json`,
+> and keep it out of public repositories if that detail matters to you.
+
+Without a report, set `core.hardware.gpus` and `core.hardware.deviceType` in
+the host entry instead.
+
 ## Build steps
 
 After completing previous section:
@@ -148,6 +179,7 @@ After rebuilding, extra steps are needed to enable secure boot.
 For [limine]: check out [secure-boot-setup.md](../modules/den/aspects/core/boot/limine/secure-boot-setup.md).
 
 [disko]: https://github.com/nix-community/disko
+[facter]: https://github.com/nix-community/nixos-facter
 [import-tree]: https://github.com/denful/import-tree
 [limine]: https://github.com/Limine-Bootloader/Limine
 [nh]: https://github.com/nix-community/nh
