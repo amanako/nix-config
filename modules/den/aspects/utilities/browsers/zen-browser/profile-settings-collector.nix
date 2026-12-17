@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  lib,
+  amanako,
+  ...
+}: {
   zen-browser.profileSettingsCollector = {
     # Reference for settings: https://zen-browser-flake.nshard.com
 
@@ -23,10 +27,23 @@
       ...
     }: let
       cfg = user.settings.zen-browser.profileSettingsCollector;
+
+      # Contributions must agree on every setting; lists are concatenated.
+      merged = zenProfileSettings |> amanako.lib.strictMerge {name = "zenProfileSettings";};
+
+      # An engine is defined whole by one contributor; contributions naming
+      # the same engine must be identical.
+      engines =
+        zenSearchEngines
+        |> amanako.lib.strictMerge {
+          name = "zenSearchEngines";
+          isLeaf = path: _: lib.length path == 1;
+        };
     in {
+      assertions = merged.assertions ++ engines.assertions;
+
       programs.zen-browser.profiles.${cfg.profileName} =
-        zenProfileSettings
-        |> lib.foldl lib.recursiveUpdate {}
+        merged.value
         |> lib.recursiveUpdate
         {
           # These settings should be in sync
@@ -38,8 +55,7 @@
             iconBasePath = "${pkgs.papirus-icon-theme}/share/icons/Papirus/${iconSize}x${iconSize}";
             defaultIcon = "${iconBasePath}/apps/distributor-logo-nixos.svg"; # Fallback icon to use if none specified
           in
-            zenSearchEngines
-            |> lib.mergeAttrsList
+            engines.value
             |> lib.mapAttrs (name: e: {
               inherit name;
               icon =

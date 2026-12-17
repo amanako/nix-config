@@ -12,9 +12,15 @@ in {
       A contribution may set `groups` to a list of group slugs from the
       `utilities.fcitx5.settings-collector` catalog, which is read from
       `xkeyboard-config`'s layout registry via IFD; the first group is the
-      default and each group's input method engine is inferred. `addons` are
-      concatenated and `settings` (`globalOptions` and per-addon configs) are
-      folded with `lib.recursiveUpdate`. `settings.inputMethod` is generated
+      default and each group's input method engine is inferred.
+
+      Contributions are merged whole with `amanako.lib.strictMerge`: `groups`
+      and `addons` are concatenated in contribution order, and contributions
+      setting the same `settings` INI key must agree, or a Home Manager
+      assertion fails. An INI value wrapped in `lib.mkDefault` yields to a
+      plain one. A priority on a typed field (`groups`, `addons`, a whole
+      section) has no effect, as den checks each contribution against this type
+      on its own, which resolves it. `settings.inputMethod` is generated
       from `groups` by the collector and can't be contributed.
     '';
 

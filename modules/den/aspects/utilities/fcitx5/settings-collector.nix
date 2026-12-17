@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  lib,
+  amanako,
+  ...
+}: {
   den.aspects.utilities.fcitx5.settings-collector = {
     userSettings = {lib, ...}: {
       defaultLayout = lib.mkOption {
@@ -23,9 +27,11 @@
       `xkeyboard-config`'s layout registry via IFD. Contributors pick a list of
       group slugs; the engine is inferred and the group's fcitx name is the
       registry's human-readable description. The first group is the default
-      one, and groups from several contributors are concatenated. `addons` are
-      concatenated and `settings` (e.g. `globalOptions`) are folded with
-      `lib.recursiveUpdate`.
+      one. Contributions are merged whole with `amanako.lib.strictMerge`:
+      `groups` and `addons` are concatenated in contribution order, and
+      contributions that set the same `settings` INI key must agree, or a
+      Home Manager assertion fails. Groups are validated against the catalog
+      once merged.
     '';
 
     hm = {
@@ -162,33 +168,25 @@
         })
         |> lib.foldl' lib.recursiveUpdate {};
 
-      allGroups =
-        fcitx5Settings
-        |> lib.concatMap (entry: validateGroups entry.groups)
-        |> lib.unique;
+      merged = fcitx5Settings |> amanako.lib.strictMerge {name = "fcitx5Settings";};
 
-      allGroupsWithFallback =
-        if builtins.length allGroups == 0
-        then allGroups ++ [defaultLayout]
-        else allGroups;
-
-      addons =
-        fcitx5Settings
-        |> lib.concatMap (entry: entry.addons)
-        |> lib.unique;
-
-      settings =
-        fcitx5Settings
-        |> map (entry: entry.settings)
-        |> lib.foldl' lib.recursiveUpdate {};
+      # `mkInputMethod` validates the merged groups against the catalog.
+      groups = merged.value.groups or [];
+      groupsWithFallback =
+        if groups == []
+        then [defaultLayout]
+        else groups;
     in {
+      inherit (merged) assertions;
+
       i18n.inputMethod.fcitx5 = lib.mkMerge [
         {
           waylandFrontend = lib.mkDefault true;
-          inherit addons settings;
+          addons = merged.value.addons or [];
+          settings = merged.value.settings or {};
         }
         {
-          settings.inputMethod = mkInputMethod allGroupsWithFallback;
+          settings.inputMethod = mkInputMethod groupsWithFallback;
         }
       ];
     };
