@@ -5,6 +5,7 @@
     includes = [
       den.aspects.kintoru._
       den.aspects.core.hardware.raspberry-pi.common
+      den.aspects.core.hardware.facter
       den.aspects.core.hardware.usb-gadget-ether-device
 
       den.aspects.core.disks.disko-btrfs-rpi

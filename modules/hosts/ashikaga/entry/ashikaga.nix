@@ -36,24 +36,9 @@
           }
         ];
 
-        hardware = {
-          deviceType = "laptop";
-
-          gpus = [
-            {
-              manufacturer = "nvidia";
-              busId = "PCI:0@1:0:0";
-            }
-            {
-              manufacturer = "amd";
-              busId = "PCI:0@5:0:0";
-            }
-          ];
-
-          nvidia = {
-            primeMode = "offload";
-            package = "latest";
-          };
+        hardware.nvidia = {
+          primeMode = "offload";
+          package = "latest";
         };
 
         impermanence = {
