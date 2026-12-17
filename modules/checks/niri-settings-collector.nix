@@ -1,6 +1,10 @@
 # Tests for `niri.niriSettingsCollector`: how niriSettings contributions merge
-# per top-level key, and which disagreements become assertions.
-{lib, ...}: {
+# (via `amanako.lib.strictMerge`), and which disagreements become assertions.
+{
+  lib,
+  amanako,
+  ...
+}: {
   perSystem = {
     pkgs,
     inputs',
@@ -8,7 +12,7 @@
   }: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
-    collector = (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix).niri.niriSettingsCollector.hm;
+    collector = (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix {inherit amanako;}).niri.niriSettingsCollector.hm;
 
     collect = niriSettings:
       collector {
@@ -46,6 +50,13 @@
         expected = [];
       };
 
+      testConflictingNestedScalarsAssert = {
+        expr =
+          messagesOf [{input.keyboard.xkb.layout = "us";} {input.keyboard.xkb.layout = "de";}]
+          |> map (lib.hasInfix "disagree on `input.keyboard.xkb.layout`");
+        expected = [true];
+      };
+
       testConflictingScalarsAssert = {
         expr =
           messagesOf [{prefer-no-csd = true;} {prefer-no-csd = false;}]
@@ -61,8 +72,20 @@
       testKeybindWithSeveralActionsAsserts = {
         expr =
           messagesOf [{binds."Mod+Q" = bind "close-window";} {binds."Mod+Q" = bind "quit";}]
-          |> map (lib.hasInfix "keybind `Mod+Q` is bound to several actions (close-window, quit)");
+          |> map (lib.hasInfix ''disagree on `binds."Mod+Q".action`'');
         expected = [true];
+      };
+
+      # An action's arguments are part of the leaf: two `spawn` commands on
+      # one key conflict instead of being concatenated.
+      testKeybindWithDifferentArgumentsAsserts = {
+        expr =
+          messagesOf [
+            {binds."Mod+T".action.spawn = ["kitty"];}
+            {binds."Mod+T".action.spawn = ["foot"];}
+          ]
+          |> lib.length;
+        expected = 1;
       };
 
       # The conflicting keybind keeps one action, so niri's own type check

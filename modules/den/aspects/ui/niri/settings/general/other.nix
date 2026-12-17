@@ -80,7 +80,8 @@ in {
       # Don't show keys at startup
       hotkey-overlay.skip-at-startup = true;
 
-      cursor =
+      # Defaults, so desktop shells can set their own.
+      cursor = lib.mkDefault (
         {
           hide-after-inactive-ms = 3000;
           hide-when-typing = true;
@@ -88,7 +89,8 @@ in {
         }
         // lib.optionalAttrs (cursorName != null) {
           theme = cursorName;
-        };
+        }
+      );
     };
   };
 }

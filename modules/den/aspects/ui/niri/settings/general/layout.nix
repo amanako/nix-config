@@ -23,7 +23,8 @@
         ];
 
         border = {
-          width = 4;
+          # A default, so desktop shells can set their own.
+          width = lib.mkDefault 4;
           enable = false;
         };
 
