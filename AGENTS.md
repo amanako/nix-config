@@ -464,15 +464,19 @@ Subaspects are reachable by appending `.`, e.g.
   feature its own aspect (e.g. `core.hardware.usb-gadget-ether-device`) instead of
   an `enableUsbGadget` boolean buried in a broad `hostSettings` bag like
   `core.hardware.raspberry-pi`.
-- **Cross-host contracts are convention, not construction.** den settings are
-  per-entity, so two cooperating hosts (e.g. a host and a device joined by a USB
-  tether) cannot share a value. Encode the contract as **identically named,
-  identically defaulted** options on two separate aspects and cross-reference each
-  other in their `description`s — e.g. `core.hardware.usb-gadget-ether-host` and
-  `core.hardware.usb-gadget-ether-device` both expose `hostMac` and `subnet`.
-  Nothing enforces agreement; a one-sided edit silently breaks the link (the
-  original symptom here was `g_ether` randomising its MAC so it never matched the
-  host's systemd `.link`). Prefer few, symmetric options and document the pairing.
+- **Share values between hosts through a quirk and `pipe.collectAll`, never by
+  naming a host.** Settings are per-entity, so when one host needs another's
+  value (a tether's MAC and subnet, an address to SSH to), the owning aspect
+  publishes a typed record into a quirk and the consumer includes a policy that
+  pulls it from the fleet with `pipe.collectAll ({host, ...}: true)` (which also
+  crosses systems) plus `pipe.withProvenance`. Each record then arrives as
+  `{value; source;}`, with `source.host` the publishing host: filter out your
+  own host and read the source host's settings from it. Keep the value on one
+  side only, and assert when the records are ambiguous (zero, several, or a
+  repeated key) instead of taking the first. See `usbTethers`
+  (`core.hardware.usb-gadget-ether-device` → `-host`) and `sshPeers`
+  (`security.ssh.peers`). Never write `den.hosts.<system>.<name>`: it breaks
+  for every other fleet and hides the dependency.
 - **Quirk data is always a *list* of per-aspect contributions**
   Den's pipe assembly passes quirk data to collectors as a flat list
   where each element is what a single aspect emitted. Accessing like

@@ -44,6 +44,8 @@ The Pi can include the **USB gadget Ethernet** aspect
 `core.hardware.usb-gadget-ether-host`, which allows plugging the Pi into the host PC over a
 USB-C cable and makes it appear as a USB Ethernet adapter — useful for reaching it
 headlessly on first boot before it joins the Wi-Fi network via iwd or other methods.
+The link's MACs and subnet are set on the Pi's aspect only; the PC reads them
+from it. Users including `security.ssh.peers` get a `<pi>-usb` SSH alias for it.
 
 ### The target SD card's device path
 

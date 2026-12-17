@@ -22,51 +22,72 @@ in {
       MAC instead of the pinned `hostMac` (so the rename and profile never
       match).
 
-      Pair with a device-side aspect such as
-      `core.hardware.usb-gadget-ether-device`, which advertises the matching
-      `hostMac` and joins `subnet`.
+      The link (`hostMac`, addresses) comes from the paired
+      `core.hardware.usb-gadget-ether-device` host in this flake, through the
+      `usbTethers` quirk, so it is configured on the device only.
     '';
 
-    hostSettings = {
+    includes = [
+      den.policies.collect-usb-tethers
+    ];
+
+    hostSettings = {host, ...}: {
       interfaceName = mkOption {
         type = types.str;
         default = "usbg0";
         description = "Stable interface name to assign via systemd.link.";
       };
 
-      hostMac = mkOption {
-        type = types.str;
-        default = "02:aa:aa:aa:aa:01";
-        description = ''
-          Locally administered MAC of the host-side interface. Must match
-          `hostMac` on the paired device aspect, which sets it as `g_ether`'s
-          `host_addr`.
-        '';
-      };
-
-      subnet = mkOption {
-        type = types.str;
-        default = "10.0.0.0/24";
-        example = "10.55.0.0/24";
-        description = ''
-          Private IPv4 subnet for the tether link. The host takes the `.1`
-          address and hands the `.2` address to the device. Must match
-          `subnet` on the paired device aspect.
-        '';
-      };
+      device = let
+        devices =
+          den.hosts
+          |> lib.concatMapAttrs (_: hosts: hosts)
+          |> lib.filterAttrs (_: other: other.settings |> lib.hasAttrByPath ["core" "hardware" "usb-gadget-ether-device"])
+          |> lib.attrNames
+          |> lib.remove host.name;
+      in
+        mkOption {
+          type = types.nullOr (types.enum devices);
+          default = null;
+          example = lib.findFirst (_: true) null devices;
+          description = ''
+            Host in this flake whose `core.hardware.usb-gadget-ether-device`
+            tether to use. `null` picks the only one there is.
+          '';
+        };
     };
 
     nixos = {
       host,
-      lib,
+      usbTethers,
       ...
     }: let
       cfg = host.settings.core.hardware.usb-gadget-ether-host;
-      cidr = lib.splitString "/" cfg.subnet;
-      netPrefix = lib.concatStringsSep "." (lib.take 3 (lib.splitString "." (lib.elemAt cidr 0)));
-      hostAddress = "${netPrefix}.1/${lib.elemAt cidr 1}";
-      deviceAddress = "${netPrefix}.2";
+
+      offered =
+        usbTethers
+        |> lib.filter (tether: tether.source.host.name != host.name)
+        |> map (tether: tether.value // {device = tether.source.host.name;});
+      candidates =
+        if cfg.device == null
+        then offered
+        else lib.filter (tether: tether.device == cfg.device) offered;
+      devices = offered |> map (tether: tether.device) |> lib.concatStringsSep ", ";
+
+      tether = lib.head candidates;
+      inherit (tether) hostMac deviceAddress;
+      hostAddress = "${tether.hostAddress}/${toString tether.prefixLength}";
     in {
+      assertions = [
+        {
+          assertion = lib.length candidates == 1;
+          message =
+            if candidates == []
+            then "core.hardware.usb-gadget-ether-host: no host in this flake includes core.hardware.usb-gadget-ether-device."
+            else "core.hardware.usb-gadget-ether-host: several devices offer a tether (${devices}); set `device` to pick one.";
+        }
+      ];
+
       # `g_ether` exposes an ECM configuration next to the RNDIS/CDC-subset
       # one. `cdc_subset` matches the gadget's vendor/product id (0525:a4a2)
       # and claims its data interface before `cdc_ether` can bind the control
@@ -80,7 +101,7 @@ in {
 
       systemd.network.links."10-${cfg.interfaceName}" = {
         enable = true;
-        matchConfig.MACAddress = cfg.hostMac;
+        matchConfig.MACAddress = hostMac;
         linkConfig.Name = cfg.interfaceName;
       };
 
@@ -97,7 +118,7 @@ in {
           autoconnect = true;
           interface-name = cfg.interfaceName;
         };
-        ethernet.mac-address = cfg.hostMac;
+        ethernet.mac-address = hostMac;
         ipv4 = {
           address1 = hostAddress;
           method = "shared";
