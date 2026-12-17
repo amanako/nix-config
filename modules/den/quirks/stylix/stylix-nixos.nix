@@ -1,8 +1,10 @@
 {lib, ...}: {
   den.quirks.stylixNixOSSettings = {
     description = ''
-      Settings provided to stylix nixos module. Contents are validated by
-      stylix's own options once merged.
+      Settings provided to stylix nixos module. Contributions are merged with
+      `lib.mkMerge`, so stylix's typed options decide: lists are concatenated
+      and conflicting scalar definitions fail evaluation unless a priority
+      (`lib.mkDefault`, `lib.mkForce`) settles them.
     '';
 
     type = lib.types.attrs;

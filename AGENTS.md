@@ -111,9 +111,22 @@ Key examples:
 - `den.quirks.niriSettings` gathers `programs.niri.settings` fragments; aspects
   set `niriSettings.<attr> = ...` (see
   `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
-- `zen-browser.profileSettingsCollector` folds a list of setting aspects (some of
-  which are functions receiving `{pkgs, lib, inputs', zenSearchEngines}`) via
-  `lib.foldl lib.recursiveUpdate {}` (`modules/den/aspects/utilities/browsers/zen-browser/profile-settings-collector.nix`).
+- `zen-browser.profileSettingsCollector` merges a list of setting aspects (some
+  of which are functions receiving `{pkgs, lib, inputs', zenSearchEngines}`)
+  with `strictMerge` (`modules/den/aspects/utilities/browsers/zen-browser/profile-settings-collector.nix`).
+
+Collectors of nested attrset quirks (niri, zen, fcitx5) merge with the
+`amanako.lib.strictMerge` (`modules/den/lib/strict-merge.nix`), **not**
+`lib.foldl lib.recursiveUpdate {}`, which silently keeps the last
+contribution. `strictMerge` deep-merges attrsets, concatenates lists, honours
+`lib.mkDefault`/`lib.mkOverride` priorities, and turns unequal leaves at the
+winning priority into assertions naming the quirk and attrpath. When an aspect
+provides a value others may replace (e.g. base niri look vs. a desktop shell),
+wrap it in `lib.mkDefault` instead of relying on fold order. Priorities only
+reach `strictMerge` where the quirk's type keeps values raw (`types.attrs`):
+den checks each contribution against a typed quirk (submodule, `listOf`, …)
+on its own, which resolves a `lib.mkDefault` there before the collector runs. Stylix quirks are
+merged with `lib.mkMerge`, where stylix's typed options enforce the same.
 
 Prefer quirks over guard-logic custom classes whenever multiple aspects feed one
 output. See `docs/design.md` "Quirks as Top Priority".
@@ -342,6 +355,13 @@ it in exactly one module — see "`flake.nix` is generated" above. To keep an
 input on its own `nixpkgs` (e.g. a vendor cache), add it to the `--ignore` list
 of the `nix-auto-follow` wrapper in `modules/den/entry-point/flake-file.nix`;
 otherwise the tool floats it back to our `nixpkgs` and cache hits disappear.
+
+**New helper function:** define it as `amanako.lib.<name>` in a module under
+`modules/den/lib/` (see `default.nix` there) and read it through the
+`amanako` module arg (`{amanako, ...}:` at file level). Use it in value
+position only, never in `imports`. Don't add to `den.lib` (internal to den;
+its `unspecified` type silently combines same-named definitions) or keep
+helpers outside import-tree.
 
 **New aspect:** create `modules/den/aspects/<group>/<name>.nix` (or a subfolder
 with `default.nix`) setting `den.aspects.<group>.<name> = { includes, nixos?, hm?,
