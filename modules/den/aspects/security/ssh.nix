@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -8,7 +12,37 @@ in {
   den.aspects.security.ssh = {
     description = "OpenSSH secure shell client and server configuration.";
 
-    hostSettings = {
+    hostSettings = {host, ...}: {
+      addresses = mkOption {
+        type = types.attrsOf types.str;
+        default = {};
+        example = {
+          lan = "192.168.1.10";
+        };
+        description = ''
+          Addresses this host's SSH server is reachable at, keyed by a suffix.
+          Each becomes the client alias `<host>-<suffix>` for users including
+          `security.ssh.peers`. Aspects that derive an address themselves
+          (e.g. `core.hardware.usb-gadget-ether-device`) add theirs without it.
+        '';
+      };
+
+      loginUser = let
+        primaryUsers =
+          host.users
+          |> lib.filterAttrs (_: user: user.isPrimaryUser)
+          |> lib.attrNames;
+      in
+        mkOption {
+          type = types.nullOr types.str;
+          default = lib.findFirst (_: true) null primaryUsers;
+          defaultText = "the host's primary user, if any";
+          description = ''
+            User that peers log in as through the aliases of `addresses`.
+            `null` leaves the user to the client's SSH configuration.
+          '';
+        };
+
       permitRootLogin = mkOption {
         type = types.enum [
           "yes"
@@ -27,6 +61,13 @@ in {
         description = "Public keys allowed to log in as root.";
       };
     };
+
+    sshPeers = {host, ...}:
+      host.settings.security.ssh.addresses
+      |> lib.mapAttrsToList (suffix: address: {
+        alias = "${host.name}-${suffix}";
+        inherit address;
+      });
 
     persistHost = {config, ...}: {
       files =

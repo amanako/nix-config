@@ -59,6 +59,10 @@ in {
       lib,
       ...
     }: let
+    sshPeers = {host, ...}: {
+      alias = "${host.name}-usb";
+      address = (link host.settings.core.hardware.usb-gadget-ether-device).deviceAddress;
+    };
       cfg = host.settings.core.hardware.usb-gadget-ether-device;
       cidr = lib.splitString "/" cfg.subnet;
       netPrefix = lib.concatStringsSep "." (lib.take 3 (lib.splitString "." (lib.elemAt cidr 0)));

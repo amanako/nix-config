@@ -31,6 +31,12 @@
 
     packageChannels.forgejo = "nixpkgs";
 
+    # end0 gets Pi-hole's static address below.
+    sshPeers = {host, ...}: {
+      alias = "${host.name}-eth";
+      inherit (host.settings.security.pi-hole-dhcp) address;
+    };
+
     nixos = {
       host,
       pkgs,

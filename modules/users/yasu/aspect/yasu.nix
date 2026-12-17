@@ -5,18 +5,7 @@
   zen-browser,
   niri,
   ...
-}: let
-  kintoruUser =
-    den.hosts.aarch64-linux.kintoru.users
-    |> builtins.attrNames
-    |> builtins.head;
-
-  kintoruRemotes = {
-    kintoru-eth = "192.168.100.80";
-    kintoru-wifi = "192.168.100.81";
-    kintoru-usb = "10.0.0.2";
-  };
-in {
+}: {
   den.aspects.yasu = {
     includes = [
       # Include all direct subaspects created under my user
@@ -61,7 +50,7 @@ in {
       den.aspects.ui.bars.waybar
       den.aspects.ui.notifications.dunst
 
-      den.aspects.security.ssh
+      den.aspects.security.ssh.peers
       den.aspects.security.gpg
       den.aspects.security.sops-user
 
@@ -152,32 +141,23 @@ in {
 
       programs.gpg.homedir = "/home/yasu/keys/gnupg";
 
-      programs.ssh.settings =
-        {
-          "*" = {
-            hashKnownHosts = true;
-            addKeysToAgent = true;
-            userKnownHostsFile = "~/keys/ssh/known_hosts";
-          };
-          "codeberg.org" = {
-            hostname = "codeberg.org";
-            user = "git";
-            identityFile = "~/keys/ssh/git_ed25519";
-          };
-          "github.com" = {
-            hostName = "github.com";
-            user = "git";
-            identityFile = "~/keys/ssh/git_ed25519";
-          };
-        }
-        // (kintoruRemotes
-          |> lib.mapAttrs' (
-            name: hostname:
-              lib.nameValuePair name {
-                inherit hostname;
-                user = kintoruUser;
-              }
-          ));
+      programs.ssh.settings = {
+        "*" = {
+          hashKnownHosts = true;
+          addKeysToAgent = true;
+          userKnownHostsFile = "~/keys/ssh/known_hosts";
+        };
+        "codeberg.org" = {
+          hostname = "codeberg.org";
+          user = "git";
+          identityFile = "~/keys/ssh/git_ed25519";
+        };
+        "github.com" = {
+          hostName = "github.com";
+          user = "git";
+          identityFile = "~/keys/ssh/git_ed25519";
+        };
+      };
     };
   };
 }
