@@ -16,6 +16,7 @@
       den.aspects.security.ssh
       den.aspects.security.tailscale
       den.aspects.security.tailscale.authkey-sops
+      den.aspects.core.hardware.static-ipv4
       den.aspects.security.pi-hole-dhcp
 
       den.aspects.sys.prometheus
@@ -31,29 +32,11 @@
 
     packageChannels.forgejo = "nixpkgs";
 
-    # end0 gets Pi-hole's static address below.
-    sshPeers = {host, ...}: {
-      alias = "${host.name}-eth";
-      inherit (host.settings.security.pi-hole-dhcp) address;
-    };
-
-    nixos = {
-      host,
-      pkgs,
-      ...
-    }: let
-      cfg = host.settings.security.pi-hole-dhcp;
-    in {
+    nixos = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
         pup
         jq
       ];
-      networking.dhcpcd.extraConfig = ''
-        interface end0
-        static ip_address=${cfg.address}/24
-        static routers=${cfg.router}
-        static domain_name_servers=127.0.0.1
-      '';
     };
   };
 }

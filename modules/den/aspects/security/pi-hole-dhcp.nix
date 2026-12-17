@@ -12,21 +12,17 @@ in {
   den.aspects.security.pi-hole-dhcp = {
     description = ''
       Run Pi-hole's DHCP server so LAN clients are handed Pi-hole as their DNS
-      resolver. This host needs a static address and the upstream router's own
-      DHCP server must be disabled.
+      resolver. The host's static address and the router handed to clients come
+      from `core.hardware.static-ipv4`, which this includes. The upstream
+      router's own DHCP server must be disabled.
     '';
 
-    includes = [den.aspects.security.pi-hole];
+    includes = [
+      den.aspects.security.pi-hole
+      den.aspects.core.hardware.static-ipv4
+    ];
 
     hostSettings = {
-      address = mkOption {
-        type = types.str;
-        description = "Static IPv4 address of this Pi-hole host.";
-      };
-      router = mkOption {
-        type = types.str;
-        description = "Default gateway advertised to DHCP clients.";
-      };
       dhcpStart = mkOption {
         type = types.str;
         description = "First IPv4 address of the DHCP pool.";
@@ -39,6 +35,7 @@ in {
 
     nixos = {host, ...}: let
       cfg = host.settings.security.pi-hole-dhcp;
+      inherit (host.settings.core.hardware.static-ipv4) address router;
     in {
       services.pihole-ftl = {
         openFirewallDHCP = true;
@@ -47,14 +44,14 @@ in {
             active = true;
             start = cfg.dhcpStart;
             end = cfg.dhcpEnd;
-            inherit (cfg) router;
+            inherit router;
             rapidCommit = true;
             multiDNS = true;
           };
 
           dns.reply.host = {
             force4 = true;
-            IPv4 = cfg.address;
+            IPv4 = address;
           };
         };
       };
