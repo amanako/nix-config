@@ -89,8 +89,14 @@ in {
       ...
     }: {
       # The host supplies the base package set for each user's Home Manager config.
-      nixpkgs.overlays = [
-        (overlay host userPackageChannels config.nixpkgs.config)
+      nixpkgs.overlays = let
+        # Null, unlike in NixOS, until something sets it (e.g. an unfree package).
+        rawConfig =
+          if config.nixpkgs.config == null
+          then {}
+          else config.nixpkgs.config;
+      in [
+        (overlay host userPackageChannels rawConfig)
       ];
 
       assertions = conflictAssertions "userPackageChannels" userPackageChannels;
