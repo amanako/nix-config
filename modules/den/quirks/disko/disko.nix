@@ -10,6 +10,7 @@ in {
       Declarative disk partitioning using disko. Each contribution is an
       attribute set of any of `partitions`, `subvolumes` and `luks`, folded
       into `disko.devices.disk.main` by `core.disks.disko-collector`.
+      Contributions that disagree on a partition or subvolume throw.
     '';
 
     type = types.submodule {

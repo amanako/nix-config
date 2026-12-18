@@ -1,20 +1,13 @@
-{lib, ...}: let
+{
+  amanako,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
     types
     ;
-
-  defaultMountOptions = [
-    "compress=zstd"
-    "noatime"
-  ];
-
-  applyDefaults = subvol:
-    subvol
-    |> lib.mergeAttrs (lib.optionalAttrs (!(subvol ? mountOptions)) {
-      mountOptions = defaultMountOptions;
-    });
 in {
   den.aspects.core.disks.disko-collector = {
     description = ''
@@ -36,13 +29,26 @@ in {
     }: let
       cfg = host.settings.core.disks.disko-collector;
 
-      merge = type:
-        diskoConfig
-        |> lib.map (item: item.${type})
-        |> lib.mergeAttrsList;
+      # Aspects may complete or override (`lib.mkDefault`) each other's entries,
+      # but not disagree on one: keeping either would format the disk differently
+      # from what the other asked for. Lists (e.g. mount options) are kept whole.
+      # Throws instead of asserting, for the same reason as `luksConfig` below.
+      # Defaults is attrset important for subvolumes which set bare minimum for a
+      # working NixOS installation: /root and /nix.
+      merge = type: defaults: let
+        merged =
+          [defaults]
+          ++ map (item: item.${type}) diskoConfig
+          |> amanako.lib.strictMerge {
+            name = "diskoConfig.${type}";
+            isLeaf = _path: builtins.isList;
+          };
+      in
+        if merged.conflicts == []
+        then merged.value
+        else throw (lib.concatMapStringsSep "\n" (conflict: conflict.message) merged.assertions);
 
-      allParts = merge "partitions";
-      allSubvols = merge "subvolumes";
+      allParts = merge "partitions" {};
       luksContributions =
         diskoConfig
         |> lib.map (item: item.luks)
@@ -62,12 +68,23 @@ in {
         then null
         else lib.head luksContributions;
 
+      defaultMountOptions = [
+        "compress=zstd"
+        "noatime"
+      ];
+
+      applyDefaults = subvol:
+        subvol
+        |> lib.mergeAttrs (lib.optionalAttrs (!(subvol ? mountOptions)) {
+          mountOptions = defaultMountOptions;
+        });
+
+      # `mkDefault` allows another aspect change mountpoint if needed.
       subvolumes =
-        {
-          "/root".mountpoint = "/";
-          "/nix".mountpoint = "/nix";
+        merge "subvolumes" {
+          "/root".mountpoint = lib.mkDefault "/";
+          "/nix".mountpoint = lib.mkDefault "/nix";
         }
-        // allSubvols
         |> lib.mapAttrs (_: applyDefaults);
 
       # Wrap the partition named by the luks contribution's `target` when the

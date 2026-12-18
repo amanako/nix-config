@@ -42,7 +42,9 @@ under `diskoConfig`, and the collector folds all fragments into the single
 `disko-collector.nix` (a `den.aspects.core.disks.disko-collector`) assembles the
 final config:
 
-1. Folds `partitions` / `subvolumes` contributions with `lib.mergeAttrsList`.
+1. Folds `partitions` / `subvolumes` contributions with `amanako.lib.strictMerge`.
+   Aspects may complete the same entry or replace a `lib.mkDefault` value, but if
+   two disagree evaluation fails, also for `diskoScripts`, so nothing is formatted.
 2. `applyDefaults` adds `compress=zstd` / `noatime` mount options to subvolumes
    that don't set their own.
 3. `wrapLuks` wraps the partition named by the luks contribution's `target`

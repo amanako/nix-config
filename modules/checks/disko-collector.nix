@@ -1,11 +1,15 @@
 # Tests for `core.disks.disko-collector`: how diskoConfig contributions fold
 # into `disko.devices.disk.main`.
-{lib, ...}: {
+{
+  lib,
+  amanako,
+  ...
+}: {
   perSystem = {pkgs, ...}: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests throws;
 
     collector =
-      (import ../den/aspects/core/disks/disko-collector.nix {inherit lib;})
+      (import ../den/aspects/core/disks/disko-collector.nix {inherit amanako lib;})
       .den
       .aspects
       .core
@@ -90,6 +94,48 @@
           inner = "btrfs";
           subvolumes = ["/nix" "/persist" "/root"];
         };
+      };
+
+      testRejectsDisagreeingPartitions = {
+        expr = throws (partitionsOf [base (contribution {partitions.root.content.type = "filesystem";})]);
+        expected = true;
+      };
+
+      testRejectsDisagreeingSubvolumes = {
+        expr = throws (partitionsOf [base persist (contribution {subvolumes."/persist".mountpoint = "/other";})]);
+        expected = true;
+      };
+
+      testRejectsDisagreeingMountOptions = {
+        expr = throws (partitionsOf [
+          base
+          (contribution {subvolumes."/persist".mountOptions = ["noatime"];})
+          (contribution {subvolumes."/persist".mountOptions = ["nodatacow"];})
+        ]);
+        expected = true;
+      };
+
+      testAcceptsEqualAndCompletingContributions = {
+        expr =
+          (partitionsOf [
+            base
+            persist
+            persist
+            (contribution {subvolumes."/persist".mountOptions = ["noatime"];})
+          ])
+          .root
+          .content
+          .subvolumes
+          ."/persist";
+        expected = {
+          mountpoint = "/persist";
+          mountOptions = ["noatime"];
+        };
+      };
+
+      testBuiltInSubvolumesCanBeOverridden = {
+        expr = (partitionsOf [base (contribution {subvolumes."/nix".mountpoint = "/other";})]).root.content.subvolumes."/nix".mountpoint;
+        expected = "/other";
       };
 
       testRejectsSecondLuks = {

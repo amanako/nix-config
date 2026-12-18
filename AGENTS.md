@@ -115,7 +115,7 @@ Key examples:
   of which are functions receiving `{pkgs, lib, inputs', zenSearchEngines}`)
   with `strictMerge` (`modules/den/aspects/utilities/browsers/zen-browser/profile-settings-collector.nix`).
 
-Collectors of nested attrset quirks (niri, zen, fcitx5) merge with the
+Collectors of nested attrset quirks (niri, zen, fcitx5, disko) merge with the
 `amanako.lib.strictMerge` (`modules/den/lib/strict-merge.nix`), **not**
 `lib.foldl lib.recursiveUpdate {}`, which silently keeps the last
 contribution. `strictMerge` deep-merges attrsets, concatenates lists, honours
