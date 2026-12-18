@@ -70,6 +70,12 @@ in {
       ...
     }: let
       cfg = user.settings.security.sops-user;
+      recipients =
+        den.hosts
+        |> lib.attrValues
+        |> lib.concatMap lib.attrValues
+        |> amanako.lib.sopsRecipients;
+
       absolutePath = config.home.homeDirectory + "/" + cfg.ageKeyFile;
 
       # Prefix the path for ephemeral hosts where host doesn't have /home as persistent.
@@ -83,6 +89,16 @@ in {
         |> lib.flip lib.optionalString host.settings.core.impermanence.persistenceDir;
     in {
       imports = [inputs.sops-nix.homeManagerModules.sops];
+
+      assertions = amanako.lib.sopsAssertions {
+        recipients = recipients.user user.userName;
+        everyone = recipients.all;
+        entity = "user ${user.userName}";
+        publicKey = user.sops.agePublicKey;
+        publicKeyOption = "den.hosts.<system>.<host>.users.${user.userName}.sops.agePublicKey";
+        publicKeyCommand = "nix shell nixpkgs#age -c age-keygen -y ~/${cfg.ageKeyFile}";
+        inherit (config.sops) secrets;
+      };
 
       # Export a variable to be able to decrypt files when changing/re-crypting passwords
       home.sessionVariables."SOPS_AGE_KEY_FILE" = absolutePath;

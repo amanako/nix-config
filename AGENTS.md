@@ -91,7 +91,7 @@ Consequences that are easy to get wrong:
   entity arg, e.g. `cfg = host.settings.core.impermanence;` (see
   `modules/den/aspects/core/impermanence/impermanence.nix`), or
   `cfg = user.settings.dev.tools.git;` (see `modules/den/aspects/dev/tools/git.nix`).
-- `hostSettings` / `userSettings` are **reserved key names** (`den.reservedKeys`);
+- `hostSettings` / `userSettings` / `hostSecrets` are **reserved key names** (`den.reservedKeys`);
   do not reuse them for other purposes.
 
 ## Quirks: cross-aspect data collection
@@ -219,6 +219,9 @@ that the generated flake is unchanged.
 | `rebuild-boot host=hostname`   | `rb`  | `nh os boot` (activate after reboot)                  |
 | `disko host=hostname`          | `d`   | Run disko partitioning for host                       |
 | `vm host=hostname`             |       | Build/run host VM                                     |
+| `files`                        |       | Write generated files (`.sops.yaml`)                  |
+| `secret path`                  |       | Create or edit an encrypted secret                    |
+| `secrets-sync`                 |       | `files` + update who can decrypt existing secrets     |
 | `repl`                         | `r`   | `nix repl` on this flake                              |
 | `fwrite`                       | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |
 | `fupdate *inputs`              | `fu`  | `fwrite` + `nix flake update` + `fwrite`              |
@@ -362,6 +365,21 @@ otherwise the tool floats it back to our `nixpkgs` and cache hits disappear.
 position only, never in `imports`. Don't add to `den.lib` (internal to den;
 its `unspecified` type silently combines same-named definitions) or keep
 helpers outside import-tree.
+
+**New secret in an aspect:** sops is opt-in, so never include
+`security.sops-host` from a service aspect. For a host service declare
+`hostSecrets.<setting>` on the aspect (a reserved key, see `sys.harmonia`): the
+settings generator adds a `<setting>File` setting and, only on hosts including
+`sops-host`, the sops reference, and `security.host-secrets-collector` routes the
+file into the option. For an
+environment variable of a user service, contribute to the `userSecretEnv` quirk.
+Only an aspect whose purpose is wiring a sops secret may include sops: name it
+`*-sops` (`utilities.anki.sync-sops`) and use `amanako.lib.mkSecretOption` and
+`toSopsSecret`. See `docs/sops-secrets.md`.
+
+**New generated file:** set `perSystem.files.file."<path>".text` and write it with
+`just files`; a flake check fails while the committed copy is stale. `.sops.yaml`
+is generated this way from public keys, so never edit it by hand.
 
 **New aspect:** create `modules/den/aspects/<group>/<name>.nix` (or a subfolder
 with `default.nix`) setting `den.aspects.<group>.<name> = { includes, nixos?, hm?,

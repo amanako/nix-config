@@ -1,0 +1,31 @@
+# Generated from the hosts' and users' public keys by `just files`; don't
+# edit it. After a change run `just secrets-sync` to update who can decrypt existing
+# secrets. See docs/sops-secrets.md.
+creation_rules:
+  - path_regex: ^assets/hosts/kintoru/secrets/.*\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - age1knphvql0ksd0kx0mcdqv7apynfuqp0uvst6ur75jww67r4mwsd2qkqwmsr # host kintoru
+          - age19l5w7et4mzeunr6xl33aa9yapm4n70uapljcjv7q44qf3m365seqa4yprr # user yasu
+
+  - path_regex: ^assets/hosts/ashikaga/secrets/.*\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - age15ys4wwjv3rnv7zhh30l0j5e8wrw9dc8vz53r4hhglqkztfzvcycsxxwsew # host ashikaga
+          - age1696chm73s2vf7rk0s9w6qnup76w2pr97csjhtm48l3umztze8atqzzr9er # user isamu
+
+  - path_regex: ^assets/hosts/kusunoki/secrets/.*\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - age1ctptalgwuhp7cw2q0p5cr9lfnhqs8gxa96swn4laae3djzrja5zqysdpcg # host kusunoki
+          - age19l5w7et4mzeunr6xl33aa9yapm4n70uapljcjv7q44qf3m365seqa4yprr # user yasu
+
+  - path_regex: ^assets/users/isamu/secrets/.*\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - age1696chm73s2vf7rk0s9w6qnup76w2pr97csjhtm48l3umztze8atqzzr9er # user isamu
+
+  - path_regex: ^assets/users/yasu/secrets/.*\.(yaml|json|env|ini)$
+    key_groups:
+      - age:
+          - age19l5w7et4mzeunr6xl33aa9yapm4n70uapljcjv7q44qf3m365seqa4yprr # user yasu

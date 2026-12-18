@@ -20,6 +20,38 @@ fupdate *inputs:
 fcheck:
     nix flake check -L --accept-flake-config --show-trace --all-systems
 
+# Write the generated files that are committed (.sops.yaml)
+[group('config')]
+files:
+    nix --accept-flake-config run .#write-files
+
+# Create or edit an encrypted secret, e.g. assets/users/<user>/secrets/<name>.yaml
+[group('secrets')]
+secret path *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "$(dirname "{{ path }}")"
+    # sops exits with 200 when the file was left unchanged.
+    nix run nixpkgs#sops -- edit {{ args }} "{{ path }}" || [ $? -eq 200 ]
+    # Nix only sees tracked files. Nothing to add if a new file wasn't saved.
+    if [ -e "{{ path }}" ]; then
+      git add "{{ path }}";
+    fi
+
+# Regenerate .sops.yaml and give its current recipients access to every secret (doesn't change the secrets or their data keys)
+[group('secrets')]
+secrets-sync:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just files
+    git add .sops.yaml
+    failed=0
+    # Up-to-date files need no key; the others need one that can decrypt them.
+    while IFS= read -r file; do
+      nix run nixpkgs#sops -- updatekeys --yes "$file" || { echo "not updated: $file" >&2; failed=1; }
+    done < <(git ls-files 'assets/hosts/*/secrets/*' 'assets/users/*/secrets/*')
+    exit "$failed"
+
 # Write this machine's nixos-facter report for a host, stripping serial numbers for privacy (run as root)
 [group('config')]
 facter host=hostname:

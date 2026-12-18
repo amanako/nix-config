@@ -1,6 +1,10 @@
 {
   den.hosts.x86_64-linux.kusunoki.users.yasu = {
     isPrimaryUser = true;
+    sops = {
+      agePublicKey = "age19l5w7et4mzeunr6xl33aa9yapm4n70uapljcjv7q44qf3m365seqa4yprr";
+      managesServers = true;
+    };
     repoRoot = "/home/yasu/Dev/Projects/nix-config";
 
     preferences = {

@@ -42,10 +42,10 @@ cloudflared tunnel create <tunnel-name>
 # With the wildcard, a new service is only a single line of ingress rule and therefore RECOMMENDED
 cloudflared tunnel route dns <tunnel-name> <'*.example.com'|'site.example.com'>
 cloudflared tunnel info <tunnel-name>
-cd assets
+# From the repository root:
 nix shell nixpkgs#sops
 # The location will be used quite a few times so better to save it somewhere, if not just copy it each time.
-TUNNEL_LOCATION=secrets/hosts/<hostname>/secrets/cf-tunnel.json
+TUNNEL_LOCATION=assets/hosts/<hostname>/secrets/cf-tunnel.json
 # By default created at ~/.cloudflared/ for regular users, check output of cloudflare tunnel create to see if it was somewhere else.
 cp ~/.cloudflared/<UUID>.json $TUNNEL_LOCATION
 # cloudflared created the file with 400 so sops can't encrypt it while it's not writable.

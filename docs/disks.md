@@ -180,20 +180,15 @@ dd if=/dev/urandom of=/tmp/luks.key bs=512 count=8
 #    Prompts for an existing passphrase.
 sudo cryptsetup luksAddKey /dev/disk/by-partlabel/disk-main-root /tmp/luks.key
 
-# 3. encrypt it into the host's secrets dir. Pass the recipients explicitly
-#    (the host's age key + your own, so you can manage it) — from assets/, the
-#    whole-file mode also works, but --age is deterministic regardless of cwd.
-cd assets
-nix shell nixpkgs#sops nixpkgs#age -c sops --encrypt \
-  --input-type binary --output-type yaml \
-  --age "age1<host-...>,age1<you-...>" \
-  < /tmp/luks.key > hosts/<hostname>/secrets/luks-keyfile.yaml
+# 3. encrypt it into the host's secrets dir, from the repository root
+out=assets/hosts/<hostname>/secrets/luks-keyfile.yaml
+nix run nixpkgs#sops -- encrypt --filename-override "$out" \
+  --input-type binary --output-type yaml /tmp/luks.key > "$out"
+git add "$out"
 ```
 
-Recipients are the age keys from `assets/.sops.yaml` (host key via
-`ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`). For consistency also add a
-`creation_rules` entry for this host's secrets dir there (see the host-scoped rule
-already present for the laptop host).
+The recipients come from the generated `.sops.yaml`, which needs the host's
+`security.sops-host.publicKey` (see [sops-secrets.md](sops-secrets.md)).
 
 The encrypted file holds the whole keyfile under a single `data` value, so
 declare the secret with `key = "data"`:

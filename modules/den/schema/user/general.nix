@@ -32,6 +32,32 @@ in {
         '';
         readOnly = !config.isPrimaryUser;
       };
+
+      # On the schema and not in `security.sops-user`, since a user can manage
+      # a host's secrets without having secrets of their own.
+      sops = {
+        agePublicKey = mkOption {
+          type = types.nullOr (types.strMatching "age1[0-9a-z]+");
+          default = null;
+          example = "age19l5w7et4mzeunr6xl33aa9yapm4n70uapljcjv7q44qf3m365seqa4yprr";
+          description = ''
+            Public half of the user's age key. Secrets of the user, and of hosts
+            they are a primary user of, are encrypted for it (see `.sops.yaml`).
+            Print it with `age-keygen -y <key file>`.
+          '';
+        };
+
+        managesServers = mkOption {
+          type = types.bool;
+          default = false;
+          example = true;
+          description = ''
+            Whether this primary user can also decrypt the secrets of every host
+            whose `core.hardware.deviceType` is `server`, such as a machine only
+            reached over SSH.
+          '';
+        };
+      };
     };
   };
 }

@@ -274,6 +274,22 @@
         "type": "github"
       }
     },
+    "files": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797446751,
+        "narHash": "sha256-6X60L8gNoxpQClvTzKU+d0zmyOFvdKBoOi6Gsm+wCZY=",
+        "owner": "mightyiam",
+        "repo": "files",
+        "rev": "f5f9243c9d83a4c0c3e21b1066cb980b50f4ac0a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mightyiam",
+        "repo": "files",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": "nixpkgs_6"
@@ -1745,6 +1761,7 @@
         "disko": "disko",
         "dms": "dms",
         "dms-plugin-registry": "dms-plugin-registry",
+        "files": "files",
         "firefox-addons": "firefox-addons",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts_2",

@@ -47,7 +47,10 @@
       };
 
       security = {
-        sops-host.ageKeyFile = "/var/lib/sops-nix/main-key.txt";
+        sops-host = {
+          ageKeyFile = "/var/lib/sops-nix/main-key.txt";
+          publicKey = "age1ctptalgwuhp7cw2q0p5cr9lfnhqs8gxa96swn4laae3djzrja5zqysdpcg";
+        };
         tailscale.exitNode = "kintoru";
       };
     };

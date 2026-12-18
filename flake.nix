@@ -32,6 +32,10 @@
     disko.url = "github:nix-community/disko";
     dms.url = "github:AvengeMedia/DankMaterialShell/43255a46ea01e9d0de1fe8ce9897c0d71566b2a8";
     dms-plugin-registry.url = "github:AvengeMedia/dms-plugin-registry/a0ce41b66b4f5ae7790bd48aa506f74465684232";
+    files = {
+      url = "github:mightyiam/files";
+      flake = false;
+    };
     firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
     flake-file.url = "github:denful/flake-file";
     flake-parts = {

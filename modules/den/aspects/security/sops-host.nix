@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   inputs,
@@ -17,6 +18,17 @@ in {
     description = "Sops-nix secret management for machine secrets.";
 
     hostSettings = {host, ...}: {
+      publicKey = mkOption {
+        type = types.nullOr (types.strMatching "age1[0-9a-z]+");
+        default = null;
+        example = "age1ctptalgwuhp7cw2q0p5cr9lfnhqs8gxa96swn4laae3djzrja5zqysdpcg";
+        description = ''
+          Age public key this host's secrets are encrypted for (see
+          `.sops.yaml`). Required: evaluation fails with the command that
+          prints it.
+        '';
+      };
+
       sshKeyPaths = mkOption {
         type = lib.types.listOf lib.types.path;
         default = [];
@@ -47,7 +59,7 @@ in {
       defaultSopsFile = mkOption {
         type = types.nullOr types.path;
         default = null;
-        example = /. + "${host.repoRoot}/assets/.sops.yaml";
+        example = /. + "${host.repoRoot}/assets/hosts/${host.name}/secrets/default.yaml";
         description = ''
           Default sops file used for every secret that does not set `sopsFile`
           explicitly. With host/user-scoped secret directories there is no single
@@ -74,11 +86,11 @@ in {
     persistHost = {host, ...}: let
       cfg = host.settings.security.sops-host;
     in {
-      directories = cfg.sshKeyPaths;
-
-      files = lib.optionals (cfg.ageKeyFile != null) [
-        cfg.ageKeyFile
-      ];
+      files =
+        map toString cfg.sshKeyPaths
+        ++ lib.optionals (cfg.ageKeyFile != null) [
+          cfg.ageKeyFile
+        ];
     };
 
     # A host must be able to decrypt its secrets: either via SSH host keys or a
@@ -105,8 +117,18 @@ in {
       ])
     ];
 
-    nixos = {host, ...}: let
+    nixos = {
+      host,
+      config,
+      ...
+    }: let
       cfg = host.settings.security.sops-host;
+      recipients =
+        den.hosts
+        |> lib.attrValues
+        |> lib.concatMap lib.attrValues
+        |> amanako.lib.sopsRecipients;
+
       # Prefix the path for ephemeral hosts where necessary
       persistenceDir =
         den.aspects.core.impermanence
@@ -117,15 +139,34 @@ in {
         inputs.sops-nix.nixosModules.sops
       ];
 
-      sops = {
-        gnupg.sshKeyPaths =
-          cfg.sshKeyPaths
-          |> map (path: persistenceDir + path);
+      assertions = amanako.lib.sopsAssertions {
+        recipients = recipients.host host;
+        everyone = recipients.all;
+        entity = "host ${host.name}";
+        inherit (cfg) publicKey;
+        publicKeyOption = "den.hosts.${host.system}.${host.name}.settings.security.sops-host.publicKey";
+        publicKeyCommand =
+          if cfg.ageKeyFile != null
+          then "sudo nix shell nixpkgs#age -c age-keygen -y ${cfg.ageKeyFile}"
+          else "nix run nixpkgs#ssh-to-age -- -i ${lib.concatMapStrings toString (lib.take 1 cfg.sshKeyPaths)}.pub";
+        inherit (config.sops) secrets;
+      };
 
-        age.keyFile =
-          mkIf
-          (cfg.ageKeyFile != null)
-          "${persistenceDir}${cfg.ageKeyFile}";
+      sops = {
+        # Secrets are encrypted with age; no RSA host key is imported for GPG.
+        gnupg.sshKeyPaths = [];
+
+        age = {
+          sshKeyPaths =
+            mkIf
+            (cfg.sshKeyPaths != [])
+            (map (path: "${persistenceDir}${toString path}") cfg.sshKeyPaths);
+
+          keyFile =
+            mkIf
+            (cfg.ageKeyFile != null)
+            "${persistenceDir}${cfg.ageKeyFile}";
+        };
 
         defaultSopsFile =
           mkIf

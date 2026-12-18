@@ -41,6 +41,8 @@ repos:
       - id: prettier
         name: prettier – YAML formatter
         files: \.(yml|yaml)$
+        # Generated and checked by the flake.
+        exclude: ^\.sops\.yaml$
         additional_dependencies: [] # prettier already includes yaml support
 
   # ── Update TOC in Markdown files ───────────────────────────

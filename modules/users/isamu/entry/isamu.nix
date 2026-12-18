@@ -1,6 +1,7 @@
 {
   den.hosts.x86_64-linux.ashikaga.users.isamu = {
     isPrimaryUser = true;
+    sops.agePublicKey = "age1696chm73s2vf7rk0s9w6qnup76w2pr97csjhtm48l3umztze8atqzzr9er";
     preferences = {
       browser = "zen-beta";
       term = "kitty";

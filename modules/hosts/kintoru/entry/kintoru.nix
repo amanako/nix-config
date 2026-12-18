@@ -70,7 +70,10 @@
           ];
         };
 
-        sops-host.ageKeyFile = "/var/lib/sops-nix/key.txt";
+        sops-host = {
+          ageKeyFile = "/var/lib/sops-nix/key.txt";
+          publicKey = "age1knphvql0ksd0kx0mcdqv7apynfuqp0uvst6ur75jww67r4mwsd2qkqwmsr";
+        };
       };
     };
   };
