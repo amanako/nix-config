@@ -10,7 +10,12 @@
       (import ../den/quirks/conflicts/host-conflicts.nix {inherit lib;}).den.quirks.hostConflicts.type;
 
     collector =
-      (import ../den/aspects/basic/conflicts-collector.nix {inherit den lib;})
+      (import ../den/aspects/basic/conflicts-collector.nix {
+        inherit den;
+        # The collector also prints warnings during evaluation; keep the ones
+        # made up here out of `nix flake check`'s output.
+        lib = lib // {warn = _: value: value;};
+      })
       .den
       .aspects
       .basic
