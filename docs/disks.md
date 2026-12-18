@@ -10,10 +10,10 @@ aspect layers full-disk encryption on top. Most of the logic lives under
   * [The collector fold](#the-collector-fold)
 - [Standard layout](#standard-layout)
   * [`disko` and `esp`](#disko-and-esp)
-  * [`root-btrfs` and `swap-subvol`](#root-btrfs-and-swap-subvol)
+  * [`root-btrfs` and `swap`](#root-btrfs-and-swap)
   * [`luks`](#luks)
 - [Why an ESP is mandatory](#why-an-esp-is-mandatory)
-  * [The ESP is included by default](#the-esp-is-included-by-default)
+  * [Hosts include the boot partition themselves](#hosts-include-the-boot-partition-themselves)
 - [LUKS encryption](#luks-encryption)
   * [Enabling the aspect](#enabling-the-aspect)
   * [Password mode (default)](#password-mode-default)
@@ -25,14 +25,14 @@ aspect layers full-disk encryption on top. Most of the logic lives under
 
 ## The `diskoConfig` quirk
 
-`den.quirks.disko` is a data channel: every disk aspect contributes a fragment
-under `diskoConfig`, and the collector folds all fragments into the single
+`den.quirks.diskoConfig` is a data channel: every disk aspect contributes a
+fragment under `diskoConfig`, and the collector folds all fragments into the single
 `disko.devices.disk.main` config. The channel has three keys:
 
 - `partitions.<name>` — a GPT partition spec (contributed by `esp`,
   `root-btrfs`, …)
 - `subvolumes.<name>` — btrfs subvolume specs that get injected into the btrfs
-  root content (`swap-subvol`, plus the `/root` and `/nix` defaults the
+  root content (`swap`, `impermanence`, plus the `/root` and `/nix` defaults the
   collector declares itself)
 - `luks` — an optional single luks wrapper applied to the partition named by
   its `target`
@@ -59,27 +59,29 @@ The only host setting the collector needs is
 
 | Aspect            | Purpose                                                    |
 | ----------------- | ---------------------------------------------------------- |
-| `disko`           | Imports the disko NixOS module; includes collector + `esp` |
+| `disko`           | Imports the disko NixOS module; includes the collector     |
 | `esp`             | EFI System Partition (vfat, mounted `/boot`, type `EF00`)  |
 | `root-btrfs`      | btrfs root partition filling the rest of the disk          |
-| `swap-subvol`     | swap subvolume with a swapfile                             |
+| `swap`            | swap subvolume with a swapfile                             |
 | `luks`            | opt-in: encrypts the partition named by `target`      |
 
 Hosts list the ones they need in `modules/hosts/<host>/aspect/hardware.nix`.
-Unencrypted hosts today include `disko` + `root-btrfs` + `swap-subvol`.
+Unencrypted hosts today include `disko` + `esp` + `root-btrfs` + `swap`; the Raspberry Pi
+includes `disko-btrfs-rpi` instead.
 
 ### `disko` and `esp`
 
 `disko` is what every host includes; it imports `inputs.disko.nixosModules.disko`
-and `includes` the collector **and** `esp` by default. `esp` is configurable via
+and `includes` the collector and the image builder. `esp` is included separately
+and configurable via
 `settings.core.disks.esp.size` (default `"4G"`, the laptop host overrides with `"2G"`).
 
-### `root-btrfs` and `swap-subvol`
+### `root-btrfs` and `swap`
 
 `root-btrfs` contributes `partitions.root` as a `100%` btrfs partition
-(`extraArgs = ["-f"]`). `swap-subvol` contributes
-`subvolumes."/swap"` with a swapfile sized via
-`settings.core.disks.swap-subvol.swapSize` (default `"16G"`).
+(`extraArgs = ["-f"]`). `swap` contributes
+`subvolumes."/swap"` with a swapfile sized via `settings.core.disks.swap.size`,
+which every host including it must set.
 
 ### `luks`
 
@@ -89,25 +91,22 @@ Optional. See [LUKS encryption](#luks-encryption).
 
 An EFI System Partition is a **UEFI requirement, not a bootloader requirement**.
 The ESP holds the bootloader's EFI binary and the kernels it loads; every
-supported boot path in this repository is UEFI:
+supported x86_64 boot path in this repository is UEFI:
 
 - `core.boot.limine` sets `boot.loader.limine.efiSupport = true` and
   `canTouchEfiVariables = true`
-- `core.boot.limine.secure-boot` and the `boot.tweaks.*` aspects are UEFI-only
+- `core.boot.limine.with-secure-boot` and the `boot.tweaks.*` aspects are UEFI-only
 
 The only layout that avoids an ESP is BIOS/legacy boot
 (GRUB or limine installed to the MBR), which this repository does not support.
-Consequently there is no supported configuration of `disko` without an ESP.
+The Raspberry Pi is the exception: its firmware reads a FAT partition, contributed
+by `rpi-boot` instead of `esp`.
 
-### The ESP is included by default
+### Hosts include the boot partition themselves
 
-Because the ESP is mandatory for every supported layout, `disko` `includes`
-`esp` rather than asking each host to list it. An earlier revision kept `esp`
-opt-in and guarded against forgetting it with a `hostConflicts` assertion
-(`disko-collector` asserting a partition with `type "EF00"` exists). Including
-`esp` by default made that assertion dead code, so it was removed. A host that
-wants a genuinely different layout (ESP at `/efi`, btrfs boot subvolume, BIOS
-boot) should not use the stock `disko` aspect at all.
+`disko` doesn't include `esp`, because the right boot partition depends on the
+machine: `esp` for UEFI, `rpi-boot` for the Raspberry Pi. Nothing checks that a
+host includes one, so list it next to `disko`.
 
 ## LUKS encryption
 
@@ -123,9 +122,10 @@ encrypted volume. Two unlock modes are supported; pick one.
 # modules/hosts/<host>/aspect/hardware.nix
 includes = [
   den.aspects.core.disks.disko
+  den.aspects.core.disks.esp
   den.aspects.core.disks.root-btrfs
   den.aspects.core.disks.luks
-  den.aspects.core.disks.swap-subvol
+  den.aspects.core.disks.swap
 ];
 ```
 

@@ -8,6 +8,7 @@ Outline some decisions and choices made during development for anyone willing to
   * [File Organization](#file-organization)
   * [Aspect Inclusion](#aspect-inclusion)
   * [Quirks as Top Priority](#quirks-as-top-priority)
+  * [Sharing values between hosts](#sharing-values-between-hosts)
   * [Scope-paired quirks and the conflicts pattern](#scope-paired-quirks-and-the-conflicts-pattern)
   * [Settings namespace](#settings-namespace)
   * [Documentation](#documentation)
@@ -41,6 +42,37 @@ However upon some discussion I came to realize quirks overpower them with simpli
 in situations where multiple aspects contribute to some result(which is usually assembled by some collector aspect).
 
 Conversation leading to this conclusion can be found [here](https://github.com/denful/den/discussions/590).
+
+### Sharing values between hosts
+
+A collector normally sees only its own host's or user's contributions. When one
+host needs another's value, the owning aspect publishes it in a quirk and the
+consuming aspect includes a policy that gathers the quirk from every host:
+
+```nix
+# modules/den/policies/binary-caches.nix
+den.policies.collect-binary-caches = {host, ...}: let
+  inherit (den.lib.policy) pipe;
+in [
+  (pipe.from "binaryCaches" [
+    (pipe.collectAll ({host, ...}: true))
+    pipe.withProvenance
+  ])
+];
+```
+
+- `collectAll` also crosses systems (x86_64 and aarch64). Keep `{host, ...}` in
+  its predicate even though `host` is unused: den uses the argument names to
+  select the scopes.
+- `withProvenance` turns each record into `{value, source}`. Use
+  `source.host.name` to skip your own host.
+- Decide what no records, several records or a repeated key mean, and assert
+  where the answer is ambiguous.
+
+`sys.harmonia` (publisher) with `core.nix.fleet-caches` (consumer) is the
+shortest example. `usbTethers` and `sshPeers` work the same way. Don't name a
+host from an aspect (`den.hosts.<system>.<name>`): that breaks in any other
+fleet.
 
 ### Scope-paired quirks and the conflicts pattern
 

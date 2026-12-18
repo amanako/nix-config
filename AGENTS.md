@@ -431,8 +431,8 @@ Subaspects are reachable by appending `.`, e.g.
 - **Pipe operators and curried `lib` functions don't mix.** `x |> lib.mapAttrs'
   f` parses as `(lib.mapAttrs' f) x` *only* when `f` is fully applied; writing
   `x |> (attrs: lib.mapAttrs' f attrs)` leaves a **partially-applied function**
-  as the pipeline result and fails with `expected a set but found a function`
-  (seen at `modules/users/yasu/aspect/secrets.nix`). When a `lib` higher-
+  as the pipeline result and fails with `expected a set but found a function`.
+  When a `lib` higher-
   order function needs both a fn and the attrset, pipe into a lambda that fully
   applies it and returns the *result*, e.g.
   `secretEnv |> lib.mapAttrsToList (k: v: ...) |> builtins.listToAttrs`, or
@@ -558,4 +558,4 @@ Subaspects are reachable by appending `.`, e.g.
   framework-specific questions; use `nix repl` / den's debug guide when an aspect
   resolves unexpectedly.
 - Feature-specific quirks/usage are often documented inline in the aspect folder
-  (e.g. `modules/den/aspects/core/boot/limine/secure-boot-setup.md`).
+  (e.g. `modules/den/aspects/core/boot/limine/setup-for-existing-installations.md`).
