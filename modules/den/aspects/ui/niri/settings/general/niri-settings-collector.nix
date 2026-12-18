@@ -20,11 +20,14 @@
       # contributor's, so the whole `action` is one leaf.
       isAction = path: _: lib.length path == 3 && lib.head path == "binds" && lib.last path == "action";
 
+      # The four coordinates of a cubic Bézier curve, meaningful only together.
+      isCurve = path: _: lib.last path == "curve-args";
+
       merged =
         niriSettings
         |> amanako.lib.strictMerge {
           name = "niriSettings";
-          isLeaf = isAction;
+          isLeaf = path: value: path != [] && (isAction path value || isCurve path value);
         };
     in {
       # Reference: https://github.com/sodiboo/niri-flake/blob/main/docs.md#programsnirisettings

@@ -13,14 +13,17 @@
 # - Attribute sets are merged key by key, recursively. Derivations and other
 #   module system values (`_type`, e.g. `lib.mkIf`) are not recursed into;
 #   they are leaves.
-# - Lists are concatenated in contribution order and deduplicated.
+# - Lists are concatenated in contribution order, leaving out elements an earlier
+#   contribution already has. Repeats within one contribution are kept, since
+#   they can be meaningful (`curve-args = [0.22 1.0 0.36 1.0]`).
 # - Leaves (anything else, and any value `isLeaf` selects) must be equal
 #   across the contributions that set them at the winning priority. Unequal
 #   values are a conflict: the first value is kept, so evaluation can reach
 #   the assertion that reports it.
 #
 # `isLeaf path value` lets a collector keep a list or attribute set whole,
-# e.g. a niri keybind's `action`, whose arguments must not be concatenated.
+# e.g. a niri keybind's `action`, whose arguments must not be concatenated. Use
+# it for every list whose positions matter.
 {lib, ...}: {
   amanako.lib.strictMerge = {
     name,
@@ -72,7 +75,7 @@
       }
       else if !asLeaf && builtins.all builtins.isList values
       then {
-        value = values |> builtins.concatLists |> lib.unique;
+        value = values |> lib.foldl' (acc: list: acc ++ lib.filter (item: !lib.elem item acc) list) [];
         conflicts = [];
       }
       else let

@@ -35,6 +35,17 @@
         };
       };
 
+      # A repeat can be meaningful: this is a cubic Bézier curve.
+      testKeepsRepeatsWithinOneContribution = {
+        expr = (merge [{l = [0.22 1.0 0.36 1.0];}]).value.l;
+        expected = [0.22 1.0 0.36 1.0];
+      };
+
+      testEqualListsWithRepeatsMergeToOne = {
+        expr = (merge [{l = [1 2 1];} {l = [1 2 1];}]).value.l;
+        expected = [1 2 1];
+      };
+
       testConcatenatesAndDedupesLists = {
         expr = (merge [{l = [1 2];} {l = [2 3];}]).value.l;
         expected = [1 2 3];
