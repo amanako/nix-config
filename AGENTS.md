@@ -257,6 +257,9 @@ Besides evaluating every host, `flake check` runs the checks in
   forces the system's `drvPath` (evaluates everything, builds nothing).
   `knownFailure = "<reason>"` marks a probe expected to fail; its check fails
   once the probe evaluates, so remove the marker then.
+- **`niri-config`**: builds every real user's niri config, which runs
+  `niri validate` on it. The other checks only evaluate, so they miss values
+  that have the right type but that niri rejects.
 - **`aspect-coverage`**: every aspect must be reached by a real host or user,
   by a probe, or be listed in `ignored` with a reason. When an aspect becomes
   unused, add it to a probe (with any settings it requires) or delete it.
