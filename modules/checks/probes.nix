@@ -64,6 +64,33 @@
       };
     };
 
+    # Sops is opt-in: none of these may depend on it.
+    without-sops = {
+      host = [
+        den.aspects.sys.cloudflared
+        den.aspects.sys.grafana
+        den.aspects.sys.harmonia
+      ];
+      hostSettings.sys = {
+        cloudflared = {
+          tunnelID = "probe";
+          credentialsFile = "/probe/tunnel.json";
+        };
+        grafana = {
+          adminPasswordFile = "/probe/password";
+          secretKeyFile = "/probe/key";
+        };
+        harmonia = {
+          publicKey = "probe:key";
+          signingKeyFile = "/probe/signing-key";
+        };
+      };
+      user = [
+        den.aspects.dev.terminal.vix
+        den.aspects.utilities.anki
+      ];
+    };
+
     neovim.user = [den.aspects.dev.editors.neovim];
 
     nixvim-plugins.user = [

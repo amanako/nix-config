@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -41,6 +42,7 @@
     builtins.isAttrs node
     && (
       (node ? hostSettings)
+      || (node ? hostSecrets)
       || lib.any (k: !(skipKey k) && hasSettingsDeep (node.${k} or null)) (builtins.attrNames node)
     );
 
@@ -76,7 +78,13 @@
       settingChildren;
 
     # Distinct names again — keep statix from dropping the `or` default.
-    ownImports = ownSettings.imports or [];
+    # Options for the secrets the aspect needs. Imported, so that one clashing
+    # with a setting of its own fails instead of being replaced.
+    ownImports =
+      (ownSettings.imports or [])
+      ++ lib.optional (node ? hostSecrets) {
+        options = amanako.lib.hostSecretOptions context.host node.hostSecrets;
+      };
     ownConfig = ownSettings.config or {};
   in {
     imports = ownImports;
@@ -115,8 +123,23 @@
       if selfIncluded || kept != {}
       then (removeAttrs node (builtins.attrNames children)) // kept
       else null;
+
+  # Every `hostSecrets` entry in a (pruned) aspect tree, with the attrpath of the
+  # aspect declaring it, which is also where its settings are.
+  collectSecrets = prefix: node:
+    (node.hostSecrets or {}
+      |> lib.mapAttrsToList (setting: secret:
+        secret
+        // {
+          inherit setting;
+          aspect = prefix;
+        }))
+    ++ (node
+      |> lib.filterAttrs (k: v: !(skipKey k) && builtins.isAttrs v && hasSettingsDeep v)
+      |> lib.mapAttrsToList (k: collectSecrets (prefix ++ [k]))
+      |> lib.concatLists);
 in {
-  den.reservedKeys = ["hostSettings"];
+  den.reservedKeys = ["hostSettings" "hostSecrets"];
 
   # Function-form schema entry: receives the entity context at evaluation
   # time (like preferences.nix), so deferred hostSettings can reference host.
@@ -157,6 +180,75 @@ in {
         type = mkSettingsType context;
         default = {};
         description = "Per-aspect typed settings for host.";
+      }
+      // {
+        identity = false;
+      };
+
+    # Read by `security.host-secrets-collector`.
+    options.secrets =
+      mkOption {
+        type = types.listOf (types.submodule {
+          options = {
+            aspect = mkOption {
+              type = types.listOf types.str;
+              description = "Attrpath of the aspect needing the secret.";
+            };
+
+            setting = mkOption {
+              type = types.str;
+              description = "Name of the secret in the aspect's `hostSecrets`, and of its setting.";
+            };
+
+            name = mkOption {
+              type = types.str;
+              example = "harmonia-key";
+              description = "Name of the sops secret, and its key in a `defaultSopsFile`.";
+            };
+
+            file = mkOption {
+              type = types.str;
+              example = "harmonia.yaml";
+              description = "File holding the secret, in the host's `secretsDir`.";
+            };
+
+            key = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "key";
+              description = "Key of the secret inside the file. Null uses `name`.";
+            };
+
+            format = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "binary";
+              description = "Format of the file, when it isn't sops-nix's default.";
+            };
+
+            owner = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "grafana";
+              description = "User owning the decrypted file. Null leaves it to root.";
+            };
+
+            description = mkOption {
+              type = types.str;
+              description = "What the secret is, used in the descriptions of its settings.";
+            };
+
+            nixos = mkOption {
+              type = types.functionTo types.raw;
+              example = lib.literalExpression "{path, ...}: {services.harmonia.cache.signKeyPaths = [path];}";
+              description = "NixOS configuration using the secret, given `path` (the file at runtime) and `host`.";
+            };
+          };
+        });
+        default = collectSecrets [] aspectTree;
+        readOnly = true;
+        internal = true;
+        description = "Secrets the host's aspects need, from their `hostSecrets`.";
       }
       // {
         identity = false;

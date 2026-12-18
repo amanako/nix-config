@@ -6,36 +6,38 @@
       (see `sys.cloudflared.forgejo`).
     '';
 
-    hostSettings = {
-      tunnelID = lib.mkOption {
-        type = lib.types.str;
-        example = "a92dc16g-o734-0p84-77h5-8cf49f821496";
-        description = "ID of the tunnel as created by cloudflared or at dash.cloudflare.com.";
+    hostSecrets.credentials = {
+      name = "cf-tunnel";
+      file = "cf-tunnel.json";
+      format = "binary";
+      description = "Credentials of the tunnel, written by `cloudflared tunnel create`.";
+      nixos = {
+        path,
+        host,
+      }: {
+        services.cloudflared.tunnels.${host.settings.sys.cloudflared.tunnelID}.credentialsFile = path;
       };
+    };
+
+    hostSettings.tunnelID = lib.mkOption {
+      type = lib.types.str;
+      example = "a92dc16g-o734-0p84-77h5-8cf49f821496";
+      description = "ID of the tunnel as created by cloudflared or at dash.cloudflare.com.";
     };
 
     nixos = {
       host,
       pkgs,
-      config,
       ...
     }: let
       cfg = host.settings.sys.cloudflared;
     in {
-      sops.secrets.cf-tunnel = {
-        sopsFile = host.settings.security.sops-host.secretsDir + "/cf-tunnel.json";
-        format = "binary";
-      };
-
       # For tunnel inspection. Requires cert.pem to function, which is created by logging in, `cloudflared login`.
       environment.systemPackages = [pkgs.cloudflared];
 
       services.cloudflared = {
         enable = true;
-        tunnels.${cfg.tunnelID} = {
-          credentialsFile = config.sops.secrets.cf-tunnel.path;
-          default = lib.mkDefault "http_status:404";
-        };
+        tunnels.${cfg.tunnelID}.default = lib.mkDefault "http_status:404";
       };
     };
   };

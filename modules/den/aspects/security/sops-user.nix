@@ -1,4 +1,6 @@
 {
+  amanako,
+  den,
   lib,
   inputs,
   ...
@@ -12,6 +14,10 @@
 in {
   den.aspects.security.sops-user = {
     description = "Sops-nix secret management for user secrets.";
+
+    includes = [
+      den.aspects.security.sops-user.secret-env-collector
+    ];
 
     userSettings = {user, ...}: {
       ageKeyFile = mkOption {

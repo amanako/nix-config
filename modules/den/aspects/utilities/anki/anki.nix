@@ -1,8 +1,4 @@
-{
-  den,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   den.aspects.utilities.anki = {
     description = ''
       Anki is a flashcard program that helps you spend more time on challenging material, and less on what you already know.
@@ -29,8 +25,6 @@
 
     hm = {
       user,
-      lib,
-      config,
       pkgs,
       ...
     }: let
@@ -42,20 +36,7 @@
           ankiAddons.anki-connect
         ];
 
-        profiles."${cfg.profileName}" = {
-          default = true;
-
-          sync = let
-            wantsSync =
-              user.hasAspect den.aspects.security.sops-user
-              && builtins.hasAttr "anki-key" config.sops.secrets;
-          in
-            lib.optionalAttrs wantsSync {
-              autoSync = true;
-              syncMedia = true;
-              keyFile = config.sops.secrets.anki-key.path;
-            };
-        };
+        profiles."${cfg.profileName}".default = true;
 
         hideTopBar = true;
         hideTopBarMode = "fullscreen";

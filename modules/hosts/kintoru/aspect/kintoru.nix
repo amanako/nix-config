@@ -14,6 +14,7 @@
       den.aspects.core.nix.common
       den.aspects.core.nix.lix
 
+      den.aspects.security.sops-host
       den.aspects.security.ssh
       den.aspects.security.tailscale
       den.aspects.security.tailscale.authkey-sops

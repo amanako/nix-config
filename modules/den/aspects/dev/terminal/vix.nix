@@ -9,7 +9,11 @@
   };
 
   den.aspects.dev.terminal.vix = {
-    description = "Sleek, Fast and Token Efficient AI Coding Agent";
+    description = ''
+      Sleek, Fast and Token Efficient AI Coding Agent. Give the daemon provider
+      API keys with the `userSecretEnv` quirk (service `vixd`), or configure
+      them in `~/.vix/`.
+    '';
 
     persistUser.directories = [
       # Hooks, jobs, config and other
@@ -32,7 +36,6 @@
       user,
       inputs',
       lib,
-      config,
       ...
     }: let
       cfg = user.settings.dev.terminal.vix;
@@ -46,10 +49,7 @@
       systemd.user.services.vixd = lib.mkIf cfg.runDaemonService {
         Unit = {
           Description = "Vixd - vix daemon start service";
-          # Wait for sops-nix to decrypt secrets before starting, otherwise the
-          # EnvironmentFile below may not exist yet.
-          Requires = ["sops-nix.service"];
-          After = ["graphical-session.target" "sops-nix.service"];
+          After = ["graphical-session.target"];
         };
 
         Service = {
@@ -57,10 +57,6 @@
           Restart = "on-failure";
           RestartSec = 2;
           Environment = "VIX_NO_MISSION_CONTROL=1"; # Don't open web UI
-          EnvironmentFile =
-            config.sops.templates
-            |> lib.hasAttr "secrets.env"
-            |> (present: lib.mkIf present config.sops.templates."secrets.env".path);
         };
 
         Install.WantedBy = ["default.target"];

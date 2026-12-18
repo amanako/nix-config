@@ -11,7 +11,7 @@
       # Include all direct subaspects created under my user
       den.aspects.yasu._
 
-      den.aspects.utilities.anki
+      den.aspects.utilities.anki.sync-sops
       den.aspects.utilities.localsend
       den.aspects.utilities.fcitx5
       den.aspects.utilities.mpv
@@ -125,6 +125,8 @@
         mode = "0700";
       }
     ];
+
+    userSecretEnv.OPENROUTER_API_KEY.services = ["vixd"];
 
     hm = {
       pkgs,

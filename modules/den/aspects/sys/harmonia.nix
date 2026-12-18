@@ -1,8 +1,4 @@
-{
-  den,
-  lib,
-  ...
-}: let
+{lib, ...}: let
   inherit
     (lib)
     mkOption
@@ -21,9 +17,13 @@ in {
       integrity. HTTPS (or the tailnet's WireGuard) adds privacy only.
     '';
 
-    includes = [
-      den.aspects.security.sops-host
-    ];
+    hostSecrets.signingKey = {
+      name = "harmonia-key";
+      file = "harmonia.yaml";
+      key = "key";
+      description = "Private key the cache signs store paths with.";
+      nixos = {path, ...}: {services.harmonia.cache.signKeyPaths = [path];};
+    };
 
     hostSettings = {host, ...}:
       {
@@ -44,8 +44,7 @@ in {
           type = types.strMatching "[^:]+:.+";
           example = "host-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
           description = ''
-            Public half of the signing key in `harmonia.yaml`, which other hosts
-            trust. Print it with `nix key convert-secret-to-public`.
+            Public half of `signingKey`, which other hosts trust. Print it with `nix key convert-secret-to-public`.
           '';
         };
 
@@ -130,16 +129,10 @@ in {
     }: let
       cfg = host.settings.sys.harmonia;
     in {
-      sops.secrets.harmonia-key = {
-        key = "key";
-        sopsFile = host.settings.security.sops-host.secretsDir + "/harmonia.yaml";
-      };
-
       services.harmonia =
         {
           cache = {
             enable = true;
-            signKeyPaths = [config.sops.secrets.harmonia-key.path];
             settings =
               {
                 inherit (cfg) priority;
