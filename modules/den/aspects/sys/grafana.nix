@@ -104,7 +104,7 @@ in {
               name = "Prometheus";
               type = "prometheus";
               uid = "prometheus";
-              url = "http://127.0.0.1:9090";
+              url = "http://127.0.0.1:${toString host.settings.sys.prometheus.port}";
             }
           ];
           dashboards.settings.providers = [
