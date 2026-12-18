@@ -1,5 +1,3 @@
-{den, ...}: {
-  flake.den = den;
   den.aspects.security.tailscale.authkey-sops = {
     description = ''
       Authenticate Tailscale with this host's sops-encrypted auth key.

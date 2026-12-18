@@ -1,8 +1,16 @@
-{inputs, ...}: {
+{
+  den,
+  inputs,
+  ...
+}: {
   imports = [
     (inputs.flake-file.flakeModules.dendritic or {})
     (inputs.den.flakeModules.dendritic or {})
   ];
+
+  # Not a standard flake output: lets `nix repl` (`just repl`) inspect den, and
+  # the image workflow list hosts (`.#den.hosts.<system>`).
+  flake.den = den;
 
   flake-file = {
     inputs = {
