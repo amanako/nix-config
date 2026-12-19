@@ -26,17 +26,20 @@
       }
       // attrs;
 
-    partitionsOf = contributions:
+    diskOf = contributions:
       (collector {
-        host.settings.core.disks.disko-collector.devicePath = "/dev/test";
+        host.settings.core.disks.disko-collector = {
+          devicePath = "/dev/test";
+          diskName = "probe";
+        };
         diskoConfig = contributions;
       })
       .disko
       .devices
       .disk
-      .main
-      .content
-      .partitions;
+      .main;
+
+    partitionsOf = contributions: (diskOf contributions).content.partitions;
 
     base = contribution {
       partitions = {
@@ -60,6 +63,11 @@
       };
   in {
     checks.disko-collector = mkEvalTests "disko-collector" {
+      testDiskNameIsTheSetting = {
+        expr = (diskOf [base]).name;
+        expected = "probe";
+      };
+
       testMergesPartitions = {
         expr = partitionsOf [base] |> lib.attrNames;
         expected = ["ESP" "root"];
