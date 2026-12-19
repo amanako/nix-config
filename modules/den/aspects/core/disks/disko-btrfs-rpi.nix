@@ -15,7 +15,7 @@ in {
       Disko setup for Raspberry Pi producing a Btrfs SD card image.
 
       Assembles the RPi boot (FAT, mounted at `/boot`) partition via
-      `rpi-boot` together with the disko collector, redirects the Pi firmware
+      `esp` together with the disko collector, redirects the Pi firmware
       into the FAT partition root (see `boot.loader.raspberry-pi.firmwarePath`;
       the upstream default `/boot/firmware` would point at a subdirectory the
       Pi boot ROM never reads), and enables disko's image builder so
@@ -31,7 +31,7 @@ in {
       den.aspects.core.disks.disko
       den.aspects.core.disks.disko-collector
       den.aspects.core.disks.image-builder
-      den.aspects.core.disks.rpi-boot
+      den.aspects.core.disks.esp
       den.aspects.core.disks.root-btrfs
     ];
 
@@ -64,7 +64,7 @@ in {
       cfg = host.settings.core.disks.disko-btrfs-rpi;
     in {
       # The Pi boot ROM only reads the root of the FAT partition. disko mounts
-      # that partition at /boot (see rpi-boot), so put the firmware there
+      # that partition at /boot (see esp), so put the firmware there
       # instead of the upstream default /boot/firmware.
       boot.loader.raspberry-pi.firmwarePath = lib.mkDefault "/boot";
 

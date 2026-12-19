@@ -8,6 +8,8 @@ aspect layers full-disk encryption on top. Most of the logic lives under
 
 - [The `diskoConfig` quirk](#the-diskoconfig-quirk)
   * [The collector fold](#the-collector-fold)
+  * [Partition labels](#partition-labels)
+  * [Renaming labels without reinstalling](#renaming-labels-without-reinstalling)
 - [Standard layout](#standard-layout)
   * [`disko` and `esp`](#disko-and-esp)
   * [`root-btrfs` and `swap`](#root-btrfs-and-swap)
@@ -55,12 +57,52 @@ final config:
 The only host setting the collector needs is
 `settings.core.disks.disko-collector.devicePath`.
 
+### Partition labels
+
+disko finds partitions by label (`/dev/disk/by-partlabel/disk-<diskName>-<partition>`),
+also while installing. If the machine you install from has a disk with the same
+labels, the script can mount, and then install onto, the wrong one. So
+`settings.core.disks.disko-collector.diskName` defaults to the host's name. Hosts
+installed before that set it to `"main"`. The running system mounts by label too,
+so don't change it (or a partition's name) without renaming the labels on the disk.
+
+### Renaming labels without reinstalling
+
+After changing `diskName` or a partition's name, the new system and the labels on
+the disk have to change together. Nothing is reformatted, but back up first.
+
+1. Install the new system for the next boot only. `switch` would try to remount
+   the partitions under labels that don't exist yet:
+
+```bash
+nixos-rebuild boot --flake .#{host} --target-host root@{host} --accept-flake-config
+```
+
+2. Check that it expects the new labels, and note the partition numbers. Stop if
+   the first command still prints the old ones:
+
+```bash
+ssh root@{host} 'grep -o "disk-[a-zA-Z-]*" /nix/var/nix/profiles/system/etc/fstab | sort -u'
+ssh root@{host} 'nix shell nixpkgs#gptfdisk -c sgdisk -p /dev/{disk}'
+```
+
+3. Rename the labels and reboot right away, since the host can't boot while the
+   two don't match. A warning that the kernel still uses the old table is fine:
+
+```bash
+ssh root@{host} 'nix shell nixpkgs#gptfdisk -c sgdisk \
+  -c 1:disk-{diskName}-ESP -c 2:disk-{diskName}-root /dev/{disk} && reboot'
+```
+
+Generations from before the change no longer boot. To go back, rename the labels
+to the old ones (from another machine if needed) and pick an older generation.
+
 ## Standard layout
 
 | Aspect            | Purpose                                                    |
 | ----------------- | ---------------------------------------------------------- |
 | `disko`           | Imports the disko NixOS module; includes the collector     |
-| `esp`             | EFI System Partition (vfat, mounted `/boot`, type `EF00`)  |
+| `esp`             | Boot partition (vfat, mounted `/boot`, type `EF00`)        |
 | `root-btrfs`      | btrfs root partition filling the rest of the disk          |
 | `swap`            | swap subvolume with a swapfile                             |
 | `luks`            | opt-in: encrypts the partition named by `target`      |
@@ -99,14 +141,13 @@ supported x86_64 boot path in this repository is UEFI:
 
 The only layout that avoids an ESP is BIOS/legacy boot
 (GRUB or limine installed to the MBR), which this repository does not support.
-The Raspberry Pi is the exception: its firmware reads a FAT partition, contributed
-by `rpi-boot` instead of `esp`.
+The Raspberry Pi isn't UEFI, but its firmware reads a FAT partition too, so it
+uses the same `esp` aspect (through `disko-btrfs-rpi`).
 
 ### Hosts include the boot partition themselves
 
-`disko` doesn't include `esp`, because the right boot partition depends on the
-machine: `esp` for UEFI, `rpi-boot` for the Raspberry Pi. Nothing checks that a
-host includes one, so list it next to `disko`.
+`disko` doesn't include `esp`, and nothing checks that a host does, so list it
+next to `disko`.
 
 ## LUKS encryption
 
@@ -180,7 +221,7 @@ dd if=/dev/urandom of=/tmp/luks.key bs=512 count=8
 # 2. register it as a LUKS slot on a running host (do this AFTER first boot in
 #    password mode; disko's luksFormat can't read the sops store path yet).
 #    Prompts for an existing passphrase.
-sudo cryptsetup luksAddKey /dev/disk/by-partlabel/disk-main-root /tmp/luks.key
+sudo cryptsetup luksAddKey /dev/disk/by-partlabel/disk-<diskName>-root /tmp/luks.key
 
 # 3. encrypt it into the host's secrets dir, from the repository root
 out=assets/hosts/<hostname>/secrets/luks-keyfile.yaml

@@ -22,6 +22,7 @@ Substitute the actual name for your Raspberry Pi host in every command below.
   * [3. Install secrets](#3-install-secrets)
   * [4. Resize the root on first boot](#4-resize-the-root-on-first-boot)
 - [Deploying updates after first boot](#deploying-updates-after-first-boot)
+- [Reinstalling and keeping the data](#reinstalling-and-keeping-the-data)
 - [Device naming notes](#device-naming-notes)
 
 <!-- tocstop -->
@@ -196,6 +197,38 @@ Or via `nh`:
 ```bash
 nh os switch --accept-flake-config --ask --diff always --show-trace --hostname {pi-host} --target-host {user}@{pi-host}
 ```
+
+## Reinstalling and keeping the data
+
+Method 1 wipes the card. To keep the persisted data, copy it off and back while
+the card is in your PC. `{persist-dir}` is the host's
+`settings.core.impermanence.persistenceDir`, and `{backup}` a directory on the
+PC's disk. The backup holds the host's private keys, so keep it readable by root only.
+
+1. Shut the Pi down, put its card in the PC and mount the root partition
+   read-only. Use the card's own device (`/dev/sdX2`), not a
+   `/dev/disk/by-partlabel` path, which may belong to the PC's disk:
+
+```bash
+sudo mkdir -p /tmp/card
+sudo mount -o ro,subvolid=5 /dev/sdX2 /tmp/card
+sudo install -d -m700 {backup}
+sudo rsync -aHAX --numeric-ids --relative \
+  /tmp/card/./home /tmp/card/.{persist-dir} {backup}/
+sudo umount /tmp/card
+```
+
+2. Check the copy, then [run the `diskoScripts` package](#1-run-the-diskoscriptspi-host-package).
+3. Copy the data back before installing. This includes the sops key, so skip
+   [Install secrets](#2-install-secrets):
+
+```bash
+findmnt -R /mnt # must list only the card's partitions
+sudo rsync -aHAX --numeric-ids --relative \
+  {backup}/./home {backup}/.{persist-dir} /mnt/
+```
+
+4. [Install NixOS](#3-install-nixos).
 
 ## Device naming notes
 
