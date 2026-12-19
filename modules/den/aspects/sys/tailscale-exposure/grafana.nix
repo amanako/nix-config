@@ -1,12 +1,12 @@
 {
   den,
-  mkTailscaleExposure,
+  amanako,
   ...
 }: let
   localPort = 3000;
   localHost = "127.0.0.1";
 in {
-  den.aspects.sys.tailscale-exposure.grafana = mkTailscaleExposure {
+  den.aspects.sys.tailscale-exposure.grafana = amanako.lib.mkTailscaleExposureAspect {
     name = "grafana";
     includes = [den.aspects.sys.grafana];
     port = 443;

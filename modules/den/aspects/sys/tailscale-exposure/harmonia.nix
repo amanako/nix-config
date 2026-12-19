@@ -1,9 +1,9 @@
 {
   den,
-  mkTailscaleExposure,
+  amanako,
   ...
 }: {
-  den.aspects.sys.tailscale-exposure.harmonia = mkTailscaleExposure {
+  den.aspects.sys.tailscale-exposure.harmonia = amanako.lib.mkTailscaleExposureAspect {
     name = "harmonia";
     includes = [den.aspects.sys.harmonia];
     port = 8080;

@@ -1,7 +1,7 @@
 {
   den,
   lib,
-  mkTailscaleExposure,
+  amanako,
   ...
 }: let
   inherit
@@ -10,7 +10,7 @@
     types
     ;
 in {
-  den.aspects.sys.tailscale-exposure.syncthing = mkTailscaleExposure {
+  den.aspects.sys.tailscale-exposure.syncthing = amanako.lib.mkTailscaleExposureAspect {
     name = "syncthing";
     includes = [den.aspects.sys.syncthing.book-serve];
     port = 8445;

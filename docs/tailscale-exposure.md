@@ -1,8 +1,8 @@
 # Tailscale exposures (Serve and Funnel)
 
-The `mkTailscaleExposure` helper generates the systemd unit and host settings
+The `amanako.lib.mkTailscaleExposureAspect` helper generates the systemd unit and host settings
 for exposing a local service through [Tailscale Serve] or [Tailscale Funnel].
-`mkTailscaleServe` and `mkTailscaleFunnel` are aliases that only change the
+`amanako.lib.mkTailscaleServeAspect` and `amanako.lib.mkTailscaleFunnelAspect` are aliases that only change the
 default mode.
 
 <!-- toc -->
@@ -26,10 +26,7 @@ use the same CLI shape (`tailscale <serve|funnel> --yes --bg --<proto>=<port>
 All exposures live under the `den.aspects.sys.tailscale-exposure` namespace.
 Each exposure generates settings at `host.settings.sys.tailscale-exposure.<name>.*`.
 
-The helper is exposed as a module argument (`mkTailscaleExposure`,
-`mkTailscaleServe`, `mkTailscaleFunnel`) by
-`modules/den/lib/tailscale-exposure.nix`. It is also exported on `flake.lib`
-for consumers outside this flake. It includes `den.aspects.security.tailscale`
+It includes `den.aspects.security.tailscale`
 automatically, so exposures only list their service-specific aspects in
 `includes`.
 
@@ -118,20 +115,20 @@ services cannot share a port even with different paths.
 ## Adding a new exposed service
 
 1. Create `modules/den/aspects/sys/tailscale-exposure/<name>.nix`. Use
-   `mkTailscaleServe` for a Serve-first service (or `mkTailscaleFunnel` for a
+   `amanako.lib.mkTailscaleServeAspect` for a Serve-first service (or `amanako.lib.mkTailscaleFunnelAspect` for a
    Funnel-first one), set `name`, `includes`, `port` and either `localPort` or
    `target`. `description` is optional; the default mentions the name and mode.
-   `mkTailscaleExposure` also defaults to Serve unless `mode` is set to
+   `amanako.lib.mkTailscaleExposureAspect` also defaults to Serve unless `mode` is set to
    `"funnel"`. Add `hostSettings` and `extraNixos` if the service needs them.
    As a minimal example, the Calibre-Web snippet is:
 
    ```nix
    {
      den,
-     mkTailscaleExposure,
+     amanako,
      ...
    }: {
-     den.aspects.sys.tailscale-exposure.calibre-web = mkTailscaleExposure {
+     den.aspects.sys.tailscale-exposure.calibre-web = amanako.lib.mkTailscaleExposureAspect {
        name = "calibre-web";
        includes = [den.aspects.sys.calibre-web];
        port = 8444;

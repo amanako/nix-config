@@ -1,9 +1,9 @@
 {
   den,
-  mkTailscaleExposure,
+  amanako,
   ...
 }: {
-  den.aspects.sys.tailscale-exposure.calibre-web = mkTailscaleExposure {
+  den.aspects.sys.tailscale-exposure.calibre-web = amanako.lib.mkTailscaleExposureAspect {
     name = "calibre-web";
     includes = [den.aspects.sys.calibre-web];
     port = 8444;

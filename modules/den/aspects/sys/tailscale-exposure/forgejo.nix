@@ -1,10 +1,10 @@
 {
   den,
   lib,
-  mkTailscaleExposure,
+  amanako,
   ...
 }: {
-  den.aspects.sys.tailscale-exposure.forgejo = mkTailscaleExposure {
+  den.aspects.sys.tailscale-exposure.forgejo = amanako.lib.mkTailscaleExposureAspect {
     name = "forgejo";
     includes = [
       den.aspects.core.hardware

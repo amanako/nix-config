@@ -1,7 +1,7 @@
 {
   den,
   lib,
-  mkTailscaleExposure,
+  amanako,
   ...
 }: let
   inherit
@@ -10,7 +10,7 @@
     types
     ;
 in {
-  den.aspects.sys.tailscale-exposure.pi-hole = mkTailscaleExposure {
+  den.aspects.sys.tailscale-exposure.pi-hole = amanako.lib.mkTailscaleExposureAspect {
     name = "pi-hole";
     includes = [den.aspects.security.pi-hole];
     port = 8443;
