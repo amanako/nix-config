@@ -26,6 +26,16 @@
 
       dev.shells.defaultShell = "fish";
       dev.terminal.kitty.fontOptions.fontFeatures = "VictorMonoNF-Regular +ss08";
+
+      dev.editors.passenger = {
+        theme = "Catppuccin Mocha";
+        themes."Catppuccin Mocha".vscode = {
+          id = "Catppuccin.catppuccin-vsc";
+          theme = "Catppuccin Mocha";
+          version = "3.19.0";
+        };
+      };
+
       ui.bars.waybar.location = "Nis";
 
       ui.wallpaper-managers.awww = {

@@ -36,6 +36,7 @@
       den.aspects.dev.terminal.opencode
 
       den.aspects.dev.editors.helix
+      den.aspects.dev.editors.passenger
       den.aspects.dev.shells.nushell
       den.aspects.dev.shells.bash
       den.aspects.dev.shells.fish

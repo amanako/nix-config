@@ -78,6 +78,7 @@
       url = "github:KaravellasYiannis/oravim.nvim";
       flake = false;
     };
+    passenger.url = "github:IRefactoredThat/passenger";
     sip-crawler.url = "git+https://git.karatabi.org/amanako/sip-crawler";
     sops-nix.url = "github:Mic92/sops-nix";
     stylix.url = "github:nix-community/stylix";

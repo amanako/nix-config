@@ -87,6 +87,8 @@
       den.aspects.dev.terminal.yazi.plugins._
       den.aspects.dev.terminal.opencode
 
+      den.aspects.dev.editors.passenger
+
       den.aspects.security.ssh
       den.aspects.security.gpg
 

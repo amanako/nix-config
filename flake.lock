@@ -1456,6 +1456,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_26": {
+      "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_3": {
       "locked": {
         "lastModified": 1796541329,
@@ -1751,6 +1767,24 @@
         "type": "github"
       }
     },
+    "passenger": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_19"
+      },
+      "locked": {
+        "lastModified": 1797547631,
+        "narHash": "sha256-+zEGEv2jZFqfKadH7gIz7KnNECLcsGf1ix+qYsXUInQ=",
+        "owner": "IRefactoredThat",
+        "repo": "passenger",
+        "rev": "21e5448c802b121959d4db34e82ef06fa9b5808e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "IRefactoredThat",
+        "repo": "passenger",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "ascii-art": "ascii-art",
@@ -1786,6 +1820,7 @@
         "noctalia-shell": "noctalia-shell",
         "node-exporter-full": "node-exporter-full",
         "oravim-nvim": "oravim-nvim",
+        "passenger": "passenger",
         "sip-crawler": "sip-crawler",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
@@ -1820,7 +1855,7 @@
     },
     "sip-crawler": {
       "inputs": {
-        "nixpkgs": "nixpkgs_19"
+        "nixpkgs": "nixpkgs_20"
       },
       "locked": {
         "lastModified": 1797004276,
@@ -1838,7 +1873,7 @@
     },
     "sops-nix": {
       "inputs": {
-        "nixpkgs": "nixpkgs_20"
+        "nixpkgs": "nixpkgs_21"
       },
       "locked": {
         "lastModified": 1796436265,
@@ -1907,7 +1942,7 @@
         "firefox-gnome-theme": "firefox-gnome-theme",
         "flake-parts": "flake-parts_8",
         "gnome-shell": "gnome-shell",
-        "nixpkgs": "nixpkgs_21",
+        "nixpkgs": "nixpkgs_22",
         "nur": "nur",
         "systems": "systems_4",
         "tinted-kitty": "tinted-kitty",
@@ -2137,7 +2172,7 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": "nixpkgs_22",
+        "nixpkgs": "nixpkgs_23",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
         "systems": "systems_6"
@@ -2159,7 +2194,7 @@
     "vicinae-extensions": {
       "inputs": {
         "flake-compat": "flake-compat_5",
-        "nixpkgs": "nixpkgs_23",
+        "nixpkgs": "nixpkgs_24",
         "systems": "systems_7",
         "vicinae": "vicinae_2"
       },
@@ -2256,7 +2291,7 @@
     "yazi": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs_24",
+        "nixpkgs": "nixpkgs_25",
         "rust-overlay": "rust-overlay"
       },
       "locked": {
@@ -2276,7 +2311,7 @@
     "zen-browser": {
       "inputs": {
         "home-manager": "home-manager_4",
-        "nixpkgs": "nixpkgs_25"
+        "nixpkgs": "nixpkgs_26"
       },
       "locked": {
         "lastModified": 1796880779,
