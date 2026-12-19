@@ -61,8 +61,9 @@ Hosts and users expose a single typed `settings` option whose sub-options are
 **generated automatically** from the aspects they include. An aspect declares its
 own settings under `hostSettings` (host-relevant) or `userSettings` (user-relevant),
 each a plain attrset of `mkOption`s (or a function `{host, ...}` / `{user, ...}`
-that returns one). `modules/den/schema/{host,user}/settings.nix` walks the aspect
-tree and builds the matching submodule. The generator there is adapted from
+that returns one). `modules/den/schema/{host,user}/settings.nix` walk the aspect
+tree with `amanako.lib.mkSettings` (`modules/den/lib/mk-settings.nix`) and build
+the matching submodule. The generator there is adapted from
 sini's
 [Typed per-aspect settings in Den](https://gist.github.com/sini/c67ccc0d38983e6636ba408e042e36be)
 how-to (which covers a single `settings` key on host); this repo generalizes it

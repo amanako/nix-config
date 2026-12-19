@@ -1,12 +1,12 @@
 # Settings (`userSettings` / `hostSettings`)
 
-The generator implemented in `modules/den/schema/{user,host}/settings.nix`
+The generator implemented in `modules/den/lib/mk-settings.nix`
 (`skipKey` / `reshapeSettings` / `hasSettingsDeep` / `nodeModule`) is adapted
 from sini's
 [Typed per-aspect settings in Den](https://gist.github.com/sini/c67ccc0d38983e6636ba408e042e36be)
 how-to. This repo extends that recipe with the `userSettings`/`hostSettings`
 reserved keys (the gist uses a single `settings` key on host) and an extra
-inclusion-pruning layer (`pruneTree` / `includedSet`) so only included aspects
+inclusion-pruning layer (`prune`) so only included aspects
 surface settings and inclusion of namespace aspects.
 
 <!-- toc -->
@@ -57,22 +57,27 @@ Manager-level config.
 
 ## How den builds the namespace
 
-Implemented in `modules/den/schema/{user,host}/settings.nix`. The flow:
+Implemented once as `amanako.lib.mkSettings` (`modules/den/lib/mk-settings.nix`),
+and called by `modules/den/schema/{user,host}/settings.nix`. The flow:
 
 1. `hasSettingsDeep` detects any node (or descendant) that has `userSettings`.
 2. `nodeModule` builds a submodule per node containing:
    - the node's own `userSettings` options, and
    - a submodule child for **every descendant** that itself has settings.
      This mirrors the aspect tree 1:1.
-3. `fullAspectTree` is the universe of possible settings (aspects + `den.ful`
-   namespace aspects).
-4. `pruneTree` + `includedSet` keep only branches of aspects the entity
-   **actually includes**. A user's `includedSet` is the union of its own resolved
+3. The tree it starts from holds every aspect, including `den.ful` namespace
+   aspects.
+4. `prune` keeps only branches of aspects the entity
+   **actually includes**. A user's set is the union of its own resolved
    aspects _and the host's_ — which is why a user can see settings for aspects the
    host delivers into its scope.
 5. The result is a single `mkOption` `settings` whose type is the generated
    submodule. Options only exist for included aspects; removing an aspect from
    `includes` drops its settings from the type automatically.
+
+Two names would silently lose settings, so they fail with an error naming the
+aspect: a nested aspect called like a class or quirk (den reads it as content),
+and a setting called like a sub-aspect that has settings itself.
 
 Because pruning is by _inclusion_, not by _who reads it_, an aspect can declare
 settings that some **other** aspect consumes.
@@ -81,8 +86,8 @@ settings that some **other** aspect consumes.
 
 Den aspects that ship many direct aspects or sub-aspects (zen-browser, niri, noctalia,
 nixvim, dms, noctalia-shell) are registered under `den.ful.<name>`. The
-settings generator folds `den.ful` into `fullAspectTree`
-(`modules/den/schema/{user,host}/settings.nix:91`), so a namespace aspect's
+settings generator folds `den.ful` into that tree
+(`modules/den/lib/mk-settings.nix`), so a namespace aspect's
 `userSettings`/`hostSettings` are discovered and pruned into the generated
 `settings` tree exactly like local aspects. Including a whole namespace is done
 through its `.full` aggregator (e.g. `zen-browser.full`, `niri.full`), with

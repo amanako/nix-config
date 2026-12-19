@@ -1,0 +1,177 @@
+# `amanako.lib.mkSettings`: the typed `settings` namespace of an entity, built
+# from what the aspects it includes declare. Called by the host and user schema
+# (modules/den/schema/{host,user}/settings.nix); see docs/settings.md.
+{
+  den,
+  lib,
+  ...
+}: let
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
+  inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
+
+  show = lib.concatStringsSep ".";
+
+  # A settings block may be:
+  #   - a plain options attrset ({ foo = mkOption {...}; })
+  #   - module-shaped ({ imports; config; options; })
+  #   - a function receiving the entity context ({ host, ... }: <one of the above>)
+  # Normalize to module-shaped. Passing `context` lets a block reference the
+  # entity without the circular dependency of reading `_module.args`.
+  reshapeSettings = context: raw: let
+    settings =
+      if builtins.isFunction raw
+      then raw context
+      else raw;
+  in {
+    imports = settings.imports or [];
+    config = settings.config or {};
+    options = removeAttrs settings ["imports" "config"];
+  };
+in {
+  # Returns the `reservedKeys` den has to know, which are the same for the whole
+  # flake, and `forEntity` for what depends on one host or user.
+  amanako.lib.mkSettings = {
+    # Reserved key aspects declare their settings under, e.g. "hostSettings".
+    key,
+    # Other reserved keys adding options to an aspect's settings, each with a
+    # function from the entity context and the key's value to those options.
+    extraKeys ? {},
+    # Overridden only by tests.
+    aspects ? den.aspects or {},
+    namespaces ? den.ful or {},
+    contentKeys ? (den.classes or {}) // (den.quirks or {}),
+  }: let
+    settingsKeys = [key] ++ lib.attrNames extraKeys;
+    declaresSettings = node: lib.any (k: node ? ${k}) settingsKeys;
+
+    # Inside an aspect, a class or quirk name holds content. At the root of the
+    # tree and of a namespace, every name is an aspect's.
+    holdsAspects = path: path == [] || (lib.length path == 1 && namespaces ? ${lib.head path});
+
+    childAspects = path: node:
+      lib.filterAttrs (
+        name: child:
+          !(isStructuralKey name)
+          && builtins.isAttrs child
+          && (
+            holdsAspects path
+            || !(contentKeys ? ${name})
+            # Den reads the name as a class or quirk, so this would never apply.
+            || (declaresSettings child
+              && throw ''
+                The aspect `${show (path ++ [name])}` declares settings, but `${name}` is the name of a class or quirk,
+                so it is read as content of `${show path}`. Rename the aspect.
+              '')
+          )
+      )
+      node;
+
+    hasSettingsDeep = path: node:
+      declaresSettings node
+      || lib.any (name: hasSettingsDeep (path ++ [name]) node.${name}) (lib.attrNames (childAspects path node));
+
+    settingsChildren = path: node:
+      childAspects path node
+      |> lib.filterAttrs (name: hasSettingsDeep (path ++ [name]));
+
+    # `context` is passed to settings blocks that are functions. `included` are the
+    # resolved aspects (`<entity>.aspects`) to keep settings of; their `identity`
+    # is the slash-joined attrpath, e.g. "core/displayManagers/ly".
+    forEntity = {
+      context,
+      included,
+    }: let
+      # The submodule of one aspect: its own settings, and a child for each
+      # sub-aspect with settings.
+      nodeModule = path: node: let
+        own = reshapeSettings context (node.${key} or {});
+        children = settingsChildren path node;
+        shadowed = lib.attrNames (builtins.intersectAttrs children own.options);
+      in {
+        inherit (own) config;
+
+        # Imported, so that one clashing with a setting of its own fails instead
+        # of being replaced.
+        imports =
+          own.imports
+          ++ (extraKeys
+            |> lib.filterAttrs (k: _: node ? ${k})
+            |> lib.mapAttrsToList (k: toOptions: {options = toOptions context node.${k};}));
+
+        # The check is here rather than around the module: the type is built while
+        # the aspects are still being evaluated.
+        options =
+          lib.throwIf (shadowed != []) ''
+            `${show path}` declares the ${key} `${lib.concatStringsSep "`, `" shadowed}`, but also has a sub-aspect of the same name with its own settings.
+            Both would be `settings.${show (path ++ [(lib.head shadowed)])}`. Rename one of them.
+          '' (own.options
+            // lib.mapAttrs (
+              name: child:
+                mkOption {
+                  type = types.submodule (nodeModule (path ++ [name]) child);
+                  default = {};
+                  description = "Settings under ${name}.";
+                }
+            )
+            children);
+      };
+
+      includedSet = lib.genAttrs (map (node: node.identity or "") included) (_: true);
+
+      # Keep only the aspects the entity includes and the branches leading to them,
+      # so that a setting of any other aspect is an unknown option.
+      prune = path: node: let
+        children = childAspects path node;
+        kept =
+          children
+          |> lib.filterAttrs (_: child: child._type or null != "option")
+          |> lib.mapAttrs (name: prune (path ++ [name]))
+          |> lib.filterAttrs (_: child: child != null);
+      in
+        if includedSet ? ${lib.concatStringsSep "/" path} || kept != {}
+        then removeAttrs node (lib.attrNames children) // kept
+        else null;
+
+      tree = let
+        pruned = prune [] (aspects
+          // (namespaces
+            |> lib.mapAttrs (_: lib.filterAttrs (name: _: !(isStructuralKey name)))
+            |> lib.filterAttrs (_: namespace: namespace != {})));
+      in
+        if pruned == null
+        then {}
+        else pruned;
+
+      declarationsIn = k: path: node:
+        lib.optional (node ? ${k}) {
+          aspect = path;
+          value = node.${k};
+        }
+        ++ (settingsChildren path node
+          |> lib.mapAttrsToList (name: declarationsIn k (path ++ [name]))
+          |> lib.concatLists);
+    in {
+      # The `settings` option of the entity.
+      option =
+        mkOption {
+          type = types.submodule (nodeModule [] tree);
+          default = {};
+          description = "Settings of the included aspects, at each aspect's attrpath.";
+        }
+        // {
+          identity = false;
+        };
+
+      # Every included aspect's value of a reserved key, as `{aspect; value;}` with
+      # the aspect's attrpath, which is also where its settings are.
+      declarationsOf = k: declarationsIn k [] tree;
+    };
+  in {
+    inherit forEntity;
+    reservedKeys = settingsKeys;
+  };
+}
