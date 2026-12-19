@@ -42,6 +42,8 @@
         "~/nix-config"
       ];
 
+      nixvim.plugins.masm.debugger.interface = "seer";
+
       dev.tools.git = {
         username = "IRefactoredThat";
         email = "nikola.l.savic@protonmail.com";
