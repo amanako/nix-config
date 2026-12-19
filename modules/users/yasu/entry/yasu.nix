@@ -56,6 +56,8 @@
         "~/Faks/Projects"
       ];
 
+      nixvim.plugins.masm.debugger.interface = "seer";
+
       dev = {
         tools = {
           git = {

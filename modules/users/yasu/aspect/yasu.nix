@@ -92,6 +92,8 @@
 
       nixvim.plugins.blink-cmp
       nixvim.plugins.lsp-lines
+      nixvim.plugins.masm
+      nixvim.plugins.masm.debugger
       nixvim.plugins.lsp
       nixvim.plugins.noice
       nixvim.plugins.trouble
