@@ -1,6 +1,4 @@
 {lib, ...}: {
-  amanako.quirkKinds.stylixHMSettings = "user";
-
   den.quirks.stylixHMSettings = {
     description = ''
       Settings provided to stylix home-manager module. Contributions are

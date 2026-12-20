@@ -5,8 +5,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.diskoConfig = "host";
-
   den.quirks.diskoConfig = {
     description = ''
       Declarative disk partitioning using disko. Each contribution is an

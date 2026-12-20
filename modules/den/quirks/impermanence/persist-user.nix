@@ -5,8 +5,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.persistUser = "user";
-
   den.quirks.persistUser = let
     availablePaths = ["directory" "file"];
 

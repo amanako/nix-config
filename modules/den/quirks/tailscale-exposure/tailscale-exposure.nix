@@ -5,8 +5,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.tailscaleExposure = "host";
-
   den.quirks.tailscaleExposure = {
     description = ''
       Tailscale exposure registrations for a host. Each contribution is an

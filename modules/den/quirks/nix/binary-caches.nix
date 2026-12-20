@@ -5,8 +5,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.binaryCaches = "host";
-
   den.quirks.binaryCaches = {
     description = ''
       Binary caches a host serves. Published by cache servers such as

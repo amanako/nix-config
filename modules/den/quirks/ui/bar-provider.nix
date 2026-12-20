@@ -1,6 +1,4 @@
 {lib, ...}: {
-  amanako.quirkKinds.barProvider = "user";
-
   den.quirks.barProvider = {
     description = ''
       Name of the top-layer bar an aspect provides (e.g. "waybar", or a

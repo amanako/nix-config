@@ -1,6 +1,4 @@
 {lib, ...}: {
-  amanako.quirkKinds.stylixNixOSSettings = "host";
-
   den.quirks.stylixNixOSSettings = {
     description = ''
       Settings provided to stylix nixos module. Contributions are merged with

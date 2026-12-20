@@ -12,7 +12,8 @@
 # guess. It also silences the reports about content that doesn't apply.
 #
 # What counts as content of a kind is declared with `amanako.entityKinds.<kind>`
-# next to the kind's schema, and the kind of a quirk with `amanako.quirkKinds`.
+# next to the kind's schema. The kind of a quirk is that of the class lambdas
+# taking it as an argument, unless `amanako.quirkKinds` overrides it.
 #
 # Content counts as present even when it is empty (`nixos = {}`).
 {
@@ -26,9 +27,71 @@
     mkOption
     types
     ;
+  inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
 
   allAspects = den.aspects // den.ful;
   allQuirks = lib.attrNames den.quirks;
+
+  # The quirks taken as an argument by any class lambda, as `{quirk; kind;}`.
+  # Lambdas in `provides` are left out: they run for another entity than the one
+  # including the aspect.
+  quirkReaders = {
+    entityKinds,
+    aspects,
+    quirks,
+  }: let
+    # Den wraps class content and keeps what was written in `__contentValues`.
+    argsOf = content:
+      (
+        if builtins.isFunction content
+        then [content]
+        else content.__contentValues or [] |> map (definition: definition.value or definition)
+      )
+      |> lib.filter builtins.isFunction
+      |> lib.concatMap (lambda: lib.attrNames (lib.functionArgs lambda));
+
+    isAspect = name: value:
+      builtins.isAttrs value
+      && !(isStructuralKey name)
+      && !(lib.elem name ["to-hosts" "to-users"])
+      && !(den.classes ? ${name})
+      && !(lib.elem name quirks);
+
+    readersIn = node:
+      (entityKinds
+        |> lib.mapAttrsToList (kind: {
+          classes,
+          sharedClasses,
+          ...
+        }:
+          classes
+          ++ sharedClasses
+          |> lib.concatMap (class: argsOf (node.${class} or {}))
+          |> lib.filter (arg: lib.elem arg quirks)
+          |> map (quirk: {inherit quirk kind;}))
+        |> lib.concatLists)
+      ++ (node
+        |> lib.filterAttrs isAspect
+        |> lib.attrValues
+        |> lib.concatMap readersIn);
+  in
+    aspects
+    |> lib.filterAttrs (name: value: builtins.isAttrs value && !(isStructuralKey name))
+    |> lib.attrValues
+    |> lib.concatMap readersIn;
+
+  # Kinds of the quirks read by class lambdas: `{persistHost = ["host"]; ...}`.
+  inferQuirkKinds = args:
+    quirkReaders args
+    |> lib.groupBy (reader: reader.quirk)
+    |> lib.mapAttrs (_: readers: readers |> map (reader: reader.kind) |> lib.unique |> lib.naturalSort);
+
+  # Shared by all hosts, so the aspects are walked once.
+  inferredQuirkKinds = inferQuirkKinds {
+    inherit (config.amanako) entityKinds;
+    aspects = allAspects;
+    quirks = allQuirks;
+  };
 in {
   options.amanako.entityKinds = mkOption {
     type = types.attrsOf (types.submodule {
@@ -69,6 +132,8 @@ in {
     den.reservedKeys = ["entityKinds"];
 
     amanako.lib = {
+      inherit inferQuirkKinds;
+
       # `entities` are the entities to check, each with the aspects it includes
       # itself: `{name; kind; includes = ["core/nix/nh" ...]; receives; parent;}`.
       # `receives` are its classes, and `parent` is the entity it belongs to.
@@ -85,15 +150,18 @@ in {
         aspects ? allAspects,
         entityKinds ? config.amanako.entityKinds,
         quirks ? allQuirks,
-        quirkKinds ? config.amanako.quirkKinds,
+        inferred ? inferredQuirkKinds,
+        overrides ? config.amanako.quirkKinds,
       }: let
         kinds = lib.attrNames entityKinds;
 
-        kindOfQuirk = quirk:
-          quirkKinds.${quirk}
-          or (throw "The quirk `${quirk}` has no entity kind. Set `amanako.quirkKinds.${quirk}` to one of ${toString kinds} next to its declaration.");
+        kindsOfQuirk = quirk:
+          overrides.${quirk}
+          or inferred.${quirk}
+          or (throw "No class lambda takes the quirk `${quirk}` as an argument, so its entity kind is unknown. Remove the quirk, or set `amanako.quirkKinds.${quirk}` next to its declaration.");
 
-        quirksOf = lib.genAttrs kinds (kind: quirks |> lib.filter (quirk: kindOfQuirk quirk == kind));
+        # A quirk of several kinds says nothing about who an aspect is meant for.
+        quirksOf = lib.genAttrs kinds (kind: quirks |> lib.filter (quirk: kindsOfQuirk quirk == [kind]));
 
         contentKeys =
           entityKinds

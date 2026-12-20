@@ -10,12 +10,13 @@
     ;
 in {
   options.amanako.quirkKinds = mkOption {
-    type = types.attrsOf (types.enum (lib.attrNames config.amanako.entityKinds));
+    type = types.attrsOf (types.nonEmptyListOf (types.enum (lib.attrNames config.amanako.entityKinds)));
     default = {};
-    example = {persistHost = "host";};
+    example = {sshPeers = ["host"];};
     description = ''
-      The entity kind whose scope a quirk is collected in. Every quirk needs
-      one, set next to its declaration.
+      The entity kinds whose aspects contribute to a quirk. Inferred from the
+      class lambdas reading the quirk, so only needed when these run for another
+      kind of entity than the one contributing.
     '';
   };
 }

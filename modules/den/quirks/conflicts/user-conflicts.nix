@@ -50,8 +50,6 @@
       };
   };
 in {
-  amanako.quirkKinds.userConflicts = "user";
-
   den.quirks.userConflicts = {
     description = ''
       User-scope conflict declarations between aspects.

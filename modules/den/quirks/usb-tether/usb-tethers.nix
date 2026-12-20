@@ -5,8 +5,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.usbTethers = "host";
-
   den.quirks.usbTethers = {
     description = ''
       The USB gadget Ethernet link a device offers. Published by

@@ -5,7 +5,8 @@
     types
     ;
 in {
-  amanako.quirkKinds.sshPeers = "host";
+  # Hosts contribute, while users read the records of every host.
+  amanako.quirkKinds.sshPeers = ["host"];
 
   den.quirks.sshPeers = {
     description = ''

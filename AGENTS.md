@@ -217,9 +217,13 @@ with who includes it (`amanako.lib.checkEntityKinds`, `modules/den/lib/entity-ki
 
 Set `entityKinds = ["host"]`, `["user"]` or both on an aspect to replace the guess,
 which also silences the warnings. Content counts even when it is empty
-(`nixos = {}`). Every quirk needs
-`amanako.quirkKinds.<name> = "host"` or `"user"` next to its declaration: the kind
-whose scope collects it. `provides.to-hosts` delivers only `nixos`, never quirks.
+(`nixos = {}`). `provides.to-hosts` delivers only `nixos`, never quirks.
+
+A quirk's kind is that of the class lambdas taking it as an argument (`nixos`: host,
+`hm`: user), so a new quirk usually needs no label. A quirk no lambda reads fails the
+build. When a quirk is read by another kind of entity than the one contributing (like
+`sshPeers`), set `amanako.quirkKinds.<name> = ["host"]` next to its declaration.
+
 Classes and settings keys of each kind are declared in
 `modules/den/schema/<kind>/` (`amanako.entityKinds.<kind>`). When adding a class, such as
 `darwin`, add it there.

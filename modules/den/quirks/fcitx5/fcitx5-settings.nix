@@ -5,8 +5,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.fcitx5Settings = "user";
-
   den.quirks.fcitx5Settings = {
     description = ''
       Contributions to `homeManager.programs.i18n.inputMethod.fcitx5`.

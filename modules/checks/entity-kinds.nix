@@ -99,10 +99,11 @@
           ];
           inherit aspects entityKinds;
           quirks = ["hostData" "userData"];
-          quirkKinds = {
-            hostData = "host";
-            userData = "user";
+          inferred = {
+            hostData = ["host"];
+            userData = ["user"];
           };
+          overrides = {};
         }
         // removeAttrs args ["host" "user" "hostReceives" "userReceives"]);
 
@@ -236,7 +237,7 @@
         expected = [];
       };
 
-      testUnlabelledQuirkThrows = {
+      testUnreadQuirkThrows = {
         expr =
           throws
           (checkWith {
@@ -247,7 +248,62 @@
         expected = true;
       };
 
-      testLabelledQuirksExist = {
+      testOverrideReplacesInferredKind = {
+        expr =
+          (checkWith {
+            user = ["hostQuirkOnly"];
+            overrides.hostData = ["user"];
+          })
+          .misplaced;
+        expected = [];
+      };
+
+      # Says nothing about who the aspect is meant for.
+      testQuirkOfSeveralKinds = {
+        expr =
+          (checkWith {
+            host = ["hostQuirkOnly"];
+            user = ["hostQuirkOnly"];
+            inferred = {
+              hostData = ["host" "user"];
+              userData = ["user"];
+            };
+          })
+          .misplaced;
+        expected = [];
+      };
+
+      testInferQuirkKinds = {
+        expr = amanako.lib.inferQuirkKinds {
+          inherit entityKinds;
+          quirks = ["hostData" "userData" "shared" "unread" "provided"];
+          aspects = {
+            # As den stores class content.
+            collector.nixos.__contentValues = [{value = {hostData, ...}: hostData;}];
+            group.nested.hm = {
+              userData,
+              shared ? [],
+              ...
+            }:
+              userData ++ shared;
+            other.darwin = {
+              shared,
+              pkgs,
+            }:
+              shared;
+            static.nixos.__contentValues = [{value = {};}];
+            emitter.unread = [];
+            deliverer.provides.to-hosts.nixos = {provided, ...}: provided;
+          };
+        };
+        expected = {
+          hostData = ["host"];
+          userData = ["user"];
+          shared = ["host" "user"];
+        };
+      };
+
+      testOverriddenQuirksExist = {
         expr = lib.subtractLists (lib.attrNames den.quirks) (lib.attrNames amanako.quirkKinds);
         expected = [];
       };

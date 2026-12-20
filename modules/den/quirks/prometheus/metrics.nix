@@ -9,8 +9,6 @@
     types
     ;
 in {
-  amanako.quirkKinds.prometheusMetrics = "host";
-
   den.quirks.prometheusMetrics = {
     description = "Prometheus metric endpoints for hosts.";
 
