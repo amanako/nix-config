@@ -15,7 +15,7 @@
     };
 
     # Home manager already handles enabling the shell so just enable shell on hosts so that users will be able to use them.
-    nixos = {
+    provides.to-hosts.nixos = {
       user,
       lib,
       ...

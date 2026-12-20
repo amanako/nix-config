@@ -17,7 +17,7 @@
       ".local/share/Steam"
     ];
 
-    nixos = {
+    provides.to-hosts.nixos = {
       user,
       pkgs,
       lib,

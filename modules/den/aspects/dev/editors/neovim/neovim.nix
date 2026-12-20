@@ -10,7 +10,7 @@
     ];
 
     # Should fix binary problems with mason/tree-sitter for example
-    nixos.programs.nix-ld.enable = true;
+    provides.to-hosts.nixos.programs.nix-ld.enable = true;
 
     hm = {
       user,

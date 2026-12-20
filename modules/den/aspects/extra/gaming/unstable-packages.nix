@@ -6,7 +6,7 @@
       den.aspects.extra.bleeding-edge.chaotic
     ];
 
-    nixos = {pkgs, ...}: {
+    provides.to-hosts.nixos = {pkgs, ...}: {
       programs.gamescope.package = pkgs.gamescope_git;
       programs.steam = {
         package = pkgs.jovian-chaotic.steam;

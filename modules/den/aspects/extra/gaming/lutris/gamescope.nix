@@ -75,7 +75,7 @@ in {
     # capSysNice stays off (see the steam aspect): bubblewrap strips
     # CAP_SYS_NICE from nested gamescope, so the "No CAP_SYS_NICE" warning is
     # expected and harmless.
-    nixos.programs.gamescope = {
+    provides.to-hosts.nixos.programs.gamescope = {
       enable = true;
       capSysNice = lib.mkForce false;
     };

@@ -16,7 +16,7 @@
       or people who would like to improve their gaming and system experience.
     '';
 
-    nixos = {
+    provides.to-hosts.nixos = {
       imports = with inputs.nix-gaming.nixosModules; [
         platformOptimizations
         pipewireLowLatency

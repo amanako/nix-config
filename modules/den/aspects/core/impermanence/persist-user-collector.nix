@@ -30,7 +30,7 @@
         home.persistence.${cfg.persistenceDir} = persistUser |> mkPersist;
       };
 
-    nixos = {
+    provides.to-hosts.nixos = {
       host,
       user,
       persistUser,

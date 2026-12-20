@@ -211,7 +211,11 @@
   allAspects = let
     contentKeys = lib.attrNames config.den.classes ++ lib.attrNames config.den.quirks ++ config.den.reservedKeys;
     structuralKeys = ["_" "provides" "meta" "includes" "excludes" "description" "name" "classes" "admits" "policies" "policyEnforcement"];
-    hasContent = node: lib.any (key: node ? ${key}) contentKeys || (node.includes or []) != [];
+    hasContent = node:
+      lib.any (key: node ? ${key}) contentKeys
+      || (node.includes or []) != []
+      # Content a user's aspect delivers to its host.
+      || (node.provides or {}) ? to-hosts;
     isChild = node: key: value:
       builtins.isAttrs value
       && value ? meta

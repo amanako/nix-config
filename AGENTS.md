@@ -9,6 +9,7 @@
 - [Cross-scope membership checks (`hasAspect` is projected)](#cross-scope-membership-checks-hasaspect-is-projected)
 - [Namespaces](#namespaces)
 - [`provides.to-users`](#providesto-users)
+- [`provides.to-hosts`](#providesto-hosts)
 - [`flake.nix` is generated — do not edit it by hand](#flakenix-is-generated--do-not-edit-it-by-hand)
 - [Commands](#commands)
   * [Validation (mirrors CI)](#validation-mirrors-ci)
@@ -186,6 +187,17 @@ A host aspect can inject aspects into its users using
 `den.aspects.core.impermanence.persist-user-collector` to its users
 (`modules/den/aspects/core/impermanence/impermanence.nix`). Use this for
 host-driven, user-wide config rather than duplicating includes per user.
+
+## `provides.to-hosts`
+
+Don't rely on a plain `nixos` in an aspect included by a **user** to configure the
+host (den #694). Until a den release planned for 2027-01-01 it still arrives, with a
+"receives nixos content only through den's transition default" warning; after that
+it silently stays with the user. If the host needs the config, write
+`provides.to-hosts.nixos = ...` instead; `den.batteries.mutual-provider` delivers
+it. This also works when a host includes the aspect. Keep plain `nixos` for aspects
+that hosts include, and for aspects whose `nixos` half should only apply where a
+host includes them (e.g. `core.nix.nh`).
 
 ## `flake.nix` is generated — do not edit it by hand
 

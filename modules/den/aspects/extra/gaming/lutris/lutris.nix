@@ -23,7 +23,7 @@
       libraries = [(p: [p.gamemode.lib])];
     };
 
-    nixos.programs.gamemode.enable = true;
+    provides.to-hosts.nixos.programs.gamemode.enable = true;
 
     hm = {
       pkgs,

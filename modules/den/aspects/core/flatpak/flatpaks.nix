@@ -41,6 +41,6 @@
     # user profile: You're using home-manager with NixOS.
     # Flatpak is not enabled in your NixOS config.
     # This setup is unsupported.
-    nixos.services.flatpak.enable = true;
+    provides.to-hosts.nixos.services.flatpak.enable = true;
   };
 }

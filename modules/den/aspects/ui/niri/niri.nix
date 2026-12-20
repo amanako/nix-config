@@ -35,7 +35,7 @@
       niri.niriSettingsCollector
     ];
 
-    nixos = {inputs', ...}: {
+    provides.to-hosts.nixos = {inputs', ...}: {
       systemd.user.services.niri-flake-polkit.enable = false;
       nixpkgs.overlays = [inputs.niri.overlays.niri];
       # Necessary for niri to be enabled via nixos class.
