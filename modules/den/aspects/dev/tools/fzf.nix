@@ -2,8 +2,6 @@
   den.aspects.dev.tools.fzf = {
     description = "A general-purpose command-line fuzzy finder.";
 
-    nixos.programs.fzf.fuzzyCompletion = true;
-
     hm = {
       pkgs,
       lib,
