@@ -4,6 +4,11 @@
   lib,
   ...
 }: {
+  # A user's plain `nixos` stays with the user; `provides.to-hosts` is what
+  # reaches the host. Den drops this option together with the old default in a
+  # release planned for 2027-01-01; remove it then.
+  den.migrations.user-host-content.acknowledged = true;
+
   den.schema.host = {host, ...}: {
     includes = [
       den.batteries.hostname
