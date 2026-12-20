@@ -11,7 +11,7 @@
       user,
       ...
     }:
-    # Starship needs to be setup for plugin to work
+      # Starship needs to be setup for plugin to work
       lib.optionalAttrs (user.hasAspect den.aspects.dev.tools.starship) {
         programs.yazi.plugins.starship = {
           package = pkgs.yaziPlugins.starship;
