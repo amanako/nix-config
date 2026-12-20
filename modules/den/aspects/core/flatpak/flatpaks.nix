@@ -7,10 +7,6 @@
       Provides the declarative-flatpak home-manager module to users for per-user flatpak management.
     '';
 
-    persistHost.directories = [
-      "/var/lib/flatpak"
-    ];
-
     persistUser.directories = [
       ".var/app"
       ".local/share/flatpak"
