@@ -16,7 +16,7 @@
       ])
     ];
 
-    hostConflicts.assertions = [
+    userConflicts.assertions = [
       ({host, ...}: [
         {
           subject = ["nixvim.plugins.oravim"];

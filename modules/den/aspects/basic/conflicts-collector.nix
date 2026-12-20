@@ -117,6 +117,7 @@ in {
 
     hm = {
       userConflicts,
+      host,
       user,
       config,
       ...
@@ -126,7 +127,7 @@ in {
         quirk = "userConflicts";
         inherit config;
         entity = {
-          inherit user;
+          inherit host user;
         };
       };
   };
