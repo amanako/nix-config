@@ -6,6 +6,9 @@
       Aspect to wire in default shell for the user, based on user.settings.dev.shells.defaultShell option.
     '';
 
+    # Sets the login shell of users without Home Manager too.
+    entityKinds = ["user"];
+
     user = {
       user,
       pkgs,

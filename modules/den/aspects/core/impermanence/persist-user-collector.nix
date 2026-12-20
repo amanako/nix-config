@@ -19,6 +19,9 @@
         |> lib.unique;
     };
   in {
+    # Handles users without Home Manager through `provides.to-hosts`.
+    entityKinds = ["user"];
+
     hm = {
       host,
       persistUser,

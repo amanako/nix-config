@@ -10,6 +10,7 @@
 - [Namespaces](#namespaces)
 - [`provides.to-users`](#providesto-users)
 - [`provides.to-hosts`](#providesto-hosts)
+- [Entity kinds: where an aspect may be included](#entity-kinds-where-an-aspect-may-be-included)
 - [`flake.nix` is generated — do not edit it by hand](#flakenix-is-generated--do-not-edit-it-by-hand)
 - [Commands](#commands)
   * [Validation (mirrors CI)](#validation-mirrors-ci)
@@ -194,14 +195,31 @@ battery is deliberately not included). Include the aspect on the user, or use
 
 ## `provides.to-hosts`
 
-Don't rely on a plain `nixos` in an aspect included by a **user** to configure the
-host (den #694). Until a den release planned for 2027-01-01 it still arrives, with a
-"receives nixos content only through den's transition default" warning; after that
-it silently stays with the user. If the host needs the config, write
-`provides.to-hosts.nixos = ...` instead; `den.batteries.mutual-provider` delivers
-it. This also works when a host includes the aspect. Keep plain `nixos` for aspects
-that hosts include, and for aspects whose `nixos` half should only apply where a
-host includes them (e.g. `core.nix.nh`).
+A plain `nixos` in an aspect included by a **user** stays with the user and never
+reaches the host (den #694; `den.migrations.user-host-content.acknowledged` is set
+in `modules/den/schema/host/default.nix`), and den doesn't warn about it. If the
+host needs the config, write `provides.to-hosts.nixos = ...` instead;
+`den.batteries.mutual-provider` delivers it. This also works when a host includes the
+aspect. Keep plain `nixos` for aspects that hosts include, and for aspects whose
+`nixos` half should only apply where a host includes them (e.g. `core.nix.nh`).
+
+## Entity kinds: where an aspect may be included
+
+`basic.entity-kinds-checker` runs on every host and compares each aspect's content
+with who includes it (`amanako.lib.checkEntityKinds`, `modules/den/lib/entity-kinds.nix`):
+
+- Only host content (`nixos`, `hostSettings`, host quirks, ...) on a user, or only
+  user content (`hm`, `userSettings`, user quirks, ...) on a host, fails the build.
+- A user including an aspect whose host half (`nixos` or a host quirk) never reaches
+  the host, because the host doesn't include the aspect, is a warning.
+- A user without `homeManager` in `classes` including an aspect with `hm` is a
+  warning.
+
+Set `entityKinds = ["host"]`, `["user"]` or both on an aspect to replace the guess,
+which also silences the warnings. Content counts even when it is empty
+(`nixos = {}`). Every quirk needs
+`amanako.quirkKinds.<name> = "host"` or `"user"` next to its declaration: the kind
+whose scope collects it. `provides.to-hosts` delivers only `nixos`, never quirks.
 
 ## `flake.nix` is generated — do not edit it by hand
 
