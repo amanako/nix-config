@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,7 +10,7 @@
     ;
 in {
   options.amanako.quirkKinds = mkOption {
-    type = types.attrsOf (types.enum ["host" "user"]);
+    type = types.attrsOf (types.enum (lib.attrNames config.amanako.entityKinds));
     default = {};
     example = {persistHost = "host";};
     description = ''

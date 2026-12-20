@@ -11,6 +11,9 @@
 # `entityKinds = ["host"]` (or `"user"`, or both) on an aspect replaces the
 # guess. It also silences the reports about content that doesn't apply.
 #
+# What counts as content of a kind is declared with `amanako.entityKinds.<kind>`
+# next to the kind's schema, and the kind of a quirk with `amanako.quirkKinds`.
+#
 # Content counts as present even when it is empty (`nixos = {}`).
 {
   config,
@@ -18,142 +21,187 @@
   lib,
   ...
 }: let
-  kinds = ["host" "user"];
+  inherit
+    (lib)
+    mkOption
+    types
+    ;
 
-  classes = {
-    host = ["nixos"];
-    user = homeManagerClasses ++ ["user"];
-  };
-
-  homeManagerClasses = ["hm" "homeManager"];
-
-  settings = {
-    host = ["hostSettings" "hostSecrets"];
-    user = ["userSettings"];
-  };
+  allAspects = den.aspects // den.ful;
+  allQuirks = lib.attrNames den.quirks;
 in {
-  den.reservedKeys = ["entityKinds"];
+  options.amanako.entityKinds = mkOption {
+    type = types.attrsOf (types.submodule {
+      options = {
+        classes = mkOption {
+          type = types.listOf types.str;
+          default = [];
+          example = ["nixos" "darwin"];
+          description = "Classes of which each entity of the kind receives some, as told by `receives`.";
+        };
 
-  # `included` holds, per entity kind, the aspects each entity includes itself:
-  # `{host.<name> = ["core/nix/nh" ...]; user.<name> = [...];}`.
-  #
-  # Returns lists of `{entity; kind; aspect; keys;}`:
-  # - `misplaced`: the aspect isn't meant for this kind of entity,
-  # - `ignored`: a user includes an aspect whose host half (`keys`) never
-  #   reaches the host, since the host doesn't include the aspect,
-  # - `withoutHomeManager`: a user without Home Manager includes an aspect with
-  #   Home Manager content.
-  amanako.lib.checkEntityKinds = {
-    included,
-    # Names of the users without Home Manager.
-    usersWithoutHomeManager ? [],
-    # Overridden only by tests.
-    aspects ? den.aspects // den.ful,
-    quirks ? lib.attrNames den.quirks,
-    quirkKinds ? config.amanako.quirkKinds,
-  }: let
-    kindOfQuirk = quirk:
-      quirkKinds.${quirk}
-      or (throw "The quirk `${quirk}` has no entity kind. Set `amanako.quirkKinds.${quirk}` to \"host\" or \"user\" next to its declaration.");
-    quirksOf = quirks |> lib.groupBy kindOfQuirk;
+        receives = mkOption {
+          type = types.functionTo (types.listOf types.str);
+          example = lib.literalExpression "host: [host.class]";
+          description = "The ones of `classes` that a given entity receives.";
+        };
 
-    # What only applies in the scope of an entity of this kind. A host's
-    # settings aren't here: they also cover the aspects its users include.
-    scopedKeys = lib.genAttrs kinds (kind: classes.${kind} ++ quirksOf.${kind} or []);
+        sharedClasses = mkOption {
+          type = types.listOf types.str;
+          default = [];
+          example = ["os"];
+          description = "Classes every entity of the kind receives.";
+        };
 
-    has = keys: node: keys |> lib.filter (key: node ? ${key});
-    provides = target: node: (node.provides or {}) ? ${target};
+        settingsKeys = mkOption {
+          type = types.listOf types.str;
+          default = [];
+          example = ["hostSettings"];
+          description = "Reserved aspect keys declaring settings of the kind.";
+        };
+      };
+    });
+    default = {};
+    description = "What aspects can contain for each kind of entity, set next to the kind's schema.";
+  };
 
-    inferKinds = node: let
-      found =
-        kinds
-        |> lib.filter (kind:
-          has (scopedKeys.${kind} ++ settings.${kind}) node
-          != []
-          || (kind == "host" && provides "to-users" node));
-    in
-      if found == [] || provides "to-hosts" node
-      then kinds
-      else found;
+  config = {
+    den.reservedKeys = ["entityKinds"];
 
-    # Synthetic nodes (e.g. `<aspect>/to-hosts`) and inline includes aren't
-    # aspects of their own.
-    findAspect = path: let
-      parts = lib.splitString "/" path;
-      node = lib.attrByPath parts null aspects;
-    in
-      if lib.elem (lib.last parts) ["to-hosts" "to-users"] || !(builtins.isAttrs node)
-      then null
-      else node;
+    amanako.lib = {
+      # `entities` are the entities to check, each with the aspects it includes
+      # itself: `{name; kind; includes = ["core/nix/nh" ...]; receives; parent;}`.
+      # `receives` are its classes, and `parent` is the entity it belongs to.
+      #
+      # Returns lists of `{entity; kind; aspect; keys;}`:
+      # - `misplaced`: the aspect isn't meant for this kind of entity,
+      # - `ignored`: the entity includes an aspect with content for its parent
+      #   (`keys`), which never gets there, since the parent doesn't include it,
+      # - `unreceived`: the entity receives none of the classes (`keys`) the aspect
+      #   has for its kind, e.g. `hm` for a user without Home Manager.
+      checkEntityKinds = {
+        entities,
+        # Overridden only by tests.
+        aspects ? allAspects,
+        entityKinds ? config.amanako.entityKinds,
+        quirks ? allQuirks,
+        quirkKinds ? config.amanako.quirkKinds,
+      }: let
+        kinds = lib.attrNames entityKinds;
 
-    inclusions =
-      included
-      |> lib.mapAttrsToList (kind:
-        lib.mapAttrsToList (entity:
-          lib.concatMap (path: let
-            node = findAspect path;
+        kindOfQuirk = quirk:
+          quirkKinds.${quirk}
+          or (throw "The quirk `${quirk}` has no entity kind. Set `amanako.quirkKinds.${quirk}` to one of ${toString kinds} next to its declaration.");
+
+        quirksOf = lib.genAttrs kinds (kind: quirks |> lib.filter (quirk: kindOfQuirk quirk == kind));
+
+        contentKeys =
+          entityKinds
+          |> lib.mapAttrs (kind: {
+            classes,
+            sharedClasses,
+            settingsKeys,
+            ...
+          }:
+            classes ++ sharedClasses ++ settingsKeys ++ quirksOf.${kind});
+
+        has = keys: node: keys |> lib.filter (key: node ? ${key});
+        provides = target: node: (node.provides or {}) ? ${target};
+
+        inferKinds = node: let
+          found =
+            kinds
+            |> lib.filter (kind:
+              has contentKeys.${kind} node
+              != []
+              || (kind == "host" && provides "to-users" node));
+        in
+          if found == [] || provides "to-hosts" node
+          then kinds
+          else found;
+
+        # Synthetic nodes (e.g. `<aspect>/to-hosts`) and inline includes aren't
+        # aspects of their own.
+        findAspect = path: let
+          parts = lib.splitString "/" path;
+          node = lib.attrByPath parts null aspects;
+        in
+          if lib.elem (lib.last parts) ["to-hosts" "to-users"] || !(builtins.isAttrs node)
+          then null
+          else node;
+
+        inclusions =
+          entities
+          |> lib.concatMap (entity:
+            entity.includes
+            |> lib.concatMap (path: let
+              node = findAspect path;
+            in
+              lib.optional (node != null) {inherit entity path node;}));
+
+        # Content of an aspect meant for this kind of entity, without `entityKinds`.
+        unmarked =
+          inclusions
+          |> lib.filter ({
+            entity,
+            node,
+            ...
+          }:
+            !(node ? entityKinds) && lib.elem entity.kind (inferKinds node));
+
+        report = inclusion: keys: {
+          entity = inclusion.entity.name;
+          inherit (inclusion.entity) kind;
+          inherit keys;
+          aspect = lib.replaceStrings ["/"] ["."] inclusion.path;
+        };
+
+        # Reports the inclusions for which `keysOf` finds any.
+        reportKeys = keysOf:
+          lib.concatMap (inclusion: let
+            keys = keysOf inclusion;
           in
-            lib.optional (node != null) {
-              inherit entity kind path node;
-            })))
-      |> lib.flatten;
+            lib.optional (keys != []) (report inclusion keys));
+      in {
+        misplaced =
+          inclusions
+          |> lib.filter ({
+            entity,
+            node,
+            ...
+          }:
+            !(lib.elem entity.kind (node.entityKinds or (inferKinds node))))
+          |> map (inclusion:
+            report inclusion (kinds
+              |> lib.remove inclusion.entity.kind
+              |> lib.concatMap (kind: has contentKeys.${kind} inclusion.node)));
 
-    hostPaths = included.host |> lib.attrValues |> lib.concatLists;
+        # The parent's settings don't count: they also cover the aspects its
+        # children include.
+        ignored =
+          unmarked
+          |> reportKeys ({
+            entity,
+            path,
+            node,
+          }: let
+            parent = entity.parent or null;
+          in
+            lib.optionals (parent != null && !(lib.elem path parent.includes)) (
+              has (parent.receives ++ entityKinds.${parent.kind}.sharedClasses ++ quirksOf.${parent.kind}) node
+            ));
 
-    report = inclusion: keys: {
-      inherit (inclusion) entity kind;
-      inherit keys;
-      aspect = lib.replaceStrings ["/"] ["."] inclusion.path;
+        unreceived =
+          unmarked
+          |> reportKeys ({
+            entity,
+            node,
+            ...
+          }: let
+            present = has entityKinds.${entity.kind}.classes node;
+          in
+            lib.optionals (lib.intersectLists present entity.receives == []) present);
+      };
     };
-  in {
-    misplaced =
-      inclusions
-      |> lib.filter ({
-        kind,
-        node,
-        ...
-      }:
-        !(lib.elem kind (node.entityKinds or (inferKinds node))))
-      |> map (inclusion: let
-        other = lib.head (lib.remove inclusion.kind kinds);
-      in
-        report inclusion (has (scopedKeys.${other} ++ settings.${other}) inclusion.node));
-
-    ignored =
-      inclusions
-      |> lib.filter ({
-        kind,
-        path,
-        node,
-        ...
-      }:
-        kind
-        == "user"
-        && !(node ? entityKinds)
-        && !(lib.elem path hostPaths)
-        && lib.elem "user" (inferKinds node))
-      |> lib.concatMap (inclusion: let
-        keys = has scopedKeys.host inclusion.node;
-      in
-        lib.optional (keys != []) (report inclusion keys));
-
-    withoutHomeManager =
-      inclusions
-      |> lib.filter ({
-        entity,
-        kind,
-        node,
-        ...
-      }:
-        kind
-        == "user"
-        && lib.elem entity usersWithoutHomeManager
-        && !(node ? entityKinds)
-        # Otherwise it is already in `misplaced`.
-        && lib.elem "user" (inferKinds node))
-      |> lib.concatMap (inclusion: let
-        keys = has homeManagerClasses inclusion.node;
-      in
-        lib.optional (keys != []) (report inclusion keys));
   };
 }

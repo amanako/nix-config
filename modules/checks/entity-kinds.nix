@@ -22,6 +22,10 @@
       };
       hostQuirkOnly.hostData = [];
       emptyHost.nixos = {};
+      anyHost = {
+        nixos = {};
+        darwin = {};
+      };
       accountOnly.user = {};
       hostSettingsAndHm = {
         hostSettings = {};
@@ -53,19 +57,56 @@
       };
     };
 
-    check = host: user:
-      amanako.lib.checkEntityKinds {
-        included = {
-          host.box = host;
-          user.ana = user;
-        };
-        inherit aspects;
-        quirks = ["hostData" "userData"];
-        quirkKinds = {
-          hostData = "host";
-          userData = "user";
-        };
+    entityKinds = {
+      host = {
+        classes = ["nixos" "darwin"];
+        receives = _: [];
+        sharedClasses = [];
+        settingsKeys = ["hostSettings"];
       };
+      user = {
+        classes = ["hm"];
+        receives = _: [];
+        sharedClasses = ["user"];
+        settingsKeys = ["userSettings"];
+      };
+    };
+
+    checkWith = {
+      host ? [],
+      user ? [],
+      hostReceives ? ["nixos"],
+      userReceives ? ["hm"],
+      ...
+    } @ args: let
+      box = {
+        name = "box";
+        kind = "host";
+        includes = host;
+        receives = hostReceives;
+      };
+    in
+      amanako.lib.checkEntityKinds ({
+          entities = [
+            box
+            {
+              name = "ana";
+              kind = "user";
+              includes = user;
+              receives = userReceives;
+              parent = box;
+            }
+          ];
+          inherit aspects entityKinds;
+          quirks = ["hostData" "userData"];
+          quirkKinds = {
+            hostData = "host";
+            userData = "user";
+          };
+        }
+        // removeAttrs args ["host" "user" "hostReceives" "userReceives"]);
+
+    check = host: user: checkWith {inherit host user;};
 
     misplaced = host: user: (check host user).misplaced |> map (r: "${r.entity}: ${r.aspect}");
     ignored = host: user: (check host user).ignored |> map (r: "${r.aspect}: ${toString r.keys}");
@@ -121,7 +162,7 @@
         expected = {
           misplaced = [];
           ignored = [];
-          withoutHomeManager = [];
+          unreceived = [];
         };
       };
 
@@ -147,28 +188,35 @@
         expected = ["ana: emptyHost"];
       };
 
-      testWithoutHomeManager = let
-        report = usersWithoutHomeManager:
-          (amanako.lib.checkEntityKinds {
-            included = {
-              host.box = ["both"];
-              user.ana = ["userOnly" "both" "group/nested" "markedBoth" "markedUser" "accountOnly"];
-            };
-            inherit usersWithoutHomeManager aspects;
-            quirks = [];
-            quirkKinds = {};
+      testUserWithoutHomeManager = let
+        report = userReceives:
+          (checkWith {
+            host = ["both"];
+            user = ["userOnly" "both" "group/nested" "markedBoth" "markedUser" "accountOnly"];
+            inherit userReceives;
           })
-          .withoutHomeManager
+          .unreceived
           |> map (r: "${r.entity}: ${r.aspect}");
       in {
         expr = {
-          with_ = report [];
-          without = report ["ana"];
+          with_ = report ["hm"];
+          without = report [];
         };
         expected = {
           with_ = [];
           without = ["ana: userOnly" "ana: both" "ana: group.nested"];
         };
+      };
+
+      testHostOfAnotherClass = {
+        expr =
+          (checkWith {
+            host = ["hostOnly" "anyHost" "hostQuirkOnly"];
+            hostReceives = ["darwin"];
+          })
+          .unreceived
+          |> map (r: "${r.entity}: ${r.aspect}: ${toString r.keys}");
+        expected = ["box: hostOnly: nixos"];
       };
 
       # `provides.to-hosts` delivers `nixos`, but not quirks.
@@ -191,14 +239,9 @@
       testUnlabelledQuirkThrows = {
         expr =
           throws
-          (amanako.lib.checkEntityKinds {
-            included = {
-              host.box = ["hostOnly"];
-              user = {};
-            };
-            inherit aspects;
+          (checkWith {
+            host = ["hostOnly"];
             quirks = ["newQuirk"];
-            quirkKinds = {};
           })
           .misplaced;
         expected = true;

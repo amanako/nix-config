@@ -6,6 +6,7 @@
   userSettings = amanako.lib.mkSettings {key = "userSettings";};
 in {
   den.reservedKeys = userSettings.reservedKeys;
+  amanako.entityKinds.user.settingsKeys = userSettings.reservedKeys;
 
   # Function-form schema entry: receives the entity context at evaluation
   # time (like preferences.nix), so deferred userSettings can reference user/host.

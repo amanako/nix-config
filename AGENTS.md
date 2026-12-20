@@ -212,14 +212,17 @@ with who includes it (`amanako.lib.checkEntityKinds`, `modules/den/lib/entity-ki
   user content (`hm`, `userSettings`, user quirks, ...) on a host, fails the build.
 - A user including an aspect whose host half (`nixos` or a host quirk) never reaches
   the host, because the host doesn't include the aspect, is a warning.
-- A user without `homeManager` in `classes` including an aspect with `hm` is a
-  warning.
+- An entity including an aspect that only has classes the entity doesn't receive,
+  e.g. `hm` for a user without `homeManager` in `classes`, is a warning.
 
 Set `entityKinds = ["host"]`, `["user"]` or both on an aspect to replace the guess,
 which also silences the warnings. Content counts even when it is empty
 (`nixos = {}`). Every quirk needs
 `amanako.quirkKinds.<name> = "host"` or `"user"` next to its declaration: the kind
 whose scope collects it. `provides.to-hosts` delivers only `nixos`, never quirks.
+Classes and settings keys of each kind are declared in
+`modules/den/schema/<kind>/` (`amanako.entityKinds.<kind>`). When adding a class, such as
+`darwin`, add it there.
 
 ## `flake.nix` is generated — do not edit it by hand
 

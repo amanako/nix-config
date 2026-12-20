@@ -15,6 +15,7 @@
   };
 in {
   den.reservedKeys = hostSettings.reservedKeys;
+  amanako.entityKinds.host.settingsKeys = hostSettings.reservedKeys;
 
   # Function-form schema entry: receives the entity context at evaluation
   # time (like preferences.nix), so deferred hostSettings can reference host.
