@@ -50,6 +50,8 @@
       };
   };
 in {
+  amanako.quirkKinds.hostConflicts = "host";
+
   # Host-scope conflict declarations. Kept separate from userConflicts because
   # function entries are resolved against the collecting scope's `config`: NixOS
   # here, Home Manager there. An entry reading e.g. `config.disko` would throw in

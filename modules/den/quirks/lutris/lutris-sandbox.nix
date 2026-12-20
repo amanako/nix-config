@@ -7,6 +7,8 @@
 
   injection = types.functionTo (types.listOf types.package);
 in {
+  amanako.quirkKinds.lutrisSandbox = "user";
+
   den.quirks.lutrisSandbox = {
     description = ''
       Packages and libraries injected into Lutris' bubblewrap FHS sandbox.

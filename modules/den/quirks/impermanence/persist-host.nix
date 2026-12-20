@@ -5,6 +5,8 @@
     types
     ;
 in {
+  amanako.quirkKinds.persistHost = "host";
+
   den.quirks.persistHost = let
     availablePaths = ["directory" "file"];
 

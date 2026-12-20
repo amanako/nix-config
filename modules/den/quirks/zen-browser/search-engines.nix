@@ -5,6 +5,8 @@
     types
     ;
 in {
+  amanako.quirkKinds.zenSearchEngines = "user";
+
   den.quirks.zenSearchEngines = {
     description = ''
       Search engines built by zen profile settings collector.

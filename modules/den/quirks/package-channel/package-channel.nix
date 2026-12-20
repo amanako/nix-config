@@ -9,6 +9,8 @@
     |> lib.filter (lib.hasPrefix "nixpkgs")
     |> lib.types.enum;
 in {
+  amanako.quirkKinds.packageChannels = "host";
+
   den.quirks.packageChannels = {
     description = ''
       Set the channel from which a package should be resolved in the host's
@@ -20,6 +22,8 @@ in {
 
     type = lib.types.attrsOf channels;
   };
+
+  amanako.quirkKinds.userPackageChannels = "user";
 
   den.quirks.userPackageChannels = {
     description = ''

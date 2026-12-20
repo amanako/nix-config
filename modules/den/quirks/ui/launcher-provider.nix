@@ -1,4 +1,6 @@
 {lib, ...}: {
+  amanako.quirkKinds.launcherProvider = "user";
+
   den.quirks.launcherProvider = {
     description = ''
       Name of the launcher an aspect provides (e.g. "vicinae", or a desktop

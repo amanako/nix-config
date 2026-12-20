@@ -5,6 +5,8 @@
     types
     ;
 in {
+  amanako.quirkKinds.userSecretEnv = "user";
+
   den.quirks.userSecretEnv = {
     description = ''
       User secrets exposed as environment variables, keyed by variable name.

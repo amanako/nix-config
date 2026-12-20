@@ -5,6 +5,8 @@
     types
     ;
 in {
+  amanako.quirkKinds.sshPeers = "host";
+
   den.quirks.sshPeers = {
     description = ''
       Addresses at which a host's SSH server is reachable. Aspects that know an

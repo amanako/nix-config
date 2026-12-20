@@ -1,4 +1,6 @@
 {lib, ...}: {
+  amanako.quirkKinds.zenProfileSettings = "user";
+
   den.quirks.zenProfileSettings = {
     description = ''
       Settings to provide to user profile of zen-browser. Contributions are
