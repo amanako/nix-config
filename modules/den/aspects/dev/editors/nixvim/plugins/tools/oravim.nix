@@ -23,7 +23,7 @@
           target = ["sqlcl"];
           assertion = host.system == "x86_64-linux";
           message = ''
-            Host must be x86_64 machine for this plugin to work,
+            Host must be x86_64 machine for oravim plugin in nixvim to work,
             since sqlcl is built for this arch.
           '';
         }
