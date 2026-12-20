@@ -6,12 +6,8 @@
     ;
 in {
   niri.other = {
-    # Stylix's gtksourceview target patches gtksourceview itself via a local
-    # override, which changes its derivation and forces
-    # rebuilds of every package that depends on it (e.g. inkscape) instead of
-    # using the binary cache. Disabling it in both nixos and hm solves
-    # the problem because each applies its own overlay.
-    stylixNixOSSettings.targets."gtksourceview".enable = false;
+    # Avoids rebuilding what depends on gtksourceview; the host half and the
+    # reason are in `extra.stylix-host.base-settings`.
     stylixHMSettings.targets."gtksourceview".enable = false;
 
     userSettings = {
