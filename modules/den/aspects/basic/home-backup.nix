@@ -7,11 +7,11 @@
     '';
 
     nixos = {
-      user,
+      host,
       lib,
       ...
     }:
-      lib.optionalAttrs (user.classes |> lib.elem "homeManager") {
+      lib.optionalAttrs (host.users |> lib.attrValues |> lib.any (user: lib.elem "homeManager" user.classes)) {
         home-manager.backupFileExtension = "backup";
       };
   };
