@@ -7,9 +7,6 @@
     includes = [
       den.batteries.define-user
       den.policies.hm-shorthand
-      den.aspects.basic.conflicts-collector
-      den.aspects.basic.channel-user-collector
-      den.aspects.basic.preferences-installer
       (
         {user}:
           if user.isPrimaryUser
@@ -17,6 +14,17 @@
           else {}
       )
       den.aspects.dev.shells
+      # These only have Home Manager content.
+      (
+        {user}:
+          lib.optionalAttrs (lib.elem "homeManager" user.classes) {
+            includes = [
+              den.aspects.basic.conflicts-collector
+              den.aspects.basic.channel-user-collector
+              den.aspects.basic.preferences-installer
+            ];
+          }
+      )
     ];
 
     classes = lib.mkDefault ["homeManager"];

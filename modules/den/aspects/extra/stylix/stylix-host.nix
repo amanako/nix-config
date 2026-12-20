@@ -25,14 +25,17 @@
         den.aspects.extra.stylix-host.base-settings
       ];
 
-      # Include stylix aspect for user.
+      # Include stylix aspect for users with Home Manager.
       # Users can opt out by:
       # stylixHMSettings.enable = false
       # in any aspect.
 
-      provides.to-users.includes = [
-        den.aspects.extra.stylix-user
-      ];
+      provides.to-users = {user, ...}:
+        lib.optionalAttrs (lib.elem "homeManager" user.classes) {
+          includes = [
+            den.aspects.extra.stylix-user
+          ];
+        };
 
       nixos = {stylixNixOSSettings, ...}: {
         imports = [inputs.stylix.nixosModules.stylix];
