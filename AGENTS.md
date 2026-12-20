@@ -188,6 +188,10 @@ A host aspect can inject aspects into its users using
 (`modules/den/aspects/core/impermanence/impermanence.nix`). Use this for
 host-driven, user-wide config rather than duplicating includes per user.
 
+A host aspect's plain `hm` does **not** reach the host's users (the `host-aspects`
+battery is deliberately not included). Include the aspect on the user, or use
+`provides.to-users`.
+
 ## `provides.to-hosts`
 
 Don't rely on a plain `nixos` in an aspect included by a **user** to configure the

@@ -51,12 +51,9 @@
   };
 in {
   # Host-scope conflict declarations. Kept separate from userConflicts because
-  # the host-aspects projection re-emits a host aspect's quirk keys into every
-  # user scope. Folding host entries into the user-side userConflicts pipe
-  # would resolve them against the user's Home Manager config (e.g. a
-  # config-dependent assertion reading config.disko would throw). Host aspects
-  # emit here; only the host schema's collector consumes it, so user scopes carry
-  # the data inert.
+  # function entries are resolved against the collecting scope's `config`: NixOS
+  # here, Home Manager there. An entry reading e.g. `config.disko` would throw in
+  # a user's scope.
   den.quirks.hostConflicts = {
     description = ''
       Host-scope conflict declarations between aspects.

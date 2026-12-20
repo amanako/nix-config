@@ -6,7 +6,6 @@
   den.schema.user = {
     includes = [
       den.batteries.define-user
-      den.batteries.host-aspects
       den.policies.hm-shorthand
       den.aspects.basic.conflicts-collector
       den.aspects.basic.channel-user-collector
