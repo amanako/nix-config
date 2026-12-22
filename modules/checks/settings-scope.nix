@@ -1,9 +1,11 @@
 # Which entity gets an aspect's settings: the host only the `hostSettings` of
 # aspects it includes or its users send it (`provides.to-hosts`), a user only the
-# `userSettings` of aspects it includes.
+# `userSettings` of aspects it includes. Also tests `amanako.lib.includesAspect`,
+# which answers from the same includes.
 # Evaluated on a throwaway host in a second evaluation of this flake, like the
 # probes, so it never reaches the real outputs.
 {
+  amanako,
   inputs,
   lib,
   ...
@@ -39,15 +41,15 @@
     };
   };
 
-  scoped =
-    (inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
-      imports = [(inputs.import-tree ../.) scopeModule];
-    })
-  .config
-  .den
-  .hosts
-  .x86_64-linux
-  .scope-host;
+  inherit
+    ((inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
+        imports = [(inputs.import-tree ../.) scopeModule];
+      })
+      .config)
+    den
+    ;
+
+  scoped = den.hosts.x86_64-linux.scope-host;
 
   # The settings of the test aspects only.
   ofScope = settings: lib.filterAttrs (name: _: lib.hasPrefix "scope-" name) settings;
@@ -75,6 +77,30 @@ in {
         testUser = {
           expr = ofScope scoped.users.scope-user.settings;
           expected.scope-on-user.u = "user";
+        };
+
+        testIncludesAspect = {
+          expr = let
+            includes = amanako.lib.includesAspect;
+            user = scoped.users.scope-user;
+          in {
+            hostOwn = includes {host = scoped;} den.aspects.scope-on-host;
+            hostFromUser = includes {host = scoped;} den.aspects.scope-on-user;
+            userOwn =
+              includes {
+                host = scoped;
+                entity = user;
+              }
+              den.aspects.scope-on-user;
+            # Not supported yet: throws instead of answering false.
+            namespace = (builtins.tryEval (includes {host = scoped;} den.ful.niri.full)).success;
+          };
+          expected = {
+            hostOwn = true;
+            hostFromUser = false;
+            userOwn = true;
+            namespace = false;
+          };
         };
       };
     };

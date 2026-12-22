@@ -21,7 +21,11 @@
     types
     ;
 
-  inherit (config.amanako.lib) mkSecretOption;
+  inherit
+    (config.amanako.lib)
+    includesAspect
+    mkSecretOption
+    ;
 in {
   amanako.lib = {
     # The default location is `file` in the entity's secrets directory, one file
@@ -105,7 +109,7 @@ in {
             '';
           };
         }
-        // lib.optionalAttrs (host.hasAspect den.aspects.security.sops-host) {
+        // lib.optionalAttrs (includesAspect {inherit host;} den.aspects.security.sops-host) {
           ${setting} = mkSecretOption ({
               sops = host.settings.security.sops-host;
               inherit (secret) file;

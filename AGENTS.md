@@ -86,7 +86,8 @@ Consequences that are easy to get wrong:
   include, nor a user the `userSettings` of aspects its host includes (not even
   through `provides.to-users`; see `modules/checks/settings-scope.nix`). If you add an aspect to `includes`, its settings
   appear; remove it and they vanish from the type. To know what a host includes
-  itself, use `amanako.lib.ownAspects {inherit host;}`, not `host.aspects`.
+  itself, use `amanako.lib.ownAspects {inherit host;}` (or
+  `amanako.lib.includesAspect` for one aspect), not `host.aspects`.
 - **Declaration is decoupled from consumption.** An aspect that sets
   `userSettings`/`hostSettings` does **not** have to read it back, and does not
   have to do so inside an `hm`/`nixos` lambda. Any aspect can read any
@@ -166,6 +167,9 @@ classic source of "works at host scope, blank at user scope" bugs.
 
 For reliable, scope-invariant membership checks prefer one of:
 
+- `amanako.lib.includesAspect {inherit host;} den.aspects.<path>` (add
+  `entity = user;` for a user): whether the entity includes the aspect itself.
+  A renamed aspect fails at the call site instead of answering `false`.
 - `lib.hasAttrByPath ["<aspect>" "..."] host.settings` (or `user.settings`).
   The `settings` namespace reflects the actually-generated settings and is safe
   to probe (returns `false` when the path is absent), unlike `host.hasAspect`.
