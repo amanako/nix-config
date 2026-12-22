@@ -138,12 +138,16 @@ in {
       # itself: `{name; kind; includes = ["core/nix/nh" ...]; receives; parent;}`.
       # `receives` are its classes, and `parent` is the entity it belongs to.
       #
-      # Returns lists of `{entity; kind; aspect; keys;}`:
+      # Returns lists of `{entity; kind; parent; aspect; keys; through; kinds;}`:
       # - `misplaced`: the aspect isn't meant for this kind of entity,
       # - `ignored`: the entity includes an aspect with content for its parent
       #   (`keys`), which never gets there, since the parent doesn't include it,
       # - `unreceived`: the entity receives none of the classes (`keys`) the aspect
       #   has for its kind, e.g. `hm` for a user without Home Manager.
+      #
+      # `parent` is the name of the entity's parent (null for a host), `through`
+      # the entity's aspects listing the aspect in their `includes`, and `kinds`
+      # the `entityKinds` that would accept the inclusion.
       checkEntityKinds = {
         entities,
         # Overridden only by tests.
@@ -198,6 +202,33 @@ in {
           then null
           else node;
 
+        # The path of an aspect value in `includes`, as in `__pathSetByScope`: den
+        # keeps it in `__aspectChain` for nested aspects (their `meta.name` is
+        # rewritten in a top-level aspect's `includes`), and names a top-level one
+        # `den.aspects.<name>`. Null for inline includes.
+        pathOf = value: let
+          name = value.meta.name or "";
+        in
+          if !(builtins.isAttrs value)
+          then null
+          else if value ? __aspectChain
+          then lib.concatStringsSep "/" value.__aspectChain
+          else if lib.hasPrefix "den.aspects." name
+          then lib.removePrefix "den.aspects." name
+          else null;
+
+        includers = entity: path:
+          entity.includes
+          |> lib.filter (includer: let
+            node = findAspect includer;
+          in
+            includer
+            != path
+            && node != null
+            && lib.elem path (map pathOf (node.includes or [])));
+
+        dotted = lib.replaceStrings ["/"] ["."];
+
         inclusions =
           entities
           |> lib.concatMap (entity:
@@ -217,11 +248,18 @@ in {
           }:
             !(node ? entityKinds) && lib.elem entity.kind (inferKinds node));
 
-        report = inclusion: keys: {
-          entity = inclusion.entity.name;
-          inherit (inclusion.entity) kind;
+        report = {
+          entity,
+          path,
+          node,
+        }: keys: {
+          entity = entity.name;
+          inherit (entity) kind;
+          parent = entity.parent.name or null;
           inherit keys;
-          aspect = lib.replaceStrings ["/"] ["."] inclusion.path;
+          aspect = dotted path;
+          through = map dotted (includers entity path);
+          kinds = lib.naturalSort (lib.unique (node.entityKinds or (inferKinds node) ++ [entity.kind]));
         };
 
         # Reports the inclusions for which `keysOf` finds any.

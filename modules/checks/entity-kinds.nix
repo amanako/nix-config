@@ -55,6 +55,12 @@
         entityKinds = ["host" "user"];
         nixos = {};
       };
+      # Includes as den stores them: aspect values carry their path.
+      wrapper.includes = [
+        {meta.name = "den.aspects.userOnly";}
+        {__aspectChain = ["group" "nested"];}
+        ({host, ...}: {})
+      ];
     };
 
     entityKinds = {
@@ -134,10 +140,29 @@
           {
             entity = "ana";
             kind = "user";
+            parent = "box";
             aspect = "hostOnly";
             keys = ["nixos"];
+            through = [];
+            kinds = ["host" "user"];
           }
         ];
+      };
+
+      # Which of the entity's aspects brought it in, top-level or nested.
+      testThrough = {
+        expr =
+          (check ["wrapper" "userOnly" "group/nested"] []).misplaced
+          |> map (r: "${r.aspect} through ${toString r.through}");
+        expected = ["userOnly through wrapper" "group.nested through wrapper"];
+      };
+
+      # Kinds that accept the inclusion: the marker's or the guess, plus the entity's.
+      testSuggestedKinds = {
+        expr =
+          ((check ["markedUser" "userOnly"] []).misplaced ++ (check [] ["both"]).ignored)
+          |> map (r: "${r.aspect}: ${toString r.kinds}");
+        expected = ["markedUser: host user" "userOnly: host user" "both: host user"];
       };
 
       # Reported even when the aspect is also included where it belongs.

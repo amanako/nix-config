@@ -36,47 +36,52 @@ in {
       };
 
       show = lib.concatStringsSep ", ";
+
+      # Message like: "The user `ana` on `box` includes `a.b` (through `a`)".
+      subject = {
+        entity,
+        kind,
+        parent,
+        aspect,
+        through,
+        ...
+      }:
+        "The ${kind} `${entity}`"
+        + lib.optionalString (parent != null) " on `${parent}`"
+        + " includes `${aspect}`"
+        + lib.optionalString (through != []) " (through `${lib.concatStringsSep "`, `" through}`)";
+
+      marker = {
+        aspect,
+        kinds,
+        ...
+      }: "set `entityKinds = [${lib.concatMapStringsSep " " (kind: ''"${kind}"'') kinds}];` on `den.aspects.${aspect}`";
     in {
       assertions =
         result.misplaced
-        |> map ({
-          entity,
-          kind,
-          aspect,
-          keys,
-        }: let
+        |> map (report: let
           other =
-            if kind == "host"
+            if report.kind == "host"
             then "user"
             else "host";
         in {
           assertion = false;
           message = ''
-            The ${kind} `${entity}` includes `${aspect}`, which is meant for a ${other} (${show keys}).
-            Include it on a ${other}, or set `entityKinds` on the aspect if this is intended.
+            ${subject report}, which is meant for a ${other} (${show report.keys}).
+            Include it on a ${other}, or, if this is intended, ${marker report}.
           '';
         });
 
       warnings =
         (result.ignored
-          |> map ({
-            entity,
-            aspect,
-            keys,
-            ...
-          }: ''
-            The user `${entity}` includes `${aspect}`, but its ${show keys} never reaches the host `${host.name}`.
-            Include it on the host too, use `provides.to-hosts` for `nixos`, or set `entityKinds` on the aspect if this is intended.
+          |> map (report: ''
+            ${subject report}, but its ${show report.keys} never reaches the host.
+            Include it on the host too, use `provides.to-hosts` for `nixos`, or, if this is intended, ${marker report}.
           ''))
         ++ (result.unreceived
-          |> map ({
-            entity,
-            kind,
-            aspect,
-            keys,
-          }: ''
-            The ${kind} `${entity}` includes `${aspect}`, but doesn't receive its ${show keys}, so that never applies.
-            Add the class to the ${kind}, remove the aspect, or set `entityKinds` on it if this is intended.
+          |> map (report: ''
+            ${subject report}, but doesn't receive its ${show report.keys}, so that never applies.
+            Add the class to the ${report.kind}, remove the aspect, or, if this is intended, ${marker report}.
           ''));
     };
   };
