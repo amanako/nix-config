@@ -1,12 +1,26 @@
-# `amanako.lib.sopsAssertions`: checks on an entity's `sops.secrets` that name
-# the mistake and the command fixing it, at evaluation. Left to sops-nix, a
-# missing file is a bare "No such file or directory" and a file encrypted for
-# another key fails only at activation.
+# - `amanako.lib.sopsAssertions`: checks on an entity's `sops.secrets` that name
+#   the mistake and the command fixing it, at evaluation. Left to sops-nix, a
+#   missing file is a bare "No such file or directory" and a file encrypted for
+#   another key fails only at activation.
+# - `amanako.lib.sopsYamlKeys file`: the top-level keys of an encrypted YAML
+#   file, which sops leaves readable, or `[]` if it doesn't exist.
 {
+  config,
   inputs,
   lib,
   ...
 }: {
+  amanako.lib.sopsYamlKeys = file:
+    lib.optionals (builtins.pathExists file) (
+      builtins.readFile file
+      |> lib.splitString "\n"
+      |> map (builtins.match ''"?([^" :]+)"?:.*'')
+      |> lib.filter (match: match != null)
+      |> map lib.head
+      # sops' own metadata.
+      |> lib.remove "sops"
+    );
+
   amanako.lib.sopsAssertions = {
     # "host kintoru", as it reads in messages.
     entity,
@@ -42,7 +56,7 @@
       # Only names are readable in an encrypted file; nested keys are left to
       # sops-nix, which validates them at build time.
       topKey = lib.head (lib.splitString "/" secret.key);
-      hasKey = lib.any (key: lib.hasInfix "\n${key}:" "\n${content}") [topKey ''"${topKey}"''];
+      hasKey = lib.elem topKey (config.amanako.lib.sopsYamlKeys secret.sopsFile);
     in
       if !(builtins.pathExists secret.sopsFile)
       then ''

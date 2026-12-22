@@ -1,22 +1,40 @@
-{den, ...}: {
+{amanako, ...}: {
   den.aspects.kusunoki.secrets = {
     # Showcase usage of hashed password for users.
-    # For each user who set their password in host file "user-passwords.yaml" extract hashed password by key.
+    # Every user of the host with a key in the host's `user-passwords.yaml` logs in
+    # with that hashed password, so adding or removing one only edits the file.
     # Reference: https://github.com/Mic92/sops-nix#setting-a-users-password.
-    provides.to-users = {user, ...}: (den.lib.policy.when ({user, ...}: user.hasAspect den.aspects.security.sops-user) {
-      nixos = {host, ...}: {
-        sops.secrets."${user.userName}-hashed-password" = let
-          cfg = host.settings.security.sops-host;
-        in {
-          neededForUsers = true;
-          key = user.userName;
-          sopsFile = cfg.secretsDir + "/user-passwords.yaml";
-        };
-      };
+    nixos = {
+      host,
+      config,
+      lib,
+      ...
+    }: let
+      file = host.settings.security.sops-host.secretsDir + "/user-passwords.yaml";
+      keys = amanako.lib.sopsYamlKeys file;
+      userNames = host.users |> lib.attrValues |> map (user: user.userName);
+      withPassword = lib.intersectLists userNames keys;
+    in {
+      warnings =
+        lib.subtractLists userNames keys
+        |> map (name: ''
+          kusunoki.secrets: user-passwords.yaml has a password for `${name}`, who isn't a user of the host ${host.name}.
+          Remove it with `just secret assets/hosts/${host.name}/secrets/user-passwords.yaml`.
+        '');
 
-      user = {config, ...}: {
-        hashedPasswordFile = config.sops.secrets."${user.userName}-hashed-password".path;
-      };
-    });
+      sops.secrets =
+        withPassword
+        |> map (name:
+          lib.nameValuePair "${name}-hashed-password" {
+            neededForUsers = true;
+            key = name;
+            sopsFile = file;
+          })
+        |> lib.listToAttrs;
+
+      users.users = lib.genAttrs withPassword (name: {
+        hashedPasswordFile = config.sops-host.secrets."${name}-hashed-password".path;
+      });
+    };
   };
 }
