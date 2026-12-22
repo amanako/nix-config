@@ -33,7 +33,7 @@ in {
         readOnly = !config.isPrimaryUser;
       };
 
-      # On the schema and not in `security.sops-user`, since a user can manage
+      # On the schema and not in `security.sops`, since a user can manage
       # a host's secrets without having secrets of their own.
       sops = {
         agePublicKey = mkOption {

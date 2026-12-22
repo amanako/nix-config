@@ -90,8 +90,8 @@ the root partition is mounted through its subvolumes (`/root` at `/mnt`,
 
 ### 2. Install secrets
 
-If managing secrets with our `sops-host` aspect, just copy it over to correct destination
-(referenced by `host.settings.security.sops-host.(ageKeyFile|sshKeyPaths)` settings, depending on setup method) like so:
+If managing secrets with our `security.sops` aspect, just copy it over to correct destination
+(referenced by `host.settings.security.sops.(ageKeyFile|sshKeyPaths)` settings, depending on setup method) like so:
 
 ```bash
 sudo install -D -m700 <path-to-file> /mnt/<path-to-destination-host-setting>

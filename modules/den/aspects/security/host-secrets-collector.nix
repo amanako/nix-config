@@ -2,7 +2,7 @@
   den.aspects.security.host-secrets-collector = {
     description = ''
       Provides the secrets aspects declare in `hostSecrets`: from sops on hosts
-      including `security.sops-host`, otherwise from the files named in the
+      including `security.sops`, otherwise from the files named in the
       `<secret>File` settings. Fails with both ways out when neither applies.
     '';
 
@@ -15,7 +15,7 @@
       provide = secret: let
         cfg = lib.getAttrFromPath secret.aspect host.settings;
         ownFile = cfg."${secret.setting}File";
-        # The setting exists only on hosts including `security.sops-host`.
+        # The setting exists only on hosts including `security.sops`.
         fromSops = ownFile == null && cfg ? ${secret.setting};
         aspect = lib.concatStringsSep "." secret.aspect;
 
@@ -35,14 +35,14 @@
                 assertion = ownFile != null || fromSops;
                 message = ''
                   ${aspect}: host ${host.name} needs the secret `${secret.setting}`. Either
-                  - include `den.aspects.security.sops-host` to keep it encrypted in this repository, or
+                  - include `den.aspects.security.sops` to keep it encrypted in this repository, or
                   - set `settings.${aspect}.${secret.setting}File` to a file on the host holding it.
                 '';
               }
             ];
           }
         ]
-        # Without `security.sops-host` the `sops` option doesn't exist.
+        # Without `security.sops` the `sops` option doesn't exist.
         ++ lib.optional fromSops {
           sops.secrets.${secret.name} =
             amanako.lib.toSopsSecret cfg.${secret.setting}

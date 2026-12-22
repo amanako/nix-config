@@ -8,9 +8,9 @@ in {
   den.quirks.userSecretEnv = {
     description = ''
       User secrets exposed as environment variables, keyed by variable name.
-      `security.sops-user` decrypts them and hands each to the systemd user
+      `security.sops` decrypts them and hands each to the systemd user
       services it names, so those services need no knowledge of sops. Without
-      `security.sops-user` contributions are unused.
+      `security.sops` contributions are unused.
 
       Contributions naming the same variable are merged with
       `amanako.lib.strictMerge`: `services` are concatenated and the rest must
@@ -33,7 +33,7 @@ in {
           default = null;
           description = ''
             Encrypted file holding the secret. Null uses the user's
-            `security.sops-user.defaultSopsFile` if set, else `<secret>.yaml` in
+            `security.sops.defaultSopsFile` if set, else `<secret>.yaml` in
             their `secretsDir`.
           '';
         };

@@ -80,7 +80,7 @@ Some data channels only make sense for one scope, and one `den.quirks.*` name
 gets ambiguous when the same idea must serve both host and user. The `conflicts`
 quirk is therefore split into `hostConflicts` (folded in the `nixos` lambda of
 `den.aspects.basic.conflicts-collector`) and `userConflicts` (folded in its `hm`
-lambda). This lets host-scope assertions (e.g. `security.sops-host`) use the
+lambda). This lets host-scope assertions (e.g. `security.sops`) use the
 same pattern as user-scope ones instead of inline NixOS `assertions`.
 
 Conflict entries follow a fixed contract:

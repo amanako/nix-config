@@ -10,7 +10,7 @@
       lib,
       ...
     }: let
-      file = host.settings.security.sops-host.secretsDir + "/user-passwords.yaml";
+      file = host.settings.security.sops.secretsDir + "/user-passwords.yaml";
       keys = amanako.lib.sopsYamlKeys file;
       userNames = host.users |> lib.attrValues |> map (user: user.userName);
       withPassword = lib.intersectLists userNames keys;
@@ -33,7 +33,7 @@
         |> lib.listToAttrs;
 
       users.users = lib.genAttrs withPassword (name: {
-        hashedPasswordFile = config.sops-host.secrets."${name}-hashed-password".path;
+        hashedPasswordFile = config.sops.secrets."${name}-hashed-password".path;
       });
     };
   };

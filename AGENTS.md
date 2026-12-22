@@ -421,10 +421,10 @@ its `unspecified` type silently combines same-named definitions) or keep
 helpers outside import-tree.
 
 **New secret in an aspect:** sops is opt-in, so never include
-`security.sops-host` from a service aspect. For a host service declare
+`security.sops` from a service aspect. For a host service declare
 `hostSecrets.<setting>` on the aspect (a reserved key, see `sys.harmonia`): the
 settings generator adds a `<setting>File` setting and, only on hosts including
-`sops-host`, the sops reference, and `security.host-secrets-collector` routes the
+`security.sops`, the sops reference, and `security.host-secrets-collector` routes the
 file into the option. For an
 environment variable of a user service, contribute to the `userSecretEnv` quirk.
 Only an aspect whose purpose is wiring a sops secret may include sops: name it
@@ -554,7 +554,7 @@ Subaspects are reachable by appending `.`, e.g.
 - **Inclusion is the opt-in mechanism; do not add `enable` toggles.** Per
   `docs/design.md`, including an aspect means opt-in and not-including means
   opt-out. Configure variation through `hostSettings`/`userSettings`, never a
-  boolean `enable` guard (see `modules/den/aspects/security/sops-user.nix` for the
+  boolean `enable` guard (see `modules/den/aspects/security/sops.nix` for the
   pattern). This applies to device hardware features too: give an includable
   feature its own aspect (e.g. `core.hardware.usb-gadget-ether-device`) instead of
   an `enableUsbGadget` boolean buried in a broad `hostSettings` bag like

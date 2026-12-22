@@ -47,7 +47,7 @@
         bars.waybar.location = "Nis";
       };
 
-      security.sops-user = {
+      security.sops = {
         ageKeyFile = "keys/age/key.txt";
       };
 

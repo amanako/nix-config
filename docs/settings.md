@@ -131,7 +131,7 @@ See den's [Namespaces guide](https://den.denful.dev/guides/namespaces) and
 Function form (when a default needs the entity context):
 
 ```nix
-# modules/den/aspects/security/sops-user.nix (simplified)
+# modules/den/aspects/security/sops.nix (simplified)
 userSettings = {user, ...}: {
   secretsDir = mkOption {
     type = types.path;

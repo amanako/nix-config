@@ -7,7 +7,7 @@
       den.aspects.core.power-management.power-daemon
 
       den.aspects.security.ssh
-      den.aspects.security.sops-host
+      den.aspects.security.sops
       den.aspects.security.tailscale
       den.aspects.security.tailscale.authkey-sops
 
@@ -35,7 +35,7 @@
     provides.to-users = {user, ...}: {
       nixos = {host, ...}: {
         sops.secrets.user-password = let
-          cfg = host.settings.security.sops-host;
+          cfg = host.settings.security.sops;
         in {
           neededForUsers = true;
           key = user.userName;

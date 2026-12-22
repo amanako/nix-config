@@ -51,7 +51,7 @@
       };
 
       security = {
-        sops-host = {
+        sops = {
           ageKeyFile = "/var/lib/sops-nix/main-key.txt";
           publicKey = "age1ctptalgwuhp7cw2q0p5cr9lfnhqs8gxa96swn4laae3djzrja5zqysdpcg";
         };

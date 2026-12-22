@@ -1,12 +1,9 @@
+# The `userSecretEnv` collector of `security.sops`, its second `hm`: declares the
+# secrets, renders all variables into `secrets.env` (to `source` in a shell)
+# and, for each named service, only its own variables into `<service>.env`,
+# which the service loads once sops-nix has decrypted it.
 {amanako, ...}: {
-  den.aspects.security.sops-user.secret-env-collector = {
-    description = ''
-      Assembles the `userSecretEnv` quirk: declares the secrets, renders all
-      variables into `secrets.env` (to `source` in a shell) and, for each named
-      service, only its own variables into `<service>.env`, which the service
-      loads once sops-nix has decrypted it.
-    '';
-
+  den.aspects.security.sops = {
     hm = {
       userSecretEnv,
       user,
@@ -14,7 +11,7 @@
       lib,
       ...
     }: let
-      cfg = user.settings.security.sops-user;
+      cfg = user.settings.security.sops;
 
       merged = userSecretEnv |> amanako.lib.strictMerge {name = "userSecretEnv";};
       variables = merged.value;

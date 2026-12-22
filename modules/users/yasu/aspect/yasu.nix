@@ -53,7 +53,7 @@
 
       den.aspects.security.ssh.peers
       den.aspects.security.gpg
-      den.aspects.security.sops-user
+      den.aspects.security.sops
 
       den.aspects.core.nix.nh
       den.aspects.core.flatpaks.sober

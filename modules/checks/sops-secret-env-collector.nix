@@ -1,4 +1,4 @@
-# Tests for `security.sops-user.secret-env-collector`: which variables and
+# Tests for `security.sops.secret-env-collector`: which variables and
 # units the `userSecretEnv` quirk turns into.
 {
   lib,
@@ -9,12 +9,11 @@
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
     collector =
-      (import ../den/aspects/security/sops-user-secret-env-collector.nix {inherit amanako;})
+      (import ../den/aspects/security/sops-secret-env-collector.nix {inherit amanako;})
       .den
       .aspects
       .security
-      .sops-user
-      .secret-env-collector
+      .sops
       .hm;
 
     variable = attrs:
@@ -31,7 +30,7 @@
     collectWith = defaultSopsFile: userSecretEnv: let
       result = collector {
         inherit lib userSecretEnv;
-        user.settings.security.sops-user = {
+        user.settings.security.sops = {
           secretsDir = "/secrets";
           inherit defaultSopsFile;
         };
@@ -54,7 +53,7 @@
 
     failures = result: lib.filter (assertion: !assertion.assertion) result.assertions;
   in {
-    checks.sops-user-secret-env-collector = mkEvalTests "sops-user-secret-env-collector" {
+    checks.sops-secret-env-collector = mkEvalTests "sops-secret-env-collector" {
       testNothingWithoutContributions = {
         expr = let
           result = collect [];

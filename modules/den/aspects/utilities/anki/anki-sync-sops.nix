@@ -11,12 +11,12 @@
 
     includes = [
       den.aspects.utilities.anki
-      den.aspects.security.sops-user
+      den.aspects.security.sops
     ];
 
     userSettings = {user, ...}: {
       syncKey = amanako.lib.mkSecretOption {
-        sops = user.settings.security.sops-user;
+        sops = user.settings.security.sops;
         file = "anki-key.yaml";
         key = "anki-key";
         description = "AnkiWeb sync key.";

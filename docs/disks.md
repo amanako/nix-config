@@ -209,7 +209,7 @@ scripted stage 1, is deprecated).
 Instead of committing a cleartext keyfile, keep it as an age-encrypted sops
 secret in the repo. It decrypts to a store path at build time and is baked into
 the initrd, so any machine holding the host's age key can rebuild it. Requires
-the `sops-host` aspect and the one-time setup from `docs/sops-secrets.md`.
+the `security.sops` aspect and the one-time setup from `docs/sops-secrets.md`.
 
 A LUKS keyfile is binary, so encrypt it with sops' whole-file mode (not the
 interactive `sops <file>` editing flow, which expects YAML):
@@ -231,16 +231,16 @@ git add "$out"
 ```
 
 The recipients come from the generated `.sops.yaml`, which needs the host's
-`security.sops-host.publicKey` (see [sops-secrets.md](sops-secrets.md)).
+`security.sops.publicKey` (see [sops-secrets.md](sops-secrets.md)).
 
 The encrypted file holds the whole keyfile under a single `data` value, so
 declare the secret with `key = "data"`:
 
 ```nix
-# host aspect, requires the sops-host aspect
+# host aspect, requires the `security.sops` aspect
 sops.secrets.luks-keyfile = {
   key = "data";
-  sopsFile = host.settings.security.sops-host.secretsDir + "/luks-keyfile.yaml";
+  sopsFile = host.settings.security.sops.secretsDir + "/luks-keyfile.yaml";
 };
 ```
 

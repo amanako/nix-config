@@ -53,7 +53,7 @@
         example = "luks-keyfile";
         description = ''
           Name of a sops-nix secret providing the keyfile content. Requires the
-          sops-host aspect and a matching `sops.secrets.<name>` declaration.
+          `security.sops` aspect and a matching `sops.secrets.<name>` declaration.
         '';
       };
     };

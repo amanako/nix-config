@@ -28,7 +28,7 @@
       users = lib.listToAttrs (map (user: lib.nameValuePair user.userName user) users);
       settings = {
         core.hardware = {inherit deviceType;};
-        security.sops-host.publicKey = "age1${name}";
+        security.sops.publicKey = "age1${name}";
       };
     };
 

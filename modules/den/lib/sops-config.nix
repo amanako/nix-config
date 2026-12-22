@@ -14,7 +14,7 @@
   # Who can decrypt, as `{name; key;}`: `host <host>` and `user <userName>`, given
   # all hosts; `all` lists everyone.
   amanako.lib.sopsRecipients = hosts: let
-    hostKey = host: lib.attrByPath ["security" "sops-host" "publicKey"] null host.settings;
+    hostKey = host: lib.attrByPath ["security" "sops" "publicKey"] null host.settings;
     isServer = host: lib.attrByPath ["core" "hardware" "deviceType"] null host.settings == "server";
 
     usersOf = host: lib.attrValues host.users |> lib.filter (user: user.sops.agePublicKey != null);
@@ -65,7 +65,7 @@
 
     hostRules =
       hosts
-      |> lib.filter (host: lib.attrByPath ["security" "sops-host" "publicKey"] null host.settings != null)
+      |> lib.filter (host: lib.attrByPath ["security" "sops" "publicKey"] null host.settings != null)
       |> map (host: mkRule "hosts/${host.name}" (recipients.host host));
 
     userRules =

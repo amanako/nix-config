@@ -36,7 +36,7 @@
         name = "test";
         # What `amanako.lib.includesAspect` reads.
         id_hash = "test";
-        __pathSetByScope.test = lib.optionalAttrs withSops {"security/sops-host" = true;};
+        __pathSetByScope.test = lib.optionalAttrs withSops {"security/sops" = true;};
         secrets = [
           (token
             // {
@@ -45,7 +45,7 @@
             })
         ];
         settings = {
-          security.sops-host = {
+          security.sops = {
             secretsDir = "/secrets";
             inherit defaultSopsFile;
           };

@@ -51,7 +51,7 @@
         };
       };
 
-      security.sops-host = {
+      security.sops = {
         ageKeyFile = "/etc/key.txt";
         publicKey = "age15ys4wwjv3rnv7zhh30l0j5e8wrw9dc8vz53r4hhglqkztfzvcycsxxwsew";
       };

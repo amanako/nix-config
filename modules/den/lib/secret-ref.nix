@@ -3,7 +3,7 @@
 #
 # - `amanako.lib.hostSecretOptions`: the settings generated for an aspect's
 #   `hostSecrets` (modules/den/schema/host/settings.nix). Hosts opt in to sops by
-#   including `security.sops-host`; until then they see only a `<secret>File`
+#   including `security.sops`; until then they see only a `<secret>File`
 #   setting, for a file they provide themselves.
 # - `amanako.lib.mkSecretOption`: one sops reference, for aspects whose purpose
 #   is wiring a sops secret (`utilities.anki.sync-sops`).
@@ -33,7 +33,7 @@ in {
     # instead, each under its own name.
     mkSecretOption = {
       description,
-      # The entity's `security.sops-host` or `security.sops-user` settings.
+      # The entity's `security.sops` settings.
       sops,
       file,
       key ? null,
@@ -105,13 +105,13 @@ in {
             description = ''
               ${secret.description} Path of a file on the host holding it, which
               you provide yourself. Leave null to use sops, by including
-              `security.sops-host`.
+              `security.sops`.
             '';
           };
         }
-        // lib.optionalAttrs (includesAspect {inherit host;} den.aspects.security.sops-host) {
+        // lib.optionalAttrs (includesAspect {inherit host;} den.aspects.security.sops) {
           ${setting} = mkSecretOption ({
-              sops = host.settings.security.sops-host;
+              sops = host.settings.security.sops;
               inherit (secret) file;
               description = "${secret.description} Unused when `${setting}File` is set.";
             }
