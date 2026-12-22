@@ -19,6 +19,7 @@
 
       den.aspects.security.ssh
       den.aspects.security.sops
+      den.aspects.security.sops.user-passwords
       den.aspects.security.tailscale
       den.aspects.security.tailscale.authkey-sops
 

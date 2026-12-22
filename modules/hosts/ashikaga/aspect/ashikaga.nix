@@ -8,6 +8,7 @@
 
       den.aspects.security.ssh
       den.aspects.security.sops
+      den.aspects.security.sops.user-passwords
       den.aspects.security.tailscale
       den.aspects.security.tailscale.authkey-sops
 
@@ -30,22 +31,6 @@
         "acpi_tad"
       ];
       kernelParams = ["nowatchdog"];
-    };
-
-    provides.to-users = {user, ...}: {
-      nixos = {host, ...}: {
-        sops.secrets.user-password = let
-          cfg = host.settings.security.sops;
-        in {
-          neededForUsers = true;
-          key = user.userName;
-          sopsFile = cfg.secretsDir + "/user-password.yaml";
-        };
-      };
-
-      user = {config, ...}: {
-        hashedPasswordFile = config.sops.secrets.user-password.path;
-      };
     };
   };
 }

@@ -155,6 +155,13 @@ secrets of its own. A host including it doesn't give its users sops, nor the rev
 
 - Include `den.aspects.security.sops`
 - Provide `ageKeyFile` (must not have password set) in `user.settings.security.sops`
+
+3. Login passwords (optional)
+
+- Include `den.aspects.security.sops.user-passwords` on the host
+- Add each user's hashed password (`mkpasswd`) under their user name to the host's
+  `user-passwords.yaml` with `just secret assets/hosts/<host>/secrets/user-passwords.yaml`.
+  Users without a key keep their password as it is.
 - Provide `sops.agePublicKey` in the user's entry
 
 ### Aspects that already take a secret
