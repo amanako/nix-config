@@ -17,10 +17,10 @@ in {
   den.reservedKeys = hostSettings.reservedKeys;
   amanako.entityKinds.host.settingsKeys = hostSettings.reservedKeys;
 
-  # Function-form schema entry: receives the entity context at evaluation
-  # time (like preferences.nix), so deferred hostSettings can reference host.
-  den.schema.host = args @ {config, ...}: let
-    host = args.host or config;
+  # A module of the host entity: den passes it no context, so the host is
+  # `config`. Settings blocks that are functions get it.
+  den.schema.host = {config, ...}: let
+    host = config;
 
     # Only what the host includes itself, and what its users send it with
     # `provides.to-hosts` (`<aspect>/to-hosts`): an aspect a user includes

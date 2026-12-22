@@ -68,12 +68,14 @@ and called by `modules/den/schema/{user,host}/settings.nix`. The flow:
 3. The tree it starts from holds every aspect, including `den.ful` namespace
    aspects.
 4. `prune` keeps only branches of aspects the entity
-   **includes itself**, plus, for a host, `hostSettings` its users send with
-   `provides.to-hosts`. A host's aspects don't give its users settings (not
-   even through `provides.to-users`, which den delivers outside the user's
-   aspects), and a user's aspects don't give its host settings, even though
-   `host.aspects` lists them: the host's set comes from `amanako.lib.ownAspects`
-   (`modules/den/lib/own-aspects.nix`). `modules/checks/settings-scope.nix`
+   **includes itself**, plus what the other side sends it: `hostSettings` a
+   user sends its host with `provides.to-hosts`, `userSettings` a host sends
+   its users with `provides.to-users` (including the aspects it lists there).
+   Otherwise a host's aspects don't give its users settings, and a user's
+   aspects don't give its host settings, even though `host.aspects` lists them.
+   Both sets come from `amanako.lib.ownAspects`
+   (`modules/den/lib/own-aspects.nix`); `user.aspects` would miss what the host
+   sends. `modules/checks/settings-scope.nix`
    tests each case.
 5. The result is a single `mkOption` `settings` whose type is the generated
    submodule. Options only exist for included aspects; removing an aspect from

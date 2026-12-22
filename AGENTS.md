@@ -81,10 +81,11 @@ Consequences that are easy to get wrong:
   `den.aspects.core.impermanence` (see
   `modules/hosts/kusunoki/entry/kusunoki.nix`).
 - Settings are **pruned**: only aspects the entity itself includes produce
-  settings, plus, for a host, `hostSettings` its users send with
-  `provides.to-hosts`. A host doesn't get the `hostSettings` of aspects its users
-  include, nor a user the `userSettings` of aspects its host includes (not even
-  through `provides.to-users`; see `modules/checks/settings-scope.nix`). If you add an aspect to `includes`, its settings
+  settings, plus what the other side sends: a host's `hostSettings` from its
+  users' `provides.to-hosts`, a user's `userSettings` from its host's
+  `provides.to-users`. Otherwise a host doesn't get the `hostSettings` of aspects
+  its users include, nor a user the `userSettings` of aspects its host includes
+  (see `modules/checks/settings-scope.nix`). If you add an aspect to `includes`, its settings
   appear; remove it and they vanish from the type. To know what a host includes
   itself, use `amanako.lib.ownAspects {inherit host;}` (or
   `amanako.lib.includesAspect` for one aspect), not `host.aspects`.

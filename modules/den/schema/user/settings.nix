@@ -8,17 +8,25 @@ in {
   den.reservedKeys = userSettings.reservedKeys;
   amanako.entityKinds.user.settingsKeys = userSettings.reservedKeys;
 
-  # Function-form schema entry: receives the entity context at evaluation
-  # time (like preferences.nix), so deferred userSettings can reference user/host.
-  den.schema.user = args @ {config, ...}: let
-    user = args.user or config;
-    host = args.host or null;
+  # A module of the user entity: den passes it no context, so the user is
+  # `config` and its host `config.host`. Settings blocks that are functions get
+  # both.
+  den.schema.user = {config, ...}: let
+    user = config;
+    inherit (config) host;
 
     settings = userSettings.forEntity {
       context = {inherit user host lib;};
-      # Only what the user includes, or is delivered to it: an aspect the host
-      # includes doesn't give its users its settings.
-      included = lib.optionals (config ? resolved) config.aspects;
+      # Only what the user includes itself, and what its host sends it with
+      # `provides.to-users`: an aspect the host includes doesn't give its users
+      # its settings. `user.aspects` leaves out what the host sends.
+      included =
+        lib.optionals (config ? resolved)
+        (amanako.lib.ownAspects {
+            inherit host;
+            entity = user;
+          }
+          |> map (identity: {inherit identity;}));
     };
   in {
     options.settings = settings.option;
