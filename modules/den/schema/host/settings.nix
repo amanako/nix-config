@@ -22,9 +22,17 @@ in {
   den.schema.host = args @ {config, ...}: let
     host = args.host or config;
 
+    # Only what the host includes itself, and what its users send it with
+    # `provides.to-hosts` (`<aspect>/to-hosts`): an aspect a user includes
+    # doesn't give the host its settings.
+    own = lib.genAttrs (amanako.lib.ownAspects {inherit host;}) (_: true);
+    isOwnOrSent = identity: own ? ${identity} || lib.hasSuffix "/to-hosts" identity;
+
     settings = hostSettings.forEntity {
       context = {inherit host lib;};
-      included = lib.optionals (config ? resolved) config.aspects;
+      included =
+        lib.optionals (config ? resolved) config.aspects
+        |> lib.filter (node: isOwnOrSent (node.identity or ""));
     };
   in {
     options.settings = settings.option;

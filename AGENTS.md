@@ -80,9 +80,13 @@ Consequences that are easy to get wrong:
   `settings.core.impermanence.persistenceDir` for
   `den.aspects.core.impermanence` (see
   `modules/hosts/kusunoki/entry/kusunoki.nix`).
-- Settings are **pruned**: only aspects the entity (and its host) actually
-  includes produce settings. If you add an aspect to `includes`, its settings
-  appear; remove it and they vanish from the type.
+- Settings are **pruned**: only aspects the entity itself includes produce
+  settings, plus, for a host, `hostSettings` its users send with
+  `provides.to-hosts`. A host doesn't get the `hostSettings` of aspects its users
+  include, nor a user the `userSettings` of aspects its host includes (not even
+  through `provides.to-users`; see `modules/checks/settings-scope.nix`). If you add an aspect to `includes`, its settings
+  appear; remove it and they vanish from the type. To know what a host includes
+  itself, use `amanako.lib.ownAspects {inherit host;}`, not `host.aspects`.
 - **Declaration is decoupled from consumption.** An aspect that sets
   `userSettings`/`hostSettings` does **not** have to read it back, and does not
   have to do so inside an `hm`/`nixos` lambda. Any aspect can read any

@@ -16,11 +16,9 @@ in {
 
     settings = userSettings.forEntity {
       context = {inherit user host lib;};
-      # A user setting may be read by an aspect the host includes, so the host's
-      # aspects count too.
-      included =
-        lib.optionals (config ? resolved) config.aspects
-        ++ lib.optionals (host != null && host ? resolved) host.aspects;
+      # Only what the user includes, or is delivered to it: an aspect the host
+      # includes doesn't give its users its settings.
+      included = lib.optionals (config ? resolved) config.aspects;
     };
   in {
     options.settings = settings.option;

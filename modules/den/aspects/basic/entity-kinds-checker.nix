@@ -18,15 +18,10 @@ in {
       lib,
       ...
     }: let
-      # Den has no public way to ask what a host includes without its users:
-      # `host.aspects` covers both, and `host.hasAspect` is about what landed,
-      # which an aspect without effect never does.
-      includedBy = entity: lib.attrNames (host.__pathSetByScope.${entity.id_hash} or {});
-
       describe = kind: entity: {
         inherit (entity) name;
         inherit kind;
-        includes = includedBy entity;
+        includes = amanako.lib.ownAspects {inherit host entity;};
         receives = entityKinds.${kind}.receives entity;
       };
 

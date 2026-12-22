@@ -1,0 +1,82 @@
+# Which entity gets an aspect's settings: the host only the `hostSettings` of
+# aspects it includes or its users send it (`provides.to-hosts`), a user only the
+# `userSettings` of aspects it includes.
+# Evaluated on a throwaway host in a second evaluation of this flake, like the
+# probes, so it never reaches the real outputs.
+{
+  inputs,
+  lib,
+  ...
+}: let
+  option = default:
+    lib.mkOption {
+      type = lib.types.str;
+      inherit default;
+    };
+
+  # Settings on both sides, so either entity could pick them up.
+  both = {
+    hostSettings.h = option "host";
+    userSettings.u = option "user";
+  };
+
+  scopeModule = {den, ...}: {
+    den = {
+      aspects = {
+        scope-on-host = both;
+        scope-on-user = both;
+        scope-to-hosts.provides.to-hosts.hostSettings.h = option "sent to the host";
+        scope-to-users.provides.to-users.userSettings.u = option "sent to the user";
+
+        scope-host.includes = [den.aspects.scope-on-host den.aspects.scope-to-users];
+        scope-user.includes = [den.aspects.scope-on-user den.aspects.scope-to-hosts];
+      };
+
+      hosts.x86_64-linux.scope-host = {
+        repoRoot = "/probe";
+        users.scope-user.isPrimaryUser = true;
+      };
+    };
+  };
+
+  scoped =
+    (inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
+      imports = [(inputs.import-tree ../.) scopeModule];
+    })
+  .config
+  .den
+  .hosts
+  .x86_64-linux
+  .scope-host;
+
+  # The settings of the test aspects only.
+  ofScope = settings: lib.filterAttrs (name: _: lib.hasPrefix "scope-" name) settings;
+in {
+  perSystem = {
+    pkgs,
+    system,
+    ...
+  }: let
+    inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
+  in {
+    checks = lib.optionalAttrs (system == "x86_64-linux") {
+      settings-scope = mkEvalTests "settings-scope" {
+        testHost = {
+          expr = ofScope scoped.settings;
+          expected = {
+            scope-on-host.h = "host";
+            scope-to-hosts.to-hosts.h = "sent to the host";
+          };
+        };
+
+        # `userSettings` sent with `provides.to-users` don't arrive: den lists the
+        # delivered node in the host's aspects, not the user's. If they ever do,
+        # update this and docs/settings.md.
+        testUser = {
+          expr = ofScope scoped.users.scope-user.settings;
+          expected.scope-on-user.u = "user";
+        };
+      };
+    };
+  };
+}
