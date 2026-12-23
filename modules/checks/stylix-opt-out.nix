@@ -47,7 +47,9 @@
       .config
       .flake
       .nixosConfigurations
-      .${host})
+      .${
+        host
+      })
     config
     ;
 
