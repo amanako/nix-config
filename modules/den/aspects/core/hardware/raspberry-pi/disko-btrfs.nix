@@ -10,7 +10,7 @@
     types
     ;
 in {
-  den.aspects.core.disks.disko-btrfs-rpi = {
+  den.aspects.core.hardware.raspberry-pi.disko-btrfs = {
     description = ''
       Disko setup for Raspberry Pi producing a Btrfs SD card image.
 
@@ -61,7 +61,7 @@ in {
       pkgs,
       ...
     }: let
-      cfg = host.settings.core.disks.disko-btrfs-rpi;
+      cfg = host.settings.core.hardware.raspberry-pi.disko-btrfs;
     in {
       # The Pi boot ROM only reads the root of the FAT partition. disko mounts
       # that partition at /boot (see esp), so put the firmware there

@@ -23,7 +23,7 @@ in {
       match).
 
       The link (`hostMac`, addresses) comes from the paired
-      `core.hardware.usb-gadget-ether-device` host in this flake, through the
+      `core.hardware.raspberry-pi.usb-gadget-ether-device` host in this flake, through the
       `usbTethers` quirk, so it is configured on the device only.
     '';
 
@@ -42,7 +42,7 @@ in {
         devices =
           den.hosts
           |> lib.concatMapAttrs (_: hosts: hosts)
-          |> lib.filterAttrs (_: other: other.settings |> lib.hasAttrByPath ["core" "hardware" "usb-gadget-ether-device"])
+          |> lib.filterAttrs (_: other: other.settings |> lib.hasAttrByPath ["core" "hardware" "raspberry-pi" "usb-gadget-ether-device"])
           |> lib.attrNames
           |> lib.remove host.name;
       in
@@ -51,7 +51,7 @@ in {
           default = null;
           example = lib.findFirst (_: true) null devices;
           description = ''
-            Host in this flake whose `core.hardware.usb-gadget-ether-device`
+            Host in this flake whose `core.hardware.raspberry-pi.usb-gadget-ether-device`
             tether to use. `null` picks the only one there is.
           '';
         };
@@ -83,7 +83,7 @@ in {
           assertion = lib.length candidates == 1;
           message =
             if candidates == []
-            then "core.hardware.usb-gadget-ether-host: no host in this flake includes core.hardware.usb-gadget-ether-device."
+            then "core.hardware.usb-gadget-ether-host: no host in this flake includes core.hardware.raspberry-pi.usb-gadget-ether-device."
             else "core.hardware.usb-gadget-ether-host: several devices offer a tether (${devices}); set `device` to pick one.";
         }
       ];

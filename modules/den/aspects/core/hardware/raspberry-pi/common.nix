@@ -8,7 +8,7 @@
       Common includes for a Raspberry Pi system: the base board module
       plus the SD-image fallback. Tune the board and display via
       `board`/`enableVc4` in the host entry. For a USB gadget Ethernet
-      tether, include `core.hardware.usb-gadget-ether-device` separately.
+      tether, include `core.hardware.raspberry-pi.usb-gadget-ether-device` separately.
     '';
 
     includes = [

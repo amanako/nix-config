@@ -23,7 +23,7 @@ in {
           Addresses this host's SSH server is reachable at, keyed by a suffix.
           Each becomes the client alias `<host>-<suffix>` for users including
           `security.ssh.peers`. Aspects that derive an address themselves
-          (e.g. `core.hardware.usb-gadget-ether-device`) add theirs without it.
+          (e.g. `core.hardware.raspberry-pi.usb-gadget-ether-device`) add theirs without it.
         '';
       };
 

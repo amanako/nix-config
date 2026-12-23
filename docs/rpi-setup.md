@@ -41,7 +41,7 @@ login set up. Configure that in the config and rebuild before first boot, or add
 the key to the freshly installed system ahead of time.
 
 The Pi can include the **USB gadget Ethernet** aspect
-(`core.hardware.usb-gadget-ether-device`) along with the host PC including
+(`core.hardware.raspberry-pi.usb-gadget-ether-device`) along with the host PC including
 `core.hardware.usb-gadget-ether-host`, which allows plugging the Pi into the host PC over a
 USB-C cable and makes it appear as a USB Ethernet adapter — useful for reaching it
 headlessly on first boot before it joins the Wi-Fi network via iwd or other methods.
@@ -140,7 +140,7 @@ is produced as a raw disk image you can flash directly. This works for every
 disko host: `.#images.<host>` / `just image <host>` emits a bootable image of
 that host's own layout (use it to re-image the Pi or any other machine),
 but watch out as size grows quickly - make sure enough space is allocated
-in the VM (`host.settings.core.disks.disko-btrfs-rpi.imageSize` host option).
+in the VM (`host.settings.core.hardware.raspberry-pi.disko-btrfs.imageSize` host option).
 
 ### 1. Build the image
 
@@ -154,11 +154,11 @@ or, to see the derivation being built:
 nix --accept-flake-config build .#images.{pi-host} --print-build-logs
 ```
 
-disko creates an image of `host.settings.core.disks.disko-btrfs-rpi.imageSize` (default `12G`,
+disko creates an image of `host.settings.core.hardware.raspberry-pi.disko-btrfs.imageSize` (default `12G`,
 set it in the host entry if your system stores more data), partitions and formats
 it, copies the system closure in, and runs the bootloader install — all inside a
 build VM (on x86_64 this builds via binfmt emulation and can be slow; prefer an ARM build host or remote builder). The result is a directory containing the raw image, e.g.
-`result/nixos.raw` (file name comes from `host.settings.core.disks.disko-btrfs-rpi.imageName`).
+`result/nixos.raw` (file name comes from `host.settings.core.hardware.raspberry-pi.disko-btrfs.imageName`).
 
 ### 2. Burn the image
 

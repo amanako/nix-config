@@ -8,7 +8,7 @@ in {
   den.quirks.usbTethers = {
     description = ''
       The USB gadget Ethernet link a device offers. Published by
-      `core.hardware.usb-gadget-ether-device` and collected from the whole
+      `core.hardware.raspberry-pi.usb-gadget-ether-device` and collected from the whole
       fleet by `core.hardware.usb-gadget-ether-host`, so both ends of the
       tether are configured from the device's settings alone.
     '';

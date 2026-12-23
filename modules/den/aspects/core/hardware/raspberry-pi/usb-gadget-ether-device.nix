@@ -25,7 +25,7 @@
     prefixLength = lib.toInt (lib.elemAt cidr 1);
   };
 in {
-  den.aspects.core.hardware.usb-gadget-ether-device = {
+  den.aspects.core.hardware.raspberry-pi.usb-gadget-ether-device = {
     description = ''
       Device (client) side of a USB gadget Ethernet tether. Loads the
       Raspberry Pi USB gadget (`g_ether`, via `nixos-raspberrypi`'s
@@ -76,15 +76,15 @@ in {
     };
 
     usbTethers = {host, ...}:
-      link host.settings.core.hardware.usb-gadget-ether-device;
+      link host.settings.core.hardware.raspberry-pi.usb-gadget-ether-device;
 
     sshPeers = {host, ...}: {
       alias = "${host.name}-usb";
-      address = (link host.settings.core.hardware.usb-gadget-ether-device).deviceAddress;
+      address = (link host.settings.core.hardware.raspberry-pi.usb-gadget-ether-device).deviceAddress;
     };
 
     nixos = {host, ...}: let
-      cfg = host.settings.core.hardware.usb-gadget-ether-device;
+      cfg = host.settings.core.hardware.raspberry-pi.usb-gadget-ether-device;
       inherit (link cfg) hostAddress deviceAddress prefixLength;
     in {
       imports = [

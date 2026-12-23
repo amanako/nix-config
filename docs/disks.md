@@ -109,7 +109,7 @@ to the old ones (from another machine if needed) and pick an older generation.
 
 Hosts list the ones they need in `modules/hosts/<host>/aspect/hardware.nix`.
 Unencrypted hosts today include `disko` + `esp` + `root-btrfs` + `swap`; the Raspberry Pi
-includes `disko-btrfs-rpi` instead.
+includes `raspberry-pi.disko-btrfs` instead.
 
 ### `disko` and `esp`
 
@@ -142,7 +142,7 @@ supported x86_64 boot path in this repository is UEFI:
 The only layout that avoids an ESP is BIOS/legacy boot
 (GRUB or limine installed to the MBR), which this repository does not support.
 The Raspberry Pi isn't UEFI, but its firmware reads a FAT partition too, so it
-uses the same `esp` aspect (through `disko-btrfs-rpi`).
+uses the same `esp` aspect (through `raspberry-pi.disko-btrfs`).
 
 ### Hosts include the boot partition themselves
 

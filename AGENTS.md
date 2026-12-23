@@ -563,7 +563,7 @@ Subaspects are reachable by appending `.`, e.g.
   opt-out. Configure variation through `hostSettings`/`userSettings`, never a
   boolean `enable` guard (see `modules/den/aspects/security/sops.nix` for the
   pattern). This applies to device hardware features too: give an includable
-  feature its own aspect (e.g. `core.hardware.usb-gadget-ether-device`) instead of
+  feature its own aspect (e.g. `core.hardware.raspberry-pi.usb-gadget-ether-device`) instead of
   an `enableUsbGadget` boolean buried in a broad `hostSettings` bag like
   `core.hardware.raspberry-pi`.
 - **Share values between hosts through a quirk and `pipe.collectAll`, never by
@@ -576,7 +576,7 @@ Subaspects are reachable by appending `.`, e.g.
   own host and read the source host's settings from it. Keep the value on one
   side only, and assert when the records are ambiguous (zero, several, or a
   repeated key) instead of taking the first. See `usbTethers`
-  (`core.hardware.usb-gadget-ether-device` → `-host`) and `sshPeers`
+  (`core.hardware.raspberry-pi.usb-gadget-ether-device` → `-host`) and `sshPeers`
   (`security.ssh.peers`). Never write `den.hosts.<system>.<name>`: it breaks
   for every other fleet and hides the dependency.
 - **Quirk data is always a *list* of per-aspect contributions**

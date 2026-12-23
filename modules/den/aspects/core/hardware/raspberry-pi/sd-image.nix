@@ -8,7 +8,7 @@
     description = ''
       Fallback to `nixos-raspberrypi`'s `sd-image` module (classic ext4 root, firmware on
       `/boot/firmware`) for cases where disko is not used. Prefer
-      `disko-btrfs-rpi` for btrfs/impermanence.
+      `raspberry-pi.disko-btrfs` for btrfs/impermanence.
     '';
 
     nixos = {host, ...}:
