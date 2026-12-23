@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -50,11 +51,10 @@
       inherit (host.settings.core.hardware.facter) report;
 
       # The GPU aspects own driver loading when included. Read only what facter
-      # never writes: nvidia's den settings (present when the aspect is), and
-      # amdgpu's early KMS. Reading `services.xserver.videoDrivers` would
+      # never writes: whether the host includes nvidia, and amdgpu's early KMS. Reading `services.xserver.videoDrivers` would
       # recurse, as facter's AMD module writes it.
       gpuAspectsManageDrivers =
-        lib.hasAttrByPath ["core" "hardware" "nvidia"] host.settings
+        amanako.lib.includesAspect {inherit host;} den.aspects.core.hardware.nvidia
         || config.hardware.amdgpu.initrd.enable;
 
       # facter's own default, minus nvidia's modules (it already drops nouveau).

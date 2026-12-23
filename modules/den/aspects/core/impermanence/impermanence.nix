@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   inputs,
@@ -89,7 +90,7 @@ in {
       # The rolling-root initrd service and the persist subvolume layout both
       # assume a btrfs root; gate the neededForBoot markers on it so a non-btrfs
       # layout fails the assertion below instead of nixpkgs' fileSystems check.
-      hasBtrfsRoot = host.hasAspect den.aspects.core.disks.root-btrfs;
+      hasBtrfsRoot = amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.root-btrfs;
     in {
       assertions = [
         {

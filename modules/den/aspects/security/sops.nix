@@ -181,7 +181,7 @@ in {
       # Prefix the path for ephemeral hosts where necessary
       persistenceDir =
         den.aspects.core.impermanence
-        |> host.hasAspect
+        |> amanako.lib.includesAspect {inherit host;}
         |> lib.flip lib.optionalString host.settings.core.impermanence.persistenceDir;
     in {
       imports = [
@@ -236,13 +236,11 @@ in {
 
       # Prefix the path for ephemeral hosts where host doesn't have /home as persistent.
       # Marked as mountHomeDir = false.
-      # Since host.hasAspect returns false in user context of home manager read settings configuration obtained BY including den.aspects.core.impermanence
-      # Settings returns empty attribute set by default so it's safe to access host.settings
       persistenceDir =
-        host.settings
-        |> lib.hasAttrByPath ["core" "impermanence"]
-        |> lib.flip lib.and (!host.settings.core.impermanence.mountHomeDir)
-        |> lib.flip lib.optionalString host.settings.core.impermanence.persistenceDir;
+        lib.optionalString
+        (amanako.lib.includesAspect {inherit host;} den.aspects.core.impermanence
+          && !host.settings.core.impermanence.mountHomeDir)
+        host.settings.core.impermanence.persistenceDir;
     in {
       imports = [inputs.sops-nix.homeManagerModules.sops];
 

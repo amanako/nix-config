@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -42,7 +43,7 @@ in {
         devices =
           den.hosts
           |> lib.concatMapAttrs (_: hosts: hosts)
-          |> lib.filterAttrs (_: other: other.settings |> lib.hasAttrByPath ["core" "hardware" "raspberry-pi" "usb-gadget-ether-device"])
+          |> lib.filterAttrs (_: other: amanako.lib.includesAspect {host = other;} den.aspects.core.hardware.raspberry-pi.usb-gadget-ether-device)
           |> lib.attrNames
           |> lib.remove host.name;
       in

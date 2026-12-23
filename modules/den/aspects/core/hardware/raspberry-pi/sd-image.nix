@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   inputs,
@@ -12,7 +13,7 @@
     '';
 
     nixos = {host, ...}:
-      lib.optionalAttrs (!host.hasAspect den.aspects.core.disks.disko) {
+      lib.optionalAttrs (!amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.disko) {
         imports = [
           inputs.nixos-raspberrypi.nixosModules.sd-image
         ];
