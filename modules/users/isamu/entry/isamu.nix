@@ -32,11 +32,7 @@
 
         editors.passenger = {
           theme = "Catppuccin Mocha";
-          themes."Catppuccin Mocha".vscode = {
-            id = "Catppuccin.catppuccin-vsc";
-            theme = "Catppuccin Mocha";
-            version = "3.19.0";
-          };
+          claudeCodeIntegration = true;
         };
 
         tools.git = {

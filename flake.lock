@@ -1728,19 +1728,36 @@
     },
     "passenger": {
       "inputs": {
-        "nixpkgs": "nixpkgs_19"
+        "nixpkgs": "nixpkgs_19",
+        "passenger-themes": "passenger-themes"
       },
       "locked": {
-        "lastModified": 1797547631,
-        "narHash": "sha256-+zEGEv2jZFqfKadH7gIz7KnNECLcsGf1ix+qYsXUInQ=",
+        "lastModified": 1798131894,
+        "narHash": "sha256-r6GwiHRhMeCz00gpVY8QV9lp0hGJI+SFSR1l9RUG/64=",
         "owner": "IRefactoredThat",
         "repo": "passenger",
-        "rev": "21e5448c802b121959d4db34e82ef06fa9b5808e",
+        "rev": "055b6db0e02d60ae590ec074e213fe189eab04d9",
         "type": "github"
       },
       "original": {
         "owner": "IRefactoredThat",
         "repo": "passenger",
+        "type": "github"
+      }
+    },
+    "passenger-themes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796384262,
+        "narHash": "sha256-UutXcWfdQAgEZO6Cp+eYVObtIvLGCYig/ihXVHDBfrU=",
+        "owner": "Zaneris",
+        "repo": "passenger-themes",
+        "rev": "7cdc69f3ce6228acf87e0cd68f1aa450c48c4a3b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Zaneris",
+        "repo": "passenger-themes",
         "type": "github"
       }
     },

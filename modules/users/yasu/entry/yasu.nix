@@ -75,6 +75,7 @@
         };
 
         terminal.kitty.fontOptions.fontFeatures = "VictorMonoNF-Regular +ss08";
+        editors.passenger.claudeCodeIntegration = true;
         shells.defaultShell = "bash";
       };
     };

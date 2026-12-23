@@ -86,6 +86,7 @@
       den.aspects.dev.terminal.yazi
       den.aspects.dev.terminal.yazi.plugins._
       den.aspects.dev.terminal.opencode
+      den.aspects.dev.terminal.claude-code
 
       den.aspects.dev.editors.passenger
 

@@ -34,6 +34,7 @@
       den.aspects.dev.terminal.yazi.plugins.starship
       den.aspects.dev.terminal.yazi.plugins.zoom
       den.aspects.dev.terminal.opencode
+      den.aspects.dev.terminal.claude-code
 
       den.aspects.dev.editors.helix
       den.aspects.dev.editors.passenger
