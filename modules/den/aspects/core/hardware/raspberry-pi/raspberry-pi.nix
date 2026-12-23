@@ -63,7 +63,21 @@ in {
       };
     };
 
-    nixos = {config, ...}: {
+    nixos = {
+      config,
+      pkgs,
+      ...
+    }: {
+      # Pi support is opted into by including this aspect (directly or through
+      # one of its subaspects). Fail loudly if a non-Pi host pulls it in by
+      # mistake instead of silently swapping its kernel and bootloader.
+      assertions = [
+        {
+          assertion = pkgs.stdenv.hostPlatform.isAarch64;
+          message = "core.hardware.raspberry-pi: host ${config.networking.hostName} is ${pkgs.stdenv.hostPlatform.system}, but the Raspberry Pi boards supported here are aarch64-linux only.";
+        }
+      ];
+
       # The upstream `nixos-raspberrypi` board modules (e.g.
       # `nixosModules.raspberry-pi-4.base`) declare `nixos-raspberrypi` as a
       # module argument. The upstream README mandates passing it via
