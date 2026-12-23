@@ -114,7 +114,8 @@ Key examples:
 - `den.quirks.persistUser` / `den.quirks.persistHost` gather directories/files
   to persist under impermanence. Aspects set `persistUser.directories = [...]`;
   `modules/den/aspects/core/impermanence/persist-user-collector.nix` concatenates
-  and de-duplicates everything and writes `home.persistence.<dir>`.
+  and de-duplicates everything (`amanako.lib.mergePersistence`, shared with the
+  host collector) and writes `home.persistence.<dir>`.
 - `den.quirks.niriSettings` gathers `programs.niri.settings` fragments; aspects
   set `niriSettings.<attr> = ...` (see
   `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
