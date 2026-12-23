@@ -3,7 +3,7 @@
     settings = {
       basic.time.timeZone = "Europe/Belgrade";
 
-      extra.stylix-host.base-settings = {
+      extra.stylix.base-settings = {
         theme = "gruvbox-material-dark-hard";
       };
 

@@ -19,7 +19,7 @@
       den.aspects.core.power-management.thermald
       den.aspects.core.nix.nh
 
-      den.aspects.extra.stylix-host
+      den.aspects.extra.stylix
 
       den.aspects.sys.prometheus.node-exporter
     ];

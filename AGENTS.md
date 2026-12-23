@@ -203,6 +203,12 @@ A host aspect's plain `hm` does **not** reach the host's users (the `host-aspect
 battery is deliberately not included). Include the aspect on the user, or use
 `provides.to-users`.
 
+A user opts out of what its host sends with `excludes = [den.aspects.<aspect>];`
+on the user's aspect (`admits` doesn't apply to `provides.to-users`). A user
+including the aspect itself as well gets it once. `extra.stylix` sends itself to
+its users this way, and its `nixos` half turns stylix's own Home Manager
+integration off for users who opted out.
+
 ## `provides.to-hosts`
 
 A plain `nixos` in an aspect included by a **user** stays with the user and never

@@ -6,7 +6,7 @@
     settings = {
       basic.time.timeZone = "Europe/Belgrade";
 
-      extra.stylix-host.base-settings = {
+      extra.stylix.base-settings = {
         theme = "catppuccin-mocha";
         icons = {
           package = pkgs: pkgs.numix-icon-theme;

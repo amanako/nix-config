@@ -7,7 +7,7 @@
 in {
   niri.other = {
     # Avoids rebuilding what depends on gtksourceview; the host half and the
-    # reason are in `extra.stylix-host.base-settings`.
+    # reason are in `extra.stylix.base-settings`.
     stylixHMSettings.targets."gtksourceview".enable = false;
 
     userSettings = {
