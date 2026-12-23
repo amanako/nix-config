@@ -4,7 +4,13 @@
   ...
 }: {
   den.aspects.core.impermanence.persist-user-collector = let
-    inherit (amanako.lib) mergePersistence;
+    # Where impermanence takes the entries, and the conflicts between them.
+    persist = persistUser: let
+      merged = amanako.lib.mergePersistence "persistUser" persistUser;
+    in {
+      entries = {inherit (merged) directories files;};
+      inherit (merged) assertions;
+    };
   in {
     # Handles users without Home Manager through `provides.to-hosts`.
     entityKinds = ["user"];
@@ -15,9 +21,11 @@
       ...
     }: let
       cfg = host.settings.core.impermanence;
+      merged = persist persistUser;
     in
       lib.optionalAttrs (!cfg.mountHomeDir) {
-        home.persistence.${cfg.persistenceDir} = mergePersistence persistUser;
+        home.persistence.${cfg.persistenceDir} = merged.entries;
+        inherit (merged) assertions;
       };
 
     provides.to-hosts.nixos = {
@@ -30,9 +38,11 @@
         user.classes
         |> lib.elem "homeManager";
       cfg = host.settings.core.impermanence;
+      merged = persist persistUser;
     in
       lib.optionalAttrs (!isInHM && !cfg.mountHomeDir) {
-        environment.persistence.${cfg.persistenceDir}.users.${user.userName} = mergePersistence persistUser;
+        environment.persistence.${cfg.persistenceDir}.users.${user.userName} = merged.entries;
+        inherit (merged) assertions;
       };
   };
 }

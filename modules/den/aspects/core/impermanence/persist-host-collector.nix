@@ -4,8 +4,14 @@
       persistHost,
       host,
       ...
-    }: {
-      environment.persistence.${host.settings.core.impermanence.persistenceDir} = amanako.lib.mergePersistence persistHost;
+    }: let
+      merged = amanako.lib.mergePersistence "persistHost" persistHost;
+    in {
+      environment.persistence.${host.settings.core.impermanence.persistenceDir} = {
+        inherit (merged) directories files;
+      };
+
+      inherit (merged) assertions;
     };
   };
 }

@@ -4,10 +4,17 @@
 #   a quirk contribution, `directories` and `files`, each a path or an attrset
 #   with an owner and a mode. `where` says what paths are relative to, the rest
 #   are examples.
-# - `amanako.lib.mergePersistence contributions`: the contributions as
-#   impermanence takes them: concatenated, unset attributes dropped, duplicates
-#   removed.
-{lib, ...}: let
+# - `amanako.lib.mergePersistence name contributions`: the contributions of the
+#   quirk `name` as impermanence takes them, `{directories; files;}` in the order
+#   first named, plus `assertions`. The entries for one path are merged with
+#   `amanako.lib.strictMerge`, so a plain path and one with a `mode` agree, and
+#   two different modes (or owners) for the same path fail, naming the path,
+#   instead of reaching impermanence as two entries.
+{
+  config,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -55,16 +62,36 @@
       })
     ];
 
-  sanitize = entry:
-    if builtins.isAttrs entry
-    then lib.filterAttrs (_: value: value != null) entry
-    else entry;
+  # The entries of `list` ("directories"), naming their path under `kind`.
+  collect = name: contributions: list: kind: let
+    entries = lib.concatMap (contribution: contribution.${list}) contributions;
 
-  collect = contributions: key:
-    contributions
-    |> lib.concatMap (contribution: contribution.${key})
-    |> map sanitize
-    |> lib.unique;
+    pathOf = entry:
+      if builtins.isAttrs entry
+      then entry.${kind}
+      else entry;
+
+    # What the entry sets besides its path; unset attributes are null.
+    attrsOf = entry:
+      if builtins.isAttrs entry
+      then removeAttrs (lib.filterAttrs (_: value: value != null) entry) [kind]
+      else {};
+
+    merged =
+      entries
+      |> map (entry: {${pathOf entry} = attrsOf entry;})
+      |> config.amanako.lib.strictMerge {name = "${name}.${list}";};
+
+    toEntry = path: let
+      attrs = merged.value.${path} or {};
+    in
+      if attrs == {}
+      then path
+      else attrs // {${kind} = path;};
+  in {
+    value = entries |> map pathOf |> lib.unique |> map toEntry;
+    inherit (merged) assertions;
+  };
 in {
   amanako.lib = {
     persistenceType = {
@@ -99,6 +126,13 @@ in {
         };
       };
 
-    mergePersistence = contributions: lib.genAttrs ["directories" "files"] (collect contributions);
+    mergePersistence = name: contributions: let
+      directories = collect name contributions "directories" "directory";
+      files = collect name contributions "files" "file";
+    in {
+      directories = directories.value;
+      files = files.value;
+      assertions = directories.assertions ++ files.assertions;
+    };
   };
 }

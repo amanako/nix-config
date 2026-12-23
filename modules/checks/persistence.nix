@@ -7,72 +7,85 @@
 }: {
   perSystem = {pkgs, ...}: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
-    inherit (amanako.lib) mergePersistence;
+
+    merge = amanako.lib.mergePersistence "persistTest";
+
+    # As the quirk's type leaves an attrset entry: unset attributes are null.
+    dir = directory: attrs:
+      {
+        inherit directory;
+        user = null;
+        group = null;
+        mode = null;
+      }
+      // attrs;
+
+    directories = list: {
+      directories = list;
+      files = [];
+    };
+
+    failures = result: lib.filter (assertion: !assertion.assertion) result.assertions;
   in {
     checks.persistence = mkEvalTests "persistence" {
       testNothing = {
-        expr = mergePersistence [];
+        expr = merge [];
         expected = {
           directories = [];
           files = [];
+          assertions = [];
         };
       };
 
-      testConcatenatesInOrder = {
-        expr = mergePersistence [
+      testConcatenatesInFirstNamedOrder = {
+        expr = removeAttrs (merge [
           {
-            directories = ["a"];
+            directories = ["b" "a"];
             files = ["f"];
           }
-          {
-            directories = ["b"];
-            files = [];
-          }
-        ];
+          (directories ["a" "c"])
+        ]) ["assertions"];
         expected = {
-          directories = ["a" "b"];
+          directories = ["b" "a" "c"];
           files = ["f"];
         };
       };
 
-      # Two aspects persisting the same path, as a string or with the same
-      # unset attributes, give one entry.
-      testDropsDuplicatesAndUnsetAttributes = {
+      # A plain path and the same path with a mode agree.
+      testMergesEntriesOfOnePath = {
+        expr = let
+          result = merge [
+            (directories ["a"])
+            (directories [(dir "a" {mode = "0700";})])
+            (directories [(dir "b" {})])
+          ];
+        in {
+          inherit (result) directories;
+          failures = lib.length (failures result);
+        };
+        expected = {
+          directories = [
+            {
+              directory = "a";
+              mode = "0700";
+            }
+            "b"
+          ];
+          failures = 0;
+        };
+      };
+
+      # Two modes for one path fail, naming it, instead of reaching impermanence
+      # as two entries.
+      testConflictingModesFail = {
         expr =
-          (mergePersistence [
-            {
-              directories = [
-                "a"
-                {
-                  directory = "b";
-                  mode = "0700";
-                  user = null;
-                  group = null;
-                }
-              ];
-              files = [];
-            }
-            {
-              directories = [
-                "a"
-                {
-                  directory = "b";
-                  mode = "0700";
-                  user = null;
-                  group = null;
-                }
-              ];
-              files = [];
-            }
-          ])
-          .directories;
-        expected = [
-          "a"
-          {
-            directory = "b";
-            mode = "0700";
-          }
-        ];
+          merge [
+            (directories [(dir "/var/lib/x" {mode = "0700";})])
+            (directories [(dir "/var/lib/x" {mode = "0750";})])
+          ]
+          |> failures
+          |> map (assertion: lib.hasInfix "/var/lib/x" assertion.message);
+        expected = [true];
       };
     };
   };
