@@ -166,17 +166,34 @@ aspect itself), so `host.hasAspect den.aspects.core.impermanence` returns
 `false` from a user-scope `hm` even though the host clearly has it. This is a
 classic source of "works at host scope, blank at user scope" bugs.
 
-For reliable, scope-invariant membership checks prefer one of:
+Ask membership with `amanako.lib.includesAspect`
+(`modules/den/lib/own-aspects.nix`). On hosts, always use it to ask whether the
+host includes an aspect itself:
 
-- `amanako.lib.includesAspect {inherit host;} den.aspects.<path>` (add
-  `entity = user;` for a user): whether the entity includes the aspect itself.
-  A renamed aspect fails at the call site instead of answering `false`.
-- `lib.hasAttrByPath ["<aspect>" "..."] host.settings` (or `user.settings`).
-  The `settings` namespace reflects the actually-generated settings and is safe
-  to probe (returns `false` when the path is absent), unlike `host.hasAspect`.
-- Reading the **concrete effect** the aspect produces, e.g.
-  `config.home.persistence` for impermanence — also scope-invariant and needs no
-  membership query at all.
+- `amanako.lib.includesAspect {inherit host;} den.aspects.<path>`: whether the
+  host includes the aspect itself. It answers the same from every scope: a
+  host's `nixos`, a user's `hm` (`security.sops`), or another host's
+  `hostSettings` (`core.hardware.usb-gadget-ether-host` scanning `den.hosts`).
+  Unlike `host.hasAspect`, it leaves out what the host's users include. That is
+  the answer you want here: the `host-aspects`/`user-aspects` batteries are not
+  used, so a user's includes never configure its host (only
+  `provides.to-hosts` does). For the same reason it is `false` for an aspect
+  only the host's users include, even when that aspect's `provides.to-hosts`
+  reaches the host. To ask whether the host received such content, read its
+  effect in `config` instead.
+- `amanako.lib.includesAspect {inherit host; entity = user;} den.aspects.<path>`:
+  whether the user includes it, counting what its host sends it through
+  `provides.to-users`.
+- A renamed or moved aspect fails at the call site instead of answering `false`.
+- Namespace aspects (`den.ful.*`, e.g. `noctalia.entry`) aren't supported yet
+  and throw; keep `user.hasAspect` for those.
+
+Don't use the `settings` tree as a membership test
+(`lib.hasAttrByPath [...] host.settings`): an aspect without settings has no
+path there, and an entity also gets settings for what the other side sends it
+(see "The `settings` namespace"). Probe it only to read a value that may be
+absent. Reading the **concrete effect** the aspect produces, e.g.
+`config.home.persistence` for impermanence, needs no membership query at all.
 
 ## Namespaces
 

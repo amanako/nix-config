@@ -93,9 +93,10 @@ Conflict entries follow a fixed contract:
   is the boolean to enforce; `message` explains the fix.
 - Entries may be functions taking `{host, ...}` / `{config, ...}` to read
   settings; `resolve` injects `config` for lambdas that declare it.
-- For scope-invariant membership checks prefer probing the settings tree
-  (`lib.hasAttrByPath [...] settings`) over `host.hasAspect` /
-  `user.hasAspect`, which are scope-projected (see `AGENTS.md`).
+- To check whether a host includes an aspect itself, always use
+  `amanako.lib.includesAspect {inherit host;} den.aspects.<path>`, not
+  `host.hasAspect` / `user.hasAspect`, which are scope-projected, or probing
+  the settings tree (see `AGENTS.md`).
 
 ### Settings namespace
 
