@@ -3,7 +3,13 @@
     description = "Base stylix theming defaults for user: theme, fonts, and icon pack.";
     # Fixes E79 spam error on nixvim startup due to broken variable expanding.
     # Reference commit: fix(nixvim): remove constant E79 error on startup + QOL.
-    stylixHMSettings.targets.kde.enable = false;
+    stylixHMSettings.targets = {
+      kde.enable = false;
+      # Stylix's river target still writes `wayland.windowManager.river`, which
+      # Home Manager renamed to `river-classic`, so every user got a rename
+      # warning. Nothing here uses river. Drop this once stylix follows.
+      river.enable = false;
+    };
 
     userSettings = {
       theme = lib.mkOption {

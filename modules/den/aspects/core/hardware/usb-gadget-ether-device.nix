@@ -38,6 +38,11 @@ in {
       Include this aspect to opt in; remove it to opt out.
     '';
 
+    # The gadget module is the board's (`raspberry-pi.board`).
+    includes = [
+      den.aspects.core.hardware.raspberry-pi
+    ];
+
     hostSettings = {
       hostMac = mkOption {
         type = types.str;
@@ -83,7 +88,7 @@ in {
       inherit (link cfg) hostAddress deviceAddress prefixLength;
     in {
       imports = [
-        inputs.nixos-raspberrypi.nixosModules.usb-gadget-ethernet
+        inputs.nixos-raspberrypi.nixosModules.${host.settings.core.hardware.raspberry-pi.board}.usb-gadget-ethernet
       ];
 
       # Pin the gadget MACs: `g_ether` randomises `host_addr`/`dev_addr` on
