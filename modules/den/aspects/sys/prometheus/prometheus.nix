@@ -46,6 +46,10 @@ in {
       ];
     };
 
+    prometheusScrapers = {host, ...}: {
+      onTailnet = amanako.lib.includesAspect {inherit host;} den.aspects.security.tailscale;
+    };
+
     ports = {host, ...}: [
       (amanako.lib.listenClaim {
         listener = amanako.lib.listenerOf host.settings.sys.prometheus;

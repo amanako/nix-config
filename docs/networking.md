@@ -23,7 +23,7 @@ ports = {host, ...}: [
     inherit (host.settings.sys.prometheus.node-exporter) port;
     scope = "any";
     owner = "sys.prometheus.node-exporter";
-    description = "node_exporter metrics, scraped over the tailnet";
+    description = "node_exporter metrics";
   }
 ];
 ```
@@ -149,6 +149,14 @@ reachable from every network the host is on as soon as its port is open, so:
 - Open UDP ports too where the service needs them (DNS on 53, DHCP on 67).
 - A service only proxied through Tailscale or Cloudflare needs no rule: leave
   it on loopback.
+- A service other hosts in the fleet reach can work out the rule from them.
+  `sys.prometheus` publishes each scraping host in the `prometheusScrapers`
+  quirk, saying whether it is on the tailnet.
+  `sys.prometheus.node-exporter` collects these records from the whole fleet,
+  and opens its port only for a scraper that can't reach it over the tailnet,
+  because the scraper or the exporter isn't on it. This assumes the fleet
+  shares one tailnet and that scrapers resolve host names through MagicDNS.
+  Scrapers outside the flake aren't seen.
 
 To see what a host opens:
 
