@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -16,20 +17,19 @@ in {
       den.policies.collect-prometheus-metrics
     ];
 
-    hostSettings = {
-      port = mkOption {
-        type = lib.types.port;
-        default = 9090;
-        description = "Local port to listen on for this prometheus instance.";
+    hostSettings =
+      amanako.lib.listenOptions {
+        name = "Prometheus";
+        port = 9090;
+      }
+      // {
+        retentionTime = mkOption {
+          type = types.str;
+          default = "14d";
+          example = "30d";
+          description = "How long to retain scraped metrics on disk.";
+        };
       };
-
-      retentionTime = mkOption {
-        type = types.str;
-        default = "14d";
-        example = "30d";
-        description = "How long to retain scraped metrics on disk.";
-      };
-    };
 
     # Prometheus keeps its TSDB under the service's working directory
     # (`/var/lib/${stateDir}`). Derive it from the effective systemd value.
@@ -46,18 +46,29 @@ in {
       ];
     };
 
+    ports = {host, ...}: [
+      (amanako.lib.listenClaim {
+        listener = amanako.lib.listenerOf host.settings.sys.prometheus;
+        owner = "sys.prometheus";
+        name = "Prometheus";
+      })
+    ];
+
     nixos = {
       host,
       prometheusMetrics,
       ...
     }: let
       cfg = host.settings.sys.prometheus;
+      listener = amanako.lib.listenerOf cfg;
     in {
+      networking.firewall = amanako.lib.listenFirewall listener;
+
       services.prometheus = {
         enable = true;
-        # Only Grafana on this host reads it.
-        listenAddress = "127.0.0.1";
-        inherit (cfg) port retentionTime;
+        listenAddress = listener.address;
+        inherit (listener) port;
+        inherit (cfg) retentionTime;
         globalConfig.scrape_interval = "15s";
         scrapeConfigs =
           prometheusMetrics

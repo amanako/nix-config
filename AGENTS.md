@@ -602,7 +602,10 @@ Subaspects are reachable by appending `.`, e.g.
 - **Claim the ports an aspect makes something listen on** in the `ports` quirk
   (`scope` `local`, `tailnet` or `any`); `basic.ports-collector` fails the
   build on overlapping claims, and counts every port open in
-  `config.networking.firewall` as an `any` claim, so don't claim those twice. Don't add `networking.firewall.interfaces.tailscale0`
+  `config.networking.firewall` as an `any` claim, so don't claim those twice.
+  A service's base aspect owns its listener (`amanako.lib.listenOptions`,
+  `listenClaim`, `listenFirewall`); exposures only point at it with
+  `listener = ...` and never set or claim the service's address or port. Don't add `networking.firewall.interfaces.tailscale0`
   rules: tailscaled accepts everything on `tailscale0` before the NixOS
   firewall. Open ports only for direct LAN or internet clients, preferably with
   the service module's own option. See `docs/networking.md`.

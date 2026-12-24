@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  amanako,
+  lib,
+  ...
+}: {
   den.aspects.sys.forgejo = {
     description = ''
       Forgejo is a cross-platform, open-source web server for hosting a software development forge.
@@ -37,47 +41,60 @@
 
     hostSettings = {host, ...}: let
       cfg = host.settings.sys.forgejo;
-    in {
-      user = lib.mkOption {
-        type = lib.types.str;
-        example = "git";
-        description = "User account under which forgejo instance runs.";
+    in
+      amanako.lib.listenOptions {
+        name = "Forgejo's web server";
+        port = 8003;
+      }
+      // {
+        user = lib.mkOption {
+          type = lib.types.str;
+          example = "git";
+          description = "User account under which forgejo instance runs.";
+        };
+
+        group = lib.mkOption {
+          type = lib.types.str;
+          default = cfg.user;
+          description = "Group of user \"${cfg.user}\". Read-only following the same user name.";
+          readOnly = true;
+        };
+
+        persistDir = lib.mkOption {
+          type = lib.types.path;
+          default = "/var/lib/forgejo";
+          example = "/var/forgejo";
+          description = "Directory for keeping all persistent forgejo data.";
+        };
+
+        useLtsPackage = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          example = false;
+          description = "Whether to use the default pkgs.forgejo-lts for the service. If false, uses pkgs.forgejo instead.";
+        };
+
+        disableRegistration = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          example = false;
+          description = ''
+            It isn’t the server or the admin CLI
+            Whether to disallow registration of new users.
+            When set to default of true, admin has to be created via the CLI, and users can be created from the web UI by admin, but can't register themselves.
+            With this option set to false, anyone who has access to the instance can create account effortlessly, via the web UI,
+            admin or not (first created user on web UI becomes admin).
+          '';
+        };
       };
 
-      group = lib.mkOption {
-        type = lib.types.str;
-        default = cfg.user;
-        description = "Group of user \"${cfg.user}\". Read-only following the same user name.";
-        readOnly = true;
-      };
-
-      persistDir = lib.mkOption {
-        type = lib.types.path;
-        default = "/var/lib/forgejo";
-        example = "/var/forgejo";
-        description = "Directory for keeping all persistent forgejo data.";
-      };
-
-      useLtsPackage = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        example = false;
-        description = "Whether to use the default pkgs.forgejo-lts for the service. If false, uses pkgs.forgejo instead.";
-      };
-
-      disableRegistration = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        example = false;
-        description = ''
-          It isn’t the server or the admin CLI
-          Whether to disallow registration of new users.
-          When set to default of true, admin has to be created via the CLI, and users can be created from the web UI by admin, but can't register themselves.
-          With this option set to false, anyone who has access to the instance can create account effortlessly, via the web UI,
-          admin or not (first created user on web UI becomes admin).
-        '';
-      };
-    };
+    ports = {host, ...}: [
+      (amanako.lib.listenClaim {
+        listener = amanako.lib.listenerOf host.settings.sys.forgejo;
+        owner = "sys.forgejo";
+        name = "Forgejo's web server";
+      })
+    ];
 
     persistHost = {host, ...}: let
       cfg = host.settings.sys.forgejo;
@@ -93,6 +110,7 @@
       ...
     }: let
       cfg = host.settings.sys.forgejo;
+      listener = amanako.lib.listenerOf cfg;
       forgejoPackage =
         if cfg.useLtsPackage
         then pkgs.forgejo-lts
@@ -120,8 +138,16 @@
         inherit (cfg) user group;
         stateDir = cfg.persistDir;
 
-        settings.service.DISABLE_REGISTRATION = cfg.disableRegistration;
+        settings = {
+          service.DISABLE_REGISTRATION = cfg.disableRegistration;
+          server = {
+            HTTP_ADDR = listener.address;
+            HTTP_PORT = listener.port;
+          };
+        };
       };
+
+      networking.firewall = amanako.lib.listenFirewall listener;
     };
   };
 }

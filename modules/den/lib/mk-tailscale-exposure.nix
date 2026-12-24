@@ -19,6 +19,7 @@
       outwardPort ? null,
       outwardPortDescription ? null,
       proto ? "https",
+      listener ? null,
       localPort ? null,
       localProto ? "http",
       localHost ? "127.0.0.1",
@@ -40,6 +41,12 @@
       owner = lib.concatStringsSep "." aspectPath;
 
       resolveCfg = host: lib.getAttrFromPath aspectPath host.settings;
+
+      # `address:port`, bracketing an IPv6 address.
+      hostPort = address: port:
+        if lib.hasInfix ":" address
+        then "[${address}]:${toString port}"
+        else "${address}:${toString port}";
 
       resolveArg = value: args:
         if builtins.isFunction value
@@ -81,15 +88,25 @@
         cfg,
       }: let
         args = {inherit host config cfg;};
+        resolvedListener =
+          if listener != null
+          then resolveArg listener args
+          else null;
         resolvedLocalPort =
-          if localPort != null
+          if resolvedListener != null
+          then resolvedListener.port
+          else if localPort != null
           then resolveArg localPort args
           else null;
+        resolvedLocalHost =
+          if resolvedListener != null
+          then amanako.lib.connectAddress resolvedListener
+          else resolveArg localHost args;
         resolvedTarget =
           if target != null
           then resolveArg target args
           else if resolvedLocalPort != null
-          then "${localProto}://${localHost}:${toString resolvedLocalPort}"
+          then "${localProto}://${hostPort resolvedLocalHost resolvedLocalPort}"
           else null;
         resolvedPort =
           if outwardPort != null
@@ -130,7 +147,8 @@
           then serviceName
           else "tailscale-${cfg.mode}-${name}";
       in
-        # Every protocol Tailscale Serve and Funnel offer runs over TCP.
+        # Every protocol Tailscale Serve and Funnel offer runs over TCP. The
+        # target isn't claimed: the service claims its own listener.
         lib.optional (quirkPort != null) {
           port = quirkPort;
           scope = "tailnet";

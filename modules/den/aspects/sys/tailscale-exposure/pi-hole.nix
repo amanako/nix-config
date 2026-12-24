@@ -14,7 +14,7 @@ in {
     name = "pi-hole";
     includes = [den.aspects.security.pi-hole];
     outwardPort = 8443;
-    localPort = {host, ...}: host.settings.security.pi-hole.webPort;
+    listener = {host, ...}: amanako.lib.listenerOf' "web" host.settings.security.pi-hole;
 
     hostSettings = {
       domain = mkOption {

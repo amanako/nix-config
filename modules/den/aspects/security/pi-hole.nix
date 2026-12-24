@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  amanako,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,44 +10,47 @@
     ;
 in {
   den.aspects.security.pi-hole = {
-    hostSettings = {
-      listeningMode = mkOption {
-        type = types.enum ["LOCAL" "ALL"];
-        default = "LOCAL";
-        example = "ALL";
-        description = ''
-          Pi-hole interface listening mode. `LOCAL` only accepts queries from
-          addresses on a local subnet. Set to `ALL` when clients query from
-          routed or VPN sources not on a local subnet (e.g. Tailscale), where
-          `LOCAL` silently drops their queries. `ALL` permits queries from any
-          source that can reach port 53, so only use it on trusted networks.
-        '';
+    hostSettings =
+      amanako.lib.listenOptions {
+        name = "the Pi-hole web interface";
+        port = 80;
+        prefix = "web";
+      }
+      // {
+        listeningMode = mkOption {
+          type = types.enum ["LOCAL" "ALL"];
+          default = "LOCAL";
+          example = "ALL";
+          description = ''
+            Pi-hole interface listening mode. `LOCAL` only accepts queries from
+            addresses on a local subnet. Set to `ALL` when clients query from
+            routed or VPN sources not on a local subnet (e.g. Tailscale), where
+            `LOCAL` silently drops their queries. `ALL` permits queries from any
+            source that can reach port 53, so only use it on trusted networks.
+          '';
+        };
+
+        blocklists = mkOption {
+          type = types.listOf types.str;
+          default = [];
+          example = [
+            "0.0.0.0 ads.example.com"
+            "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/pro-onlydomains.txt"
+          ];
+          description = ''
+            URLs of blocklists to use. Pi-hole accepts fetched lists with one domain
+            per line or hosts-file format.
+          '';
+        };
       };
 
-      webPort = mkOption {
-        type = types.port;
-        default = 80;
-        example = 8080;
-        description = ''
-          Local HTTP port for the Pi-hole web interface. Tailscale Serve
-          terminates TLS and proxies to this port, so it must differ from the
-          Tailscale Serve HTTPS port.
-        '';
-      };
-
-      blocklists = mkOption {
-        type = types.listOf types.str;
-        default = [];
-        example = [
-          "0.0.0.0 ads.example.com"
-          "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/wildcard/pro-onlydomains.txt"
-        ];
-        description = ''
-          URLs of blocklists to use. Pi-hole accepts fetched lists with one domain
-          per line or hosts-file format.
-        '';
-      };
-    };
+    ports = {host, ...}: [
+      (amanako.lib.listenClaim {
+        listener = amanako.lib.listenerOf' "web" host.settings.security.pi-hole;
+        owner = "security.pi-hole";
+        name = "the Pi-hole web interface";
+      })
+    ];
 
     # These are the exact paths the FTL unit declares in its ReadWritePaths.
     persistHost = {config, ...}: let
@@ -84,6 +91,7 @@ in {
         ;
 
       cfg = host.settings.security.pi-hole;
+      web = amanako.lib.listenerOf' "web" cfg;
       piholeCfg = config.services.pihole-ftl;
       piholePkg = piholeCfg.piholePackage;
       pihole = getExe piholePkg;
@@ -104,6 +112,7 @@ in {
             }
         );
     in {
+      networking.firewall = amanako.lib.listenFirewall web;
       systemd.services.pihole-ftl-setup = {
         after = [
           "time-sync.target"
@@ -217,7 +226,7 @@ in {
 
         pihole-web = {
           enable = true;
-          ports = ["127.0.0.1:${toString cfg.webPort}"];
+          ports = [(amanako.lib.listenHostPort web)];
         };
       };
     };

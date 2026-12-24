@@ -6,6 +6,7 @@ firewall rule.
 <!-- toc -->
 
 - [Claiming ports](#claiming-ports)
+- [A service's listener](#a-services-listener)
 - [What is not checked](#what-is-not-checked)
 - [When to open the firewall](#when-to-open-the-firewall)
 
@@ -57,6 +58,50 @@ claim on the same port takes its place, so a service that claims its port and
 opens it isn't counted twice. Port ranges are left out, and a disabled firewall
 claims nothing.
 
+## A service's listener
+
+A service's base aspect owns where it listens (see
+[design.md](design.md#a-service-owns-its-listener)), with the helpers in
+`modules/den/lib/listener.nix`:
+
+```nix
+den.aspects.sys.grafana = {
+  hostSettings = amanako.lib.listenOptions {
+    name = "Grafana";
+    port = 3000;
+  };
+
+  ports = {host, ...}: [
+    (amanako.lib.listenClaim {
+      listener = amanako.lib.listenerOf host.settings.sys.grafana;
+      owner = "sys.grafana";
+      name = "Grafana";
+    })
+  ];
+
+  nixos = {host, ...}: let
+    listener = amanako.lib.listenerOf host.settings.sys.grafana;
+  in {
+    networking.firewall = amanako.lib.listenFirewall listener;
+    services.grafana.settings.server = {
+      http_addr = listener.address;
+      http_port = listener.port;
+    };
+  };
+};
+```
+
+`listenAddress` defaults to `127.0.0.1`, which an exposure on the host reaches.
+Set it to `0.0.0.0` (or `::`, or one address) to reach the service directly;
+its port is then claimed as `any` and opened in the firewall. An exposure, or
+another service on the host, connects with `amanako.lib.connectTo listener`,
+which turns a wildcard address into loopback. Pass `prefix = "web"` for a
+second listener of one service (`webAddress`/`webPort` on pi-hole, whose DNS
+listener is opened by its module).
+
+These services follow it: Forgejo, Grafana, Prometheus, Harmonia, Calibre-Web,
+Syncthing's web GUI and pi-hole's web interface.
+
 ## What is not checked
 
 Ports that are neither claimed nor opened in the firewall aren't compared:
@@ -64,8 +109,8 @@ services that listen without an open port (a loopback service, or one only
 reached over the tailnet) and that no aspect claims. A clash between them shows
 up only at runtime, as a unit that fails to bind. NixOS has no port registry to
 read them from, and a quirk contribution can't read `config` (only the
-collector can). To widen the check, claim a service's ports in its aspect when
-you touch it, reading them from its settings, with the scope it really binds.
+collector can). To widen the check, give a service's aspect
+`amanako.lib.listenOptions` when you touch it.
 
 To see what a host really listens on:
 
@@ -96,13 +141,14 @@ iptables -S ts-input   # expect: -A ts-input -i tailscale0 -j ACCEPT
 **The LAN is the one real decision.** A service binding every address is
 reachable from every network the host is on as soon as its port is open, so:
 
-- Prefer the service module's own option (`openFirewall`,
+- For a service with `listenAddress`, set it: the port is opened with it.
+- Otherwise prefer the service module's own option (`openFirewall`,
   `openFirewallDNS`, ...) where it has one, so the port follows the service.
 - Otherwise open it per interface (`networking.firewall.interfaces.<name>`)
   rather than in `networking.firewall.allowedTCPPorts`, which opens it on all.
 - Open UDP ports too where the service needs them (DNS on 53, DHCP on 67).
-- A service only proxied through Tailscale or Cloudflare needs no rule: bind it
-  to 127.0.0.1 and claim it as `local`.
+- A service only proxied through Tailscale or Cloudflare needs no rule: leave
+  it on loopback.
 
 To see what a host opens:
 

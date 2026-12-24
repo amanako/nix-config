@@ -13,6 +13,6 @@
     # Harmonia is still only reachable over the tailnet, and Tailscale's
     # WireGuard encrypts it, so the substituter URL stays plain http://.
     localProto = "tcp";
-    localPort = {host, ...}: host.settings.sys.harmonia.port;
+    listener = {host, ...}: amanako.lib.listenerOf host.settings.sys.harmonia;
   };
 }

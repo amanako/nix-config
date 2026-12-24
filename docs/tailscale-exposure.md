@@ -84,7 +84,8 @@ except where an aspect pins `serviceName` for backwards compatibility.
 | `outwardPort` | Port on the tailnet address, and default for the generated `outwardPort` setting. |
 | `outwardPortDescription` | Description for the generated `outwardPort` setting. |
 | `proto` | Outward handler: `"https"` (default) or `"tcp"`. |
-| `localPort` | Local port; a value or `{host, config, cfg}: ...`. Builds `http://127.0.0.1:<port>` unless overridden. |
+| `listener` | The service's listener, `{host, config, cfg}: amanako.lib.listenerOf host.settings.<service>`. Builds the target from its port and the address to connect to (loopback for a wildcard). Preferred over `localPort`. |
+| `localPort` | Local port, for a service without `listenOptions`; a value or `{host, config, cfg}: ...`. Builds `http://<localHost>:<port>` unless overridden. |
 | `localProto` | Scheme of the generated target: `"http"` (default), `"https"`, `"tcp"`, etc. |
 | `localHost` | Host of the generated target, default `127.0.0.1`. |
 | `target` | Full target string (or function) when the shorthand isn't enough (file paths, unix sockets, `https+insecure://`, …). |
@@ -97,17 +98,19 @@ except where an aspect pins `serviceName` for backwards compatibility.
 | `extraNixos` | `{host, config, cfg, ep}: ...` fragment merged into the NixOS config. |
 
 `extraNixos` receives the resolved host settings as `cfg`, so service-specific
-wiring (Forgejo's `ROOT_URL`, Pi-hole's `hostName`, Grafana's listen address)
+wiring (Forgejo's `ROOT_URL`, Pi-hole's `hostName`)
 stays next to the exposure definition.
 
 ## Port uniqueness validation
 
 Each exposure claims its `outwardPort` as `tailnet` in the `ports` quirk, so two
 exposures on one Tailscale port fail the build, including a Serve and a Funnel,
-which Tailscale itself forbids. A claim the helper can't derive is merged into
-the aspect it returns, as Forgejo's exposure does for its built-in SSH server
-(`any`). See [networking.md](networking.md) for the scopes and the rules, and
-for why an exposure needs no firewall rule.
+which Tailscale itself forbids. It doesn't claim its target: the service claims
+its own listener (see [design.md](design.md#a-service-owns-its-listener)). A
+claim the helper can't derive is merged into the aspect it returns, as
+Forgejo's exposure does for its built-in SSH server (`any`). See
+[networking.md](networking.md) for the scopes and the rules, and for why an
+exposure needs no firewall rule.
 
 `--set-path` (multiple mounts on one Funnel port) is not supported yet, so two
 services cannot share a port even with different paths.
@@ -116,7 +119,7 @@ services cannot share a port even with different paths.
 
 1. Create `modules/den/aspects/sys/tailscale-exposure/<name>.nix`. Use
    `amanako.lib.mkTailscaleServeAspect` for a Serve-first service (or `amanako.lib.mkTailscaleFunnelAspect` for a
-   Funnel-first one), set `name`, `includes`, `outwardPort` and either `localPort` or
+   Funnel-first one), set `name`, `includes`, `outwardPort` and either `listener` or
    `target`. `description` is optional; the default mentions the name and mode.
    `amanako.lib.mkTailscaleExposureAspect` also defaults to Serve unless `mode` is set to
    `"funnel"`. Add `hostSettings` and `extraNixos` if the service needs them.
@@ -132,7 +135,7 @@ services cannot share a port even with different paths.
        name = "calibre-web";
        includes = [den.aspects.sys.calibre-web];
        outwardPort = 8444;
-       localPort = {host, ...}: host.settings.sys.calibre-web.listenPort;
+       listener = {host, ...}: amanako.lib.listenerOf host.settings.sys.calibre-web;
      };
    }
    ```

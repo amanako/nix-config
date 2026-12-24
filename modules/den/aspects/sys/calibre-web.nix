@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -22,20 +23,27 @@ in {
 
     persistHost.directories = ["/var/lib/calibre-web"];
 
-    hostSettings = {
-      listenPort = mkOption {
-        type = types.port;
-        default = 8083;
-        description = "Local TCP port for Calibre-Web. Expose it with `services.calibre-web-serve` rather than opening it directly.";
+    hostSettings =
+      amanako.lib.listenOptions {
+        name = "Calibre-Web";
+        port = 8083;
+      }
+      // {
+        enableUploads = mkOption {
+          type = types.bool;
+          default = true;
+          example = false;
+          description = "Whether books can be added to the library through the Calibre-Web interface.";
+        };
       };
 
-      enableUploads = mkOption {
-        type = types.bool;
-        default = true;
-        example = false;
-        description = "Whether books can be added to the library through the Calibre-Web interface.";
-      };
-    };
+    ports = {host, ...}: [
+      (amanako.lib.listenClaim {
+        listener = amanako.lib.listenerOf host.settings.sys.calibre-web;
+        owner = "sys.calibre-web";
+        name = "Calibre-Web";
+      })
+    ];
 
     nixos = {
       host,
@@ -45,13 +53,16 @@ in {
       cfg = host.settings.sys.calibre-web;
       library = host.settings.sys.book-library;
       calibreLibrary = "${library.path}/calibre";
+      listener = amanako.lib.listenerOf cfg;
     in {
+      networking.firewall = amanako.lib.listenFirewall listener;
+
       services.calibre-web = {
         enable = true;
 
         listen = {
-          ip = "127.0.0.1";
-          port = cfg.listenPort;
+          ip = listener.address;
+          inherit (listener) port;
         };
 
         options = {

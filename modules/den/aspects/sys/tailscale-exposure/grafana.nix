@@ -2,15 +2,12 @@
   den,
   amanako,
   ...
-}: let
-  localPort = 3000;
-  localHost = "127.0.0.1";
-in {
+}: {
   den.aspects.sys.tailscale-exposure.grafana = amanako.lib.mkTailscaleExposureAspect {
     name = "grafana";
     includes = [den.aspects.sys.grafana];
     outwardPort = 443;
-    inherit localPort localHost;
+    listener = {host, ...}: amanako.lib.listenerOf host.settings.sys.grafana;
 
     hostConflicts.assertions = [
       ({host, ...}: let
@@ -32,12 +29,5 @@ in {
         }
       ])
     ];
-
-    extraNixos = {
-      services.grafana.settings.server = {
-        http_addr = localHost;
-        http_port = localPort;
-      };
-    };
   };
 }

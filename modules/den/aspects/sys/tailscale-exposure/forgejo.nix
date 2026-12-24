@@ -12,7 +12,23 @@
     ];
     outwardPort = 1021;
     timeout = "60s";
-    localPort = {cfg, ...}: cfg.listenPort;
+    listener = {host, ...}: amanako.lib.listenerOf host.settings.sys.forgejo;
+
+    # Both exposures set Forgejo's DOMAIN and ROOT_URL, which can only name
+    # one of them.
+    hostConflicts.assertions = [
+      ({host, ...}: [
+        {
+          target = ["sys.tailscale-exposure.forgejo"];
+          subject = ["sys.cloudflared.forgejo"];
+          assertion = !(amanako.lib.includesAspect {inherit host;} den.aspects.sys.cloudflared.forgejo);
+          message = ''
+            sys.tailscale-exposure.forgejo: ${host.name} also includes sys.cloudflared.forgejo.
+            Forgejo has one domain and root URL, so expose it through only one of them.
+          '';
+        }
+      ])
+    ];
 
     hostSettings = {host, ...}:
       {
@@ -20,15 +36,6 @@
           type = lib.types.str;
           example = "host.tail000000.ts.net";
           description = "Tailscale domain name";
-        };
-
-        listenPort = lib.mkOption {
-          type = lib.types.port;
-          example = 8002;
-          default = 8003;
-          description = ''
-            Port on localhost for forgejo to listen to.
-          '';
         };
       }
       // lib.optionalAttrs (host.settings.core.hardware.deviceType == "server") {
@@ -68,8 +75,6 @@
           server = {
             DOMAIN = cfg.domain;
             ROOT_URL = "https://${cfg.domain}${portSuffix}/";
-            HTTP_ADDR = "127.0.0.1";
-            HTTP_PORT = cfg.listenPort;
           };
         };
       }

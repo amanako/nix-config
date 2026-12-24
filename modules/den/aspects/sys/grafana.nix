@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   inputs,
   lib,
@@ -43,16 +44,31 @@ in {
       };
     };
 
-    hostSettings.domain = mkOption {
-      type = types.nullOr types.str;
-      default = null;
-      example = "host.tail000000.ts.net";
-      description = ''
-        Public hostname of this Grafana instance when exposed via
-        Tailscale Serve. Sets the root URL Grafana generates absolute
-        links under. Leave null when only accessing it directly.
-      '';
-    };
+    hostSettings =
+      amanako.lib.listenOptions {
+        name = "Grafana";
+        port = 3000;
+      }
+      // {
+        domain = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          example = "host.tail000000.ts.net";
+          description = ''
+            Public hostname of this Grafana instance when exposed via
+            Tailscale Serve. Sets the root URL Grafana generates absolute
+            links under. Leave null when only accessing it directly.
+          '';
+        };
+      };
+
+    ports = {host, ...}: [
+      (amanako.lib.listenClaim {
+        listener = amanako.lib.listenerOf host.settings.sys.grafana;
+        owner = "sys.grafana";
+        name = "Grafana";
+      })
+    ];
 
     persistHost = {config, ...}: let
       dataDir = toString config.services.grafana.dataDir;
@@ -73,6 +89,7 @@ in {
       ...
     }: let
       cfg = host.settings.sys.grafana;
+      listener = amanako.lib.listenerOf cfg;
       nodeExporterFull = "${inputs.node-exporter-full.outPath}/prometheus/node-exporter-full.json";
       dashboards = pkgs.linkFarm "grafana-dashboards" [
         {
@@ -81,6 +98,8 @@ in {
         }
       ];
     in {
+      networking.firewall = amanako.lib.listenFirewall listener;
+
       systemd.services.grafana = {
         after = [
           "time-sync.target"
@@ -93,8 +112,10 @@ in {
       services.grafana = {
         enable = true;
 
-        settings = {
-          server.root_url = lib.mkIf (cfg.domain != null) "https://${cfg.domain}/";
+        settings.server = {
+          http_addr = listener.address;
+          http_port = listener.port;
+          root_url = lib.mkIf (cfg.domain != null) "https://${cfg.domain}/";
         };
 
         provision = {
@@ -104,7 +125,7 @@ in {
               name = "Prometheus";
               type = "prometheus";
               uid = "prometheus";
-              url = "http://127.0.0.1:${toString host.settings.sys.prometheus.port}";
+              url = "http://${amanako.lib.listenHostPort (amanako.lib.connectTo (amanako.lib.listenerOf host.settings.sys.prometheus))}";
             }
           ];
           dashboards.settings.providers = [

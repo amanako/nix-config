@@ -11,6 +11,7 @@ Outline some decisions and choices made during development for anyone willing to
   * [Sharing values between hosts](#sharing-values-between-hosts)
   * [Scope-paired quirks and the conflicts pattern](#scope-paired-quirks-and-the-conflicts-pattern)
   * [Settings namespace](#settings-namespace)
+  * [A service owns its listener](#a-service-owns-its-listener)
   * [Documentation](#documentation)
   * [Leveraging Den Capabilities](#leveraging-den-capabilities)
   * [Specific Practices](#specific-practices)
@@ -108,6 +109,34 @@ attrpath. This is distinct from quirks, which fold fragments from many aspects
 into one result. The generator is adapted from sini's
 [Typed per-aspect settings in Den](https://gist.github.com/sini/c67ccc0d38983e6636ba408e042e36be)
 how-to; see [settings.md](settings.md).
+
+### A service owns its listener
+
+A service's base aspect (`sys.forgejo`, `sys.grafana`, `security.pi-hole`, ...)
+decides where the service listens: a `listenAddress` and `listenPort` setting
+(`amanako.lib.listenOptions`), defaulting to loopback. It claims that port in
+the `ports` quirk, `local` on loopback and `any` otherwise, and opens it in the
+firewall when the address isn't loopback, since it is then reached directly.
+An exposure (`sys.tailscale-exposure.*`, `sys.cloudflared.*`) only points at
+the listener (`listener = {host, ...}: amanako.lib.listenerOf ...`) and owns
+what faces outward: its own port, domain, root URL or tunnel. It doesn't set
+the service's address or port, and doesn't claim them.
+
+Considered and rejected:
+
+- **Exposures attach the listener**, keeping the base aspect to setup only.
+  A base aspect is never inert: its NixOS module listens on its own defaults
+  (Forgejo on every address, port 3000). Direct access would then need an
+  exposure of its own that rebinds the listener, and the port claim couldn't
+  follow that rebinding, because contributions can't read `config` or each
+  other.
+- **Unix sockets only**, so a base aspect has no port at all. Only some
+  services support it (Forgejo, Grafana), so it could at most complement this
+  rule.
+
+Two exposures of one service that both configure it (Forgejo's domain and root
+URL) assert against each other in `hostConflicts` instead of relying on the
+module system's "defined multiple times". See [networking.md](networking.md).
 
 ### Documentation
 

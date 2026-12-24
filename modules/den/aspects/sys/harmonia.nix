@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  amanako,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -26,7 +30,11 @@ in {
     };
 
     hostSettings = {host, ...}:
-      {
+      amanako.lib.listenOptions {
+        name = "Harmonia";
+        port = 5000;
+      }
+      // {
         endpoint = mkOption {
           type = types.nullOr types.str;
           default = null;
@@ -56,12 +64,6 @@ in {
             Value served by the cache's `/nix-cache-info` endpoint for its
             `StoreDir` message field.
           '';
-        };
-
-        port = mkOption {
-          type = types.port;
-          default = 5000;
-          description = "Port on which Harmonia listens locally.";
         };
 
         priority = mkOption {
@@ -122,13 +124,24 @@ in {
         inherit (cfg) publicKey priority;
       };
 
+    ports = {host, ...}: [
+      (amanako.lib.listenClaim {
+        listener = amanako.lib.listenerOf host.settings.sys.harmonia;
+        owner = "sys.harmonia";
+        name = "Harmonia";
+      })
+    ];
+
     nixos = {
       config,
       host,
       ...
     }: let
       cfg = host.settings.sys.harmonia;
+      listener = amanako.lib.listenerOf cfg;
     in {
+      networking.firewall = amanako.lib.listenFirewall listener;
+
       services.harmonia =
         {
           cache = {
@@ -136,7 +149,7 @@ in {
             settings =
               {
                 inherit (cfg) priority;
-                bind = "[::]:${toString cfg.port}";
+                bind = amanako.lib.listenHostPort listener;
               }
               // lib.optionalAttrs (cfg.message != null) {inherit (cfg) message;};
           };
