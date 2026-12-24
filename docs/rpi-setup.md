@@ -206,19 +206,10 @@ just rb root@{pi-host} {pi-host} # build on the Pi itself
 `core.nix.nh.deploy-target` in its aspect, and pass `diff=auto` for the first
 deploy that brings it there (`just rb root@{pi-host} {builder} auto`).
 
-For a switch, prefer a destination that reaches the Pi's `sshd`, such as its
-`-lan` alias (`just rs root@{pi-host}-lan`), over Tailscale SSH (a server
-runs `tailscale --ssh`, so `root@{pi-host}` goes through it). Activation may
-restart services the connection depends on. `core.nix.nh.deploy-target` keeps
-`tailscaled` running during a switch, but if a remote switch still ends in an
-error, check whether the new system is active without a boot entry:
-
-```bash
-ssh root@{pi-host}-lan 'readlink /run/current-system; readlink -f /nix/var/nix/profiles/system'
-```
-
-If the two differ, `just rb root@{pi-host}-lan` registers the running system as
-the default boot entry. nh writes the boot entry only after activation succeeds.
+A Pi set up as a server runs Tailscale SSH, so switch it through its `sshd`
+on the LAN (`just rs root@{pi-host}-lan`), not through `root@{pi-host}`. See
+[Deploying to another host](development.md#deploying-to-another-host) for why,
+and for what to check when a remote switch fails.
 
 ## Reinstalling and keeping the data
 

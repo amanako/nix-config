@@ -31,6 +31,38 @@ Available recipes:
     vm host=hostname             # Spin up a virtual machine for a host, defaults to current host
 ```
 
+## Deploying to remote host
+
+`just rs`, `just rb` and `just t` take an SSH destination as `host` and a
+`builder` (both default to this machine), e.g. `just rs root@{host}-lan` builds
+here and switches kintoru. `--diff always` needs `core.nix.nh.deploy-target` on
+the target; pass `diff=auto` for the deploy that first brings it there.
+
+A switch stops changed services, then starts them again on the new system. If
+the SSH connection drops between the two, the switch dies with it: the new
+system is running, but the stopped services stay down and nh writes no boot
+entry. Hosts with `core.hardware.deviceType = "server"` run Tailscale SSH
+(`tailscale up --ssh`), whose sessions end whenever `tailscaled` restarts. So
+on those hosts:
+
+- Deploy through `sshd`, over a route that isn't Tailscale's, such as the LAN
+  (`root@{host}-lan`), not through the host's tailnet name (`root@{host}`).
+- Include `core.nix.nh.deploy-target`. On hosts with `security.tailscale` it
+  sets `restartIfChanged = false` on `tailscaled`, so a switch never restarts
+  it. A new `tailscaled` then runs only after a reboot, or after
+  `systemctl restart tailscaled` from a session that isn't Tailscale SSH.
+
+If a remote switch still fails, check the target:
+
+```bash
+ssh root@kintoru-lan 'readlink /run/current-system; readlink -f /nix/var/nix/profiles/system'
+ssh root@kintoru-lan 'systemctl list-units --type=service --state=inactive'
+```
+
+If the two paths differ, `just rb root@kintoru-lan` makes the running system
+the default boot entry. Start the services that went down at the time of the
+switch with `systemctl start`, or reboot.
+
 ## Pulling remote changes
 
 In case of remote updates, run `just pull-flake` to grab latest `flake.nix` and `flake.lock` files.

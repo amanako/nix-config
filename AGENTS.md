@@ -312,6 +312,9 @@ on the target with sudo unless the SSH user is root (`NH_ELEVATION_STRATEGY`
 picks another program). A `builder` other than this one builds over SSH
 (`--build-host`). Diffing against a remote host needs
 `core.nix.nh.deploy-target` on it; until that is deployed, pass `diff=auto`.
+Switch a server running Tailscale SSH through `sshd` over a non-Tailscale route
+(e.g. `root@kintoru-lan`): a dropped connection kills the switch after it has
+stopped services and before it starts them again (see `docs/development.md`).
 All `nix`/`nh` invocations pass `--accept-flake-config` because `flake.nix`
 embeds `nixConfig` (experimental features, substituters, trusted keys).
 
