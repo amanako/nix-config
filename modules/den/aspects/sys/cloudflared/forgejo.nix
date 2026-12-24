@@ -26,7 +26,7 @@
     in {
       services.forgejo.settings = {
         server = {
-          inherit (forgejoCfg) domain;
+          DOMAIN = forgejoCfg.domain;
           ROOT_URL = "https://${forgejoCfg.domain}/";
         };
       };

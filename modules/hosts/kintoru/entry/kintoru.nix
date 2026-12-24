@@ -29,7 +29,6 @@
       };
 
       sys = {
-        grafana.domain = "kintoru.tail729600.ts.net";
         cloudflared = {
           tunnelID = "f68cd38f-b940-4d57-99e3-8cf49f821496";
           forgejo.domain = "git.karatabi.org";
@@ -45,7 +44,7 @@
         harmonia.publicKey = "amanako-self:Wohj/CUvvZZbmUXYuFEeT+Sjnpk/1BolmF6Y3IgykyA=";
 
         tailscale-exposure = {
-          #forgejo.domain = "kintoru.tail729600.ts.net";
+          grafana.domain = "kintoru.tail729600.ts.net";
           pi-hole.domain = "kintoru.tail729600.ts.net";
         };
       };

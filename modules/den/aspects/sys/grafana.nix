@@ -4,13 +4,7 @@
   inputs,
   lib,
   ...
-}: let
-  inherit
-    (lib)
-    mkOption
-    types
-    ;
-in {
+}: {
   flake-file.inputs.node-exporter-full = {
     url = "github:rfmoz/grafana-dashboards";
     flake = false;
@@ -44,23 +38,10 @@ in {
       };
     };
 
-    hostSettings =
-      amanako.lib.listenOptions {
-        name = "Grafana";
-        port = 3000;
-      }
-      // {
-        domain = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          example = "host.tail000000.ts.net";
-          description = ''
-            Public hostname of this Grafana instance when exposed via
-            Tailscale Serve. Sets the root URL Grafana generates absolute
-            links under. Leave null when only accessing it directly.
-          '';
-        };
-      };
+    hostSettings = amanako.lib.listenOptions {
+      name = "Grafana";
+      port = 3000;
+    };
 
     ports = {host, ...}: [
       (amanako.lib.listenClaim {
@@ -115,7 +96,6 @@ in {
         settings.server = {
           http_addr = listener.address;
           http_port = listener.port;
-          root_url = lib.mkIf (cfg.domain != null) "https://${cfg.domain}/";
         };
 
         provision = {
