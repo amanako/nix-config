@@ -551,8 +551,9 @@ Subaspects are reachable by appending `.`, e.g.
 - **`flake.nix`/`flake.lock` are committed and CI-gated.** CI regenerates
   `flake.nix` via `write-flake` and runs `nix flake check -L` on `main`/`dev`.
   A Woodpecker cron (every 2nd Sunday) bumps `flake.lock` into a dated
-  `flake-lock-update/YYYY-MM-DD` branch and does **not** open a PR; integrate
-  it into `dev` manually (e.g. by fast-forwarding `dev` to it). Don't
+  `flake-lock-update/YYYY-MM-DD_HH-MM` branch and opens a PR into `dev` whose
+  body tables the changed direct inputs (`scripts/flake-lock-diff.jq`).
+  Integrate it manually (e.g. by fast-forwarding `dev` to it). Don't
   hand-edit `flake.lock` except via `just fupdate`.
 - **Vendor-pinned kernels may predate our module tooling.** Keeping a vendor
   input on its own `nixpkgs` (e.g. `nixos-raspberrypi` → nixos-26.05) preserves

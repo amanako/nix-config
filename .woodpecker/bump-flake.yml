@@ -18,13 +18,9 @@ steps:
         access-tokens = github.com=$${GITHUB_TOKEN}
         EOF
         )
-      - |
-        bash -o pipefail -c 'nix --accept-flake-config shell nixpkgs#just -c just fu 2>&1 | tee .flake-update-log'
-        nix run nixpkgs#gawk -- '
-          /^• (Updated|Added|Removed) input/ { in_entry = 1; print; next }
-          in_entry && /^[[:space:]]/         { print; next }
-          { in_entry = 0 }
-        ' .flake-update-log > .flake-update-changes
+      # The PR body compares the lock before and after (scripts/flake-lock-diff.jq).
+      - cp flake.lock .flake-lock-old
+      - nix --accept-flake-config shell nixpkgs#just -c just fu
 
   - name: commit-and-push
     image: alpine/git:latest
@@ -90,7 +86,10 @@ steps:
         fi
         apk add --no-cache jq >/dev/null
         BRANCH=$(cat .branch)
-        [ -f .flake-update-changes ] || : > .flake-update-changes
+        jq -rn \
+          --slurpfile old .flake-lock-old \
+          --slurpfile new flake.lock \
+          -f scripts/flake-lock-diff.jq > .flake-update-changes
         # Let jq do the JSON escaping. Woodpecker runs the raw YAML through
         # drone/envsubst before parsing, which collapses double backslashes to
         # single ones (and escaped slashes to plain slashes) outside of variable
@@ -102,7 +101,7 @@ steps:
             head: $head,
             base: "dev",
             title: "chore(flake): update lock",
-            body: ("Automated flake.lock update, opened by Woodpecker.\n\nChanges to flake inputs:\n\n```text\n" + $changes + "```\n")
+            body: ("Automated flake.lock update, opened by Woodpecker.\n\n" + $changes)
           }' > .pr-payload
         curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/pulls" \
           -H "Authorization: token $${GITEA_TOKEN}" \
