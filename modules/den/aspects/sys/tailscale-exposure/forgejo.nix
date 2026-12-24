@@ -74,10 +74,10 @@
         };
       }
       (lib.optionalAttrs isServer {
-        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [2222];
+        networking.firewall.interfaces.tailscale0.allowedTCPPorts = [cfg.sshPort];
         services.forgejo.settings.server = {
           START_SSH_SERVER = true;
-          SSH_PORT = 2222;
+          SSH_PORT = cfg.sshPort;
         };
       });
   };
