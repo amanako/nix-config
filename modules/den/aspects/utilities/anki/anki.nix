@@ -20,8 +20,9 @@
       ".local/share/Anki2"
     ];
 
-    # Multiple breakages, fragile package.
-    userPackageChannels.anki = "nixpkgs-stable";
+    # Don't pin Anki to another channel: it loads the GPU drivers in
+    # /run/opengl-driver, built against the system's glibc, so an older glibc
+    # fails to load them (VA-API and EGL) and Anki falls back to software rendering.
 
     hm = {
       user,
