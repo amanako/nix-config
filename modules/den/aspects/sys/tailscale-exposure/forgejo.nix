@@ -10,7 +10,7 @@
       den.aspects.core.hardware
       den.aspects.sys.forgejo
     ];
-    port = 1021;
+    outwardPort = 1021;
     timeout = "60s";
     localPort = {cfg, ...}: cfg.listenPort;
 
@@ -52,7 +52,7 @@
       cfg,
       ...
     }: let
-      portSuffix = lib.optionalString (cfg.port != 443) ":${toString cfg.port}";
+      portSuffix = lib.optionalString (cfg.outwardPort != 443) ":${toString cfg.outwardPort}";
       isServer = host.settings.core.hardware.deviceType == "server";
     in
       lib.recursiveUpdate

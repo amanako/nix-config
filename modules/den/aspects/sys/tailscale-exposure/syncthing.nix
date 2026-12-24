@@ -13,7 +13,7 @@ in {
   den.aspects.sys.tailscale-exposure.syncthing = amanako.lib.mkTailscaleExposureAspect {
     name = "syncthing";
     includes = [den.aspects.sys.syncthing.book-serve];
-    port = 8445;
+    outwardPort = 8445;
     localPort = {cfg, ...}: cfg.listenPort;
     openFirewall = true;
 

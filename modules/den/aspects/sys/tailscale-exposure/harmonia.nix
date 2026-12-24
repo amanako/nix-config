@@ -6,7 +6,7 @@
   den.aspects.sys.tailscale-exposure.harmonia = amanako.lib.mkTailscaleExposureAspect {
     name = "harmonia";
     includes = [den.aspects.sys.harmonia];
-    port = 8080;
+    outwardPort = 8080;
     proto = "tcp";
     # Raw TCP forwarder: this is *not* TLS-terminated by Serve (TLS is only
     # offered on 443/8443/10000, which are taken by Grafana and Pi-hole).

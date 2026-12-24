@@ -16,8 +16,8 @@
       includes ? [],
       hostSettings ? {},
       hostConflicts ? {},
-      port ? null,
-      portDescription ? null,
+      outwardPort ? null,
+      outwardPortDescription ? null,
       proto ? "https",
       localPort ? null,
       localProto ? "http",
@@ -47,8 +47,8 @@
         else value;
 
       resolvedPortDescription =
-        if portDescription != null
-        then portDescription
+        if outwardPortDescription != null
+        then outwardPortDescription
         else "Tailnet port to expose ${name} on via Tailscale ${mode}.";
 
       autoHostSettings =
@@ -62,10 +62,10 @@
             '';
           };
         }
-        // lib.optionalAttrs (port != null) {
-          port = mkOption {
+        // lib.optionalAttrs (outwardPort != null) {
+          outwardPort = mkOption {
             type = types.port;
-            default = port;
+            default = outwardPort;
             description = resolvedPortDescription;
           };
         };
@@ -92,9 +92,9 @@
           then "${localProto}://${localHost}:${toString resolvedLocalPort}"
           else null;
         resolvedPort =
-          if port != null
-          then cfg.port
-          else port;
+          if outwardPort != null
+          then cfg.outwardPort
+          else null;
         base =
           if endpoint != null
           then resolveArg endpoint args
@@ -116,8 +116,8 @@
       tailscaleExposure = {host, ...}: let
         cfg = resolveCfg host;
         quirkPort =
-          if port != null
-          then cfg.port
+          if outwardPort != null
+          then cfg.outwardPort
           else if endpoint != null && !builtins.isFunction endpoint
           then endpoint.port or null
           else null;

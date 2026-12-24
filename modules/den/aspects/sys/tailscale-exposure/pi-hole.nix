@@ -13,7 +13,7 @@ in {
   den.aspects.sys.tailscale-exposure.pi-hole = amanako.lib.mkTailscaleExposureAspect {
     name = "pi-hole";
     includes = [den.aspects.security.pi-hole];
-    port = 8443;
+    outwardPort = 8443;
     localPort = {host, ...}: host.settings.security.pi-hole.webPort;
     openFirewall = true;
 

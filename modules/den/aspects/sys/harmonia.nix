@@ -35,7 +35,7 @@ in {
             Base URL at which other hosts reach the cache, such as a public
             domain. Takes precedence over the tailnet. Leave unset to derive it
             from `sys.tailscale-exposure.harmonia`, when included, as
-            `http://<host>:<port>` (a MagicDNS name). Without either, the cache
+            `http://<host>:<outwardPort>` (a MagicDNS name). Without either, the cache
             is not offered to other hosts.
           '';
         };
@@ -114,7 +114,7 @@ in {
         if cfg.endpoint != null
         then cfg.endpoint
         else if exposure != null
-        then "http://${host.hostName}:${toString exposure.port}"
+        then "http://${host.hostName}:${toString exposure.outwardPort}"
         else null;
     in
       lib.optional (url != null) {

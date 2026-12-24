@@ -46,11 +46,11 @@ settings.sys.tailscale-exposure.<exposure-name> = {
 };
 ```
 
-The `port` setting of each exposure defaults to the value declared by its
+The `outwardPort` setting of each exposure defaults to the value declared by its
 aspect and can be overridden the same way:
 
 ```nix
-settings.sys.tailscale-exposure.grafana.port = 8443;
+settings.sys.tailscale-exposure.grafana.outwardPort = 8443;
 ```
 
 ## Choosing serve or funnel per host
@@ -64,7 +64,7 @@ validation all follow the host's value:
 settings.sys.tailscale-exposure = {
   grafana = {
     mode = "funnel";
-    port = 443; # Funnel only allows 443, 8443 and 10000.
+    outwardPort = 443; # Funnel only allows 443, 8443 and 10000.
   };
   forgejo.mode = "serve";
 };
@@ -81,8 +81,8 @@ except where an aspect pins `serviceName` for backwards compatibility.
 | `name` | Service name; also the last segment of the settings path and the default unit-name suffix. |
 | `description` | Aspect description, defaulting to `Expose <name> via the tailnet with Tailscale <mode>.` |
 | `mode` | Default for the `mode` host setting: `"serve"` (default) or `"funnel"`. |
-| `port` | Outward port and default for the generated `port` setting. |
-| `portDescription` | Description for the generated `port` setting. |
+| `outwardPort` | Port on the tailnet address, and default for the generated `outwardPort` setting. |
+| `outwardPortDescription` | Description for the generated `outwardPort` setting. |
 | `proto` | Outward handler: `"https"` (default) or `"tcp"`. |
 | `localPort` | Local port; a value or `{host, config, cfg}: ...`. Builds `http://127.0.0.1:<port>` unless overridden. |
 | `localProto` | Scheme of the generated target: `"http"` (default), `"https"`, `"tcp"`, etc. |
@@ -91,7 +91,7 @@ except where an aspect pins `serviceName` for backwards compatibility.
 | `endpoint` | Escape hatch returning `{proto, port, target, timeout?}` (or a function of `{host, config, cfg}`). |
 | `serviceName` | Pin the systemd unit name instead of deriving it from mode and name. |
 | `includes` | Extra aspects to include; `den.aspects.security.tailscale` is added automatically. |
-| `hostSettings` | Additional options under `host.settings.sys.tailscale-exposure.<name>` (attrset or `{host, ...}: ...`). Merged with the auto-generated `mode`/`port`. |
+| `hostSettings` | Additional options under `host.settings.sys.tailscale-exposure.<name>` (attrset or `{host, ...}: ...`). Merged with the auto-generated `mode`/`outwardPort`. |
 | `hostConflicts` | Conflict declarations folded into the repo's conflict collectors. |
 | `timeout` | `systemd.serviceConfig.TimeoutStartSec`, default `30s`. |
 | `openFirewall` | Open the outward port on `tailscale0`, default `false`. |
@@ -116,7 +116,7 @@ services cannot share a port even with different paths.
 
 1. Create `modules/den/aspects/sys/tailscale-exposure/<name>.nix`. Use
    `amanako.lib.mkTailscaleServeAspect` for a Serve-first service (or `amanako.lib.mkTailscaleFunnelAspect` for a
-   Funnel-first one), set `name`, `includes`, `port` and either `localPort` or
+   Funnel-first one), set `name`, `includes`, `outwardPort` and either `localPort` or
    `target`. `description` is optional; the default mentions the name and mode.
    `amanako.lib.mkTailscaleExposureAspect` also defaults to Serve unless `mode` is set to
    `"funnel"`. Add `hostSettings` and `extraNixos` if the service needs them.
@@ -131,7 +131,7 @@ services cannot share a port even with different paths.
      den.aspects.sys.tailscale-exposure.calibre-web = amanako.lib.mkTailscaleExposureAspect {
        name = "calibre-web";
        includes = [den.aspects.sys.calibre-web];
-       port = 8444;
+       outwardPort = 8444;
        localPort = {host, ...}: host.settings.sys.calibre-web.listenPort;
        openFirewall = true;
      };

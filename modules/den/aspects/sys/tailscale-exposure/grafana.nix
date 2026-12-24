@@ -9,7 +9,7 @@ in {
   den.aspects.sys.tailscale-exposure.grafana = amanako.lib.mkTailscaleExposureAspect {
     name = "grafana";
     includes = [den.aspects.sys.grafana];
-    port = 443;
+    outwardPort = 443;
     inherit localPort localHost;
     openFirewall = true;
 
