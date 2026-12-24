@@ -84,7 +84,10 @@
     stylix.url = "github:nix-community/stylix";
     systems.url = "github:nix-systems/default-linux";
     vicinae.url = "github:vicinaehq/vicinae";
-    vicinae-extensions.url = "github:vicinaehq/extensions";
+    vicinae-extensions = {
+      url = "github:vicinaehq/extensions";
+      inputs.vicinae.follows = "vicinae";
+    };
     wallpapers = {
       url = "git+https://codeberg.org/voidptrx/wallpapers";
       flake = false;

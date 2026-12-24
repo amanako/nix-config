@@ -1,5 +1,10 @@
 {
-  flake-file.inputs.vicinae-extensions.url = "github:vicinaehq/extensions";
+  flake-file.inputs.vicinae-extensions = {
+    url = "github:vicinaehq/extensions";
+    # Same vicinae as ours. Its own copy brought a second numen and soulver-cpp,
+    # which nix-auto-follow pointed at ours and nix split again on every `just fw`.
+    inputs.vicinae.follows = "vicinae";
+  };
 
   den.aspects.ui.launchers.vicinae.extensions = {
     hm = {inputs', ...}: {
