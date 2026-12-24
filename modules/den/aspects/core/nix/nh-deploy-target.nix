@@ -1,4 +1,8 @@
 {
+  amanako,
+  den,
+  ...
+}: {
   den.aspects.core.nix.nh.deploy-target = {
     description = ''
       Lets `nh os` deploy to this host from another one (`--target-host`, e.g.
@@ -9,12 +13,28 @@
 
       dix comes from the `nixpkgs` channel, as `nixpkgs-stable`'s is older. The
       first deploy, before dix is on the host, needs `--diff auto` (or `never`).
+
+      On a host with `security.tailscale`, a switch doesn't restart `tailscaled`:
+      that would cut the deploy's own connection when it runs over the tailnet
+      (Tailscale SSH, sshd at the tailnet address, or a subnet route the host
+      advertises). A new `tailscaled` starts on the next boot or restart.
     '';
 
     packageChannels.dix = "nixpkgs";
 
-    nixos = {pkgs, ...}: {
+    nixos = {
+      host,
+      lib,
+      pkgs,
+      ...
+    }: {
       environment.systemPackages = [pkgs.dix];
+
+      # nh's remote switch writes the boot entry only after activation succeeds,
+      # and a session lost to the restart fails the user-unit reload (exit 4).
+      systemd.services.tailscaled = lib.mkIf (amanako.lib.includesAspect {inherit host;} den.aspects.security.tailscale) {
+        restartIfChanged = false;
+      };
     };
   };
 }

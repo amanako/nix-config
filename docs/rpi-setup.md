@@ -206,6 +206,20 @@ just rb root@{pi-host} {pi-host} # build on the Pi itself
 `core.nix.nh.deploy-target` in its aspect, and pass `diff=auto` for the first
 deploy that brings it there (`just rb root@{pi-host} {builder} auto`).
 
+For a switch, prefer a destination that reaches the Pi's `sshd`, such as its
+`-lan` alias (`just rs root@{pi-host}-lan`), over Tailscale SSH (a server
+runs `tailscale --ssh`, so `root@{pi-host}` goes through it). Activation may
+restart services the connection depends on. `core.nix.nh.deploy-target` keeps
+`tailscaled` running during a switch, but if a remote switch still ends in an
+error, check whether the new system is active without a boot entry:
+
+```bash
+ssh root@{pi-host}-lan 'readlink /run/current-system; readlink -f /nix/var/nix/profiles/system'
+```
+
+If the two differ, `just rb root@{pi-host}-lan` registers the running system as
+the default boot entry. nh writes the boot entry only after activation succeeds.
+
 ## Reinstalling and keeping the data
 
 Method 1 wipes the card. To keep the persisted data, copy it off and back while
