@@ -15,7 +15,6 @@ in {
     includes = [den.aspects.security.pi-hole];
     outwardPort = 8443;
     localPort = {host, ...}: host.settings.security.pi-hole.webPort;
-    openFirewall = true;
 
     hostSettings = {
       domain = mkOption {

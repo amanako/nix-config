@@ -15,7 +15,6 @@ in {
     includes = [den.aspects.sys.syncthing.book-serve];
     outwardPort = 8445;
     localPort = {cfg, ...}: cfg.listenPort;
-    openFirewall = true;
 
     hostSettings = {
       listenPort = mkOption {

@@ -25,7 +25,6 @@
       target ? null,
       endpoint ? null,
       timeout ? "30s",
-      openFirewall ? false,
       extraNixos ? _: {},
     }: let
       inherit
@@ -188,8 +187,6 @@
                 ExecStart = "${ts} ${cfg.mode} --yes --bg --${ep.proto or proto}=${toString ep.port} ${ep.target}";
               };
             };
-            networking.firewall.interfaces.tailscale0.allowedTCPPorts =
-              lib.mkIf openFirewall [ep.port];
           }
           (resolveArg extraNixos {inherit host config cfg ep;})
         ];

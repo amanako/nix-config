@@ -94,7 +94,6 @@ except where an aspect pins `serviceName` for backwards compatibility.
 | `hostSettings` | Additional options under `host.settings.sys.tailscale-exposure.<name>` (attrset or `{host, ...}: ...`). Merged with the auto-generated `mode`/`outwardPort`. |
 | `hostConflicts` | Conflict declarations folded into the repo's conflict collectors. |
 | `timeout` | `systemd.serviceConfig.TimeoutStartSec`, default `30s`. |
-| `openFirewall` | Open the outward port on `tailscale0`, default `false`. |
 | `extraNixos` | `{host, config, cfg, ep}: ...` fragment merged into the NixOS config. |
 
 `extraNixos` receives the resolved host settings as `cfg`, so service-specific
@@ -133,7 +132,6 @@ services cannot share a port even with different paths.
        includes = [den.aspects.sys.calibre-web];
        outwardPort = 8444;
        localPort = {host, ...}: host.settings.sys.calibre-web.listenPort;
-       openFirewall = true;
      };
    }
    ```

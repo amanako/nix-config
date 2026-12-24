@@ -11,7 +11,6 @@ in {
     includes = [den.aspects.sys.grafana];
     outwardPort = 443;
     inherit localPort localHost;
-    openFirewall = true;
 
     hostConflicts.assertions = [
       ({host, ...}: let
