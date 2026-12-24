@@ -3,8 +3,8 @@
   lib,
   amanako,
   ...
-}: {
-  den.aspects.sys.tailscale-exposure.forgejo = amanako.lib.mkTailscaleExposureAspect {
+}: let
+  exposure = amanako.lib.mkTailscaleExposureAspect {
     name = "forgejo";
     includes = [
       den.aspects.core.hardware
@@ -80,4 +80,19 @@
         };
       });
   };
+in {
+  den.aspects.sys.tailscale-exposure.forgejo =
+    exposure
+    // {
+      # On servers Forgejo also starts its built-in SSH server, which listens
+      # on every address.
+      ports = {host, ...} @ args:
+        exposure.ports args
+        ++ lib.optional (host.settings.core.hardware.deviceType == "server") {
+          port = host.settings.sys.tailscale-exposure.forgejo.sshPort;
+          scope = "any";
+          owner = "sys.tailscale-exposure.forgejo";
+          description = "Forgejo's built-in SSH server";
+        };
+    };
 }

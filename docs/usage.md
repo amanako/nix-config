@@ -170,7 +170,8 @@ auto-generates into the `user.settings` / `host.settings` namespace. See
 how it differs from quirks.
 
 For the Tailscale Serve/Funnel exposure helpers and their settings, see
-[tailscale-exposure.md](tailscale-exposure.md).
+[tailscale-exposure.md](tailscale-exposure.md). For claiming ports and when to open the
+firewall, see [networking.md](networking.md).
 
 ## Secure boot setup
 

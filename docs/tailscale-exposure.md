@@ -102,11 +102,12 @@ stays next to the exposure definition.
 
 ## Port uniqueness validation
 
-Each exposure contributes `{port, proto, mode, service, aspectPath}` to
-`den.quirks.tailscaleExposure`. The collector in
-`modules/den/aspects/security/tailscale/tailscale-exposure-collector.nix`
-asserts that no two exposures claim the same outward port on one host —
-including a Serve and a Funnel on the same port, which Tailscale itself forbids.
+Each exposure claims its `outwardPort` as `tailnet` in the `ports` quirk, so two
+exposures on one Tailscale port fail the build, including a Serve and a Funnel,
+which Tailscale itself forbids. A claim the helper can't derive is merged into
+the aspect it returns, as Forgejo's exposure does for its built-in SSH server
+(`any`). See [networking.md](networking.md) for the scopes and the rules, and
+for why an exposure needs no firewall rule.
 
 `--set-path` (multiple mounts on one Funnel port) is not supported yet, so two
 services cannot share a port even with different paths.

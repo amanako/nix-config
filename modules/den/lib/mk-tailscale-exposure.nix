@@ -37,6 +37,7 @@
       funnelPorts = [443 8443 10000];
 
       aspectPath = aspectPathPrefix ++ [name];
+      owner = lib.concatStringsSep "." aspectPath;
 
       resolveCfg = host: lib.getAttrFromPath aspectPath host.settings;
 
@@ -112,7 +113,7 @@
       includes = [den.aspects.security.tailscale] ++ includes;
       hostSettings = mergedHostSettings;
 
-      tailscaleExposure = {host, ...}: let
+      ports = {host, ...}: let
         cfg = resolveCfg host;
         quirkPort =
           if outwardPort != null
@@ -124,16 +125,17 @@
           if endpoint != null && !builtins.isFunction endpoint
           then endpoint.proto or proto
           else proto;
+        service =
+          if serviceName != null
+          then serviceName
+          else "tailscale-${cfg.mode}-${name}";
       in
+        # Every protocol Tailscale Serve and Funnel offer runs over TCP.
         lib.optional (quirkPort != null) {
           port = quirkPort;
-          proto = quirkProto;
-          service =
-            if serviceName != null
-            then serviceName
-            else "tailscale-${cfg.mode}-${name}";
-          inherit aspectPath;
-          inherit (cfg) mode;
+          scope = "tailnet";
+          inherit owner;
+          description = "Tailscale ${cfg.mode} over ${quirkProto} (${service})";
         };
 
       nixos = {

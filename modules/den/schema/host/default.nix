@@ -17,6 +17,7 @@
       den.aspects.basic.home-backup
       den.aspects.basic.remove-login-timeout
       den.aspects.basic.conflicts-collector
+      den.aspects.basic.ports-collector
       den.aspects.basic.entity-kinds-checker
       den.aspects.basic.channel-collector
       den.aspects.security.host-secrets-collector

@@ -599,6 +599,13 @@ Subaspects are reachable by appending `.`, e.g.
   feature its own aspect (e.g. `core.hardware.raspberry-pi.usb-gadget-ether-device`) instead of
   an `enableUsbGadget` boolean buried in a broad `hostSettings` bag like
   `core.hardware.raspberry-pi`.
+- **Claim the ports an aspect makes something listen on** in the `ports` quirk
+  (`scope` `local`, `tailnet` or `any`); `basic.ports-collector` fails the
+  build on overlapping claims, and counts every port open in
+  `config.networking.firewall` as an `any` claim, so don't claim those twice. Don't add `networking.firewall.interfaces.tailscale0`
+  rules: tailscaled accepts everything on `tailscale0` before the NixOS
+  firewall. Open ports only for direct LAN or internet clients, preferably with
+  the service module's own option. See `docs/networking.md`.
 - **Share values between hosts through a quirk and `pipe.collectAll`, never by
   naming a host.** Settings are per-entity, so when one host needs another's
   value (a tether's MAC and subnet, an address to SSH to), the owning aspect
