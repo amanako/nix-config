@@ -22,7 +22,7 @@
           });
 
           # Rebuild the wrapper around the fixed package.
-          yazi = prev.yazi.override {yazi-unwrapped = final.yazi-unwrapped;};
+          yazi = prev.yazi.override {inherit (final) yazi-unwrapped;};
         })
       ];
 

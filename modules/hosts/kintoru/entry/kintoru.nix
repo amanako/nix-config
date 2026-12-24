@@ -12,17 +12,19 @@
         };
         # Needed for the rolling-root service when impermanence is enabled.
         impermanence.btrfs.disk-partition = "/dev/mmcblk0p2";
-        hardware.deviceType = "server";
-        hardware.static-ipv4 = {
-          interface = "end0";
-          address = "192.168.100.81";
-          router = "192.168.100.1";
-          # Resolve through this host's own Pi-hole.
-          nameservers = ["127.0.0.1"];
-        };
-        hardware.raspberry-pi = {
-          board = "raspberry-pi-4";
-          enableVc4 = true;
+        hardware = {
+          deviceType = "server";
+          static-ipv4 = {
+            interface = "end0";
+            address = "192.168.100.81";
+            router = "192.168.100.1";
+            # Resolve through this host's own Pi-hole.
+            nameservers = ["127.0.0.1"];
+          };
+          raspberry-pi = {
+            board = "raspberry-pi-4";
+            enableVc4 = true;
+          };
         };
       };
 

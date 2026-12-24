@@ -66,22 +66,24 @@
         ]
         ++ lib.optional enableVc4 inputs.nixos-raspberrypi.nixosModules.raspberry-pi-4.display-vc4;
 
-      # Firmware / config.txt overrides (Pi 4)
-      hardware.raspberry-pi.config = {
-        all = {
-          dt-overlays.vc4-kms-v3d.enable = enableVc4;
+      hardware = {
+        # Firmware / config.txt overrides (Pi 4)
+        raspberry-pi.config = {
+          all = {
+            dt-overlays.vc4-kms-v3d.enable = enableVc4;
+          };
         };
+
+        # Allow redistributable firmware (RPi bootloader / wifi firmware)
+        enableRedistributableFirmware = true;
+
+        # The Raspberry Pi needs its device trees installed to boot. Set this
+        # explicitly to `true`: the upstream `nixos-raspberrypi` kernel is built
+        # against nixos-26.05 and doesn't expose `buildDTBs` under our
+        # nixos-unstable module system, so relying on the default
+        # (`config.boot.kernelPackages.kernel.buildDTBs`) would fail to evaluate.
+        deviceTree.enable = true;
       };
-
-      # Allow redistributable firmware (RPi bootloader / wifi firmware)
-      hardware.enableRedistributableFirmware = true;
-
-      # The Raspberry Pi needs its device trees installed to boot. Set this
-      # explicitly to `true`: the upstream `nixos-raspberrypi` kernel is built
-      # against nixos-26.05 and doesn't expose `buildDTBs` under our
-      # nixos-unstable module system, so relying on the default
-      # (`config.boot.kernelPackages.kernel.buildDTBs`) would fail to evaluate.
-      hardware.deviceTree.enable = true;
     };
   };
 }

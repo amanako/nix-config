@@ -28,6 +28,18 @@ repos:
         files: \.nix$
         stages: [pre-commit]
 
+  # ── Nix (statix) ───────────────────────────────────────────
+  # `statix check` takes one path, so lint the whole tree when any .nix changes.
+  - repo: local
+    hooks:
+      - id: statix
+        name: lint nix with statix
+        entry: statix check .
+        language: system
+        files: \.nix$
+        pass_filenames: false
+        stages: [pre-commit]
+
   # ── Lua ────────────────────────────────────────────────────
   - repo: https://git.sr.ht/~ramon_ln/pre-commit-lua
     rev: v1.0.0

@@ -7,33 +7,61 @@
   nixvim.plugins.dbee = {
     hm = {pkgs, ...}: {
       programs.nixvim = {
-        plugins.dbee = {
-          enable = true;
-          package = pkgs.vimPlugins.nvim-dbee;
-          settings = {
-            sources = [
-              {__raw = ''require("dbee.sources").EnvSource:new("DBEE_CONNECTIONS")'';}
-              {
-                __raw = ''
-                  require("dbee.sources").FileSource:new(
-                    vim.fn.stdpath("state") .. "/dbee/persistence.json"
-                  )
-                '';
-              }
-            ];
+        plugins = {
+          dbee = {
+            enable = true;
+            package = pkgs.vimPlugins.nvim-dbee;
+            settings = {
+              sources = [
+                {__raw = ''require("dbee.sources").EnvSource:new("DBEE_CONNECTIONS")'';}
+                {
+                  __raw = ''
+                    require("dbee.sources").FileSource:new(
+                      vim.fn.stdpath("state") .. "/dbee/persistence.json"
+                    )
+                  '';
+                }
+              ];
 
-            editor.mappings = [
-              {
-                key = "BB";
-                mode = "v";
-                action = "run_selection";
-              }
-              {
-                key = "BB";
-                mode = "n";
-                action = "run_file";
-              }
-            ];
+              editor.mappings = [
+                {
+                  key = "BB";
+                  mode = "v";
+                  action = "run_selection";
+                }
+                {
+                  key = "BB";
+                  mode = "n";
+                  action = "run_file";
+                }
+              ];
+            };
+          };
+
+          blink-compat = {
+            enable = true;
+            settings.impersonate_nvim_cmp = true;
+          };
+
+          blink-cmp = {
+            settings = {
+              keymap = {
+                preset = "default";
+                "<CR>" = ["accept" "fallback"];
+              };
+
+              sources = {
+                default = ["lsp" "path" "buffer"];
+
+                per_filetype.sql = ["dbee" "buffer"];
+
+                providers.dbee = {
+                  name = "cmp-dbee";
+                  module = "blink.compat.source";
+                  score_offset = 100;
+                };
+              };
+            };
           };
         };
 
@@ -59,32 +87,6 @@
             options.desc = "Toggle DBee";
           }
         ];
-
-        plugins.blink-compat = {
-          enable = true;
-          settings.impersonate_nvim_cmp = true;
-        };
-
-        plugins.blink-cmp = {
-          settings = {
-            keymap = {
-              preset = "default";
-              "<CR>" = ["accept" "fallback"];
-            };
-
-            sources = {
-              default = ["lsp" "path" "buffer"];
-
-              per_filetype.sql = ["dbee" "buffer"];
-
-              providers.dbee = {
-                name = "cmp-dbee";
-                module = "blink.compat.source";
-                score_offset = 100;
-              };
-            };
-          };
-        };
       };
     };
   };

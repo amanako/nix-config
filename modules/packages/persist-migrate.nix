@@ -6,7 +6,7 @@
         runtimeInputs = with pkgs; [bash coreutils rsync nix jq systemd];
         text = import ./_persist-migrate-script.nix {
           inherit name backend;
-          self = inputs.self;
+          inherit (inputs) self;
         };
       };
   in {
@@ -21,7 +21,7 @@
       type = "app";
       program = "${mkApp "persist-migrate-btrfs" (
         import ./_persist-migrate-btrfs-backend.nix {
-          self = inputs.self;
+          inherit (inputs) self;
           name = "persist-migrate-btrfs";
         }
       )}/bin/persist-migrate-btrfs";

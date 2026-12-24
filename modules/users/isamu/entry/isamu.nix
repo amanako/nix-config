@@ -15,24 +15,34 @@
     };
 
     settings = {
-      niri.binds.keyboard-backlight.device = "backlight:amdgpu_bl1";
+      niri = {
+        binds.keyboard-backlight.device = "backlight:amdgpu_bl1";
 
-      niri.mirror.targetOutput = "HDMI-A-1";
+        mirror.targetOutput = "HDMI-A-1";
 
-      niri.other = {
-        cursorName = "catppuccin-mocha-blue-cursors";
-        cursorPackage = "catppuccin-cursors.mochaBlue";
+        other = {
+          cursorName = "catppuccin-mocha-blue-cursors";
+          cursorPackage = "catppuccin-cursors.mochaBlue";
+        };
       };
 
-      dev.shells.defaultShell = "fish";
-      dev.terminal.kitty.fontOptions.fontFeatures = "VictorMonoNF-Regular +ss08";
+      dev = {
+        shells.defaultShell = "fish";
+        terminal.kitty.fontOptions.fontFeatures = "VictorMonoNF-Regular +ss08";
 
-      dev.editors.passenger = {
-        theme = "Catppuccin Mocha";
-        themes."Catppuccin Mocha".vscode = {
-          id = "Catppuccin.catppuccin-vsc";
+        editors.passenger = {
           theme = "Catppuccin Mocha";
-          version = "3.19.0";
+          themes."Catppuccin Mocha".vscode = {
+            id = "Catppuccin.catppuccin-vsc";
+            theme = "Catppuccin Mocha";
+            version = "3.19.0";
+          };
+        };
+
+        tools.git = {
+          username = "IRefactoredThat";
+          email = "nikola.l.savic@protonmail.com";
+          signingKey = "476A11B36C1F3A7B";
         };
       };
 
@@ -53,12 +63,6 @@
       ];
 
       nixvim.plugins.masm.debugger.interface = "seer";
-
-      dev.tools.git = {
-        username = "IRefactoredThat";
-        email = "nikola.l.savic@protonmail.com";
-        signingKey = "476A11B36C1F3A7B";
-      };
     };
   };
 }

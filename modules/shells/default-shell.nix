@@ -22,6 +22,7 @@
           pre-commit
           prettier
           python3
+          statix
           stylua
           woodpecker-cli
         ];

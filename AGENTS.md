@@ -358,6 +358,9 @@ cachix cache (`modules/packages/hosts.nix`).
 
 - **alejandra** formats all `.nix` files (this is the canonical formatter —
   follow its output; do not run `nixpkgsfmt`).
+- **statix** lints all `.nix` files (`statix check .`, using the pipe-operator
+  capable build from nixpkgs). Fix what it reports, e.g. merge a key assigned
+  three or more times into one attrset.
 - **stylua** formats `.lua` (Neovim/nixvim config under
   `modules/den/aspects/dev/editors/**/lua`).
 - **prettier** formats `.yml`/`.yaml`.

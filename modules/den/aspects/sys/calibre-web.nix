@@ -55,7 +55,7 @@ in {
         };
 
         options = {
-          calibreLibrary = calibreLibrary;
+          inherit calibreLibrary;
           enableBookUploading = cfg.enableUploads;
           enableBookConversion = true;
         };

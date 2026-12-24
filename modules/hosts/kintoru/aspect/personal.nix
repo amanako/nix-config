@@ -12,34 +12,36 @@
     }: let
       port = "8081";
     in {
-      services.sip-crawler.instances = {
-        najnovije-vesti-feed.newsSection = 1;
-        vazna-obavestenja-feed.newsSection = 2;
-      };
+      services = {
+        sip-crawler.instances = {
+          najnovije-vesti-feed.newsSection = 1;
+          vazna-obavestenja-feed.newsSection = 2;
+        };
 
-      services.caddy = {
-        enable = true;
-        virtualHosts.":${port}".extraConfig = let
-          feedRoot = pkgs.linkFarm "feed-root" [
-            {
-              name = "sip";
-              path = config.services.sip-crawler.resultFileDir;
-            }
-          ];
-        in ''
-          bind 127.0.0.1
-          header Cache-Control "max-age=600"
+        caddy = {
+          enable = true;
+          virtualHosts.":${port}".extraConfig = let
+            feedRoot = pkgs.linkFarm "feed-root" [
+              {
+                name = "sip";
+                path = config.services.sip-crawler.resultFileDir;
+              }
+            ];
+          in ''
+            bind 127.0.0.1
+            header Cache-Control "max-age=600"
 
-          root * ${feedRoot}
-          file_server browse
-        '';
-      };
+            root * ${feedRoot}
+            file_server browse
+          '';
+        };
 
-      services.cloudflared = let
-        cfg = host.settings.sys.cloudflared;
-      in {
-        tunnels.${cfg.tunnelID}.ingress = {
-          "feeds.karatabi.org" = "http://127.0.0.1:${port}";
+        cloudflared = let
+          cfg = host.settings.sys.cloudflared;
+        in {
+          tunnels.${cfg.tunnelID}.ingress = {
+            "feeds.karatabi.org" = "http://127.0.0.1:${port}";
+          };
         };
       };
     };

@@ -73,26 +73,28 @@ in {
         inputs.disko.nixosModules.disko
       ];
 
-      disko.memSize = lib.mkDefault 4096;
+      disko = {
+        memSize = lib.mkDefault 4096;
 
-      disko.imageBuilder = {
-        enableBinfmt = true;
-        # Run the builder VM with native (build-platform) packages and only
-        # emulate the target arch inside it. This makes cross-building the
-        # image on an x86_64 machine work out of the box. The generic build
-        # kernel is a binary-cache hit; the RPi kernel cannot be reused here
-        # because its modules (notably `pci_host_generic`) are not all
-        # available in the VM's initrd.
-        kernelPackages = pkgs.buildPackages.linuxPackages;
-        extraRootModules = ["btrfs"];
-      };
+        imageBuilder = {
+          enableBinfmt = true;
+          # Run the builder VM with native (build-platform) packages and only
+          # emulate the target arch inside it. This makes cross-building the
+          # image on an x86_64 machine work out of the box. The generic build
+          # kernel is a binary-cache hit; the RPi kernel cannot be reused here
+          # because its modules (notably `pci_host_generic`) are not all
+          # available in the VM's initrd.
+          kernelPackages = pkgs.buildPackages.linuxPackages;
+          extraRootModules = ["btrfs"];
+        };
 
-      disko.devices.disk.main = {
-        inherit
-          (cfg)
-          imageName
-          imageSize
-          ;
+        devices.disk.main = {
+          inherit
+            (cfg)
+            imageName
+            imageSize
+            ;
+        };
       };
     };
   };
