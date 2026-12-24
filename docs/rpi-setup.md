@@ -192,11 +192,19 @@ the Pi like any other NixOS host: switch its running system. Update it regularly
 sudo nixos-rebuild switch --flake .#{pi-host} --target-host {user}@{pi-host}
 ```
 
-Or via `nh`:
+Or via `nh`, built on this machine. The first argument is an SSH destination
+(an alias, `user@host` or an address); the recipe builds the configuration named
+after the Pi's hostname, and nh uses sudo there unless you log in as root:
 
 ```bash
-nh os switch --accept-flake-config --ask --diff always --show-trace --hostname {pi-host} --target-host {user}@{pi-host}
+just rs root@{pi-host}           # switch now
+just rb root@{pi-host}           # activate on next boot
+just rb root@{pi-host} {pi-host} # build on the Pi itself
 ```
+
+`--diff always` needs dix >= 3.0.0 on the Pi: include
+`core.nix.nh.deploy-target` in its aspect, and pass `diff=auto` for the first
+deploy that brings it there (`just rb root@{pi-host} {builder} auto`).
 
 ## Reinstalling and keeping the data
 

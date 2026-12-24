@@ -288,21 +288,30 @@ that the generated flake is unchanged.
 
 `just` is the primary entry point. Recipes (`just --list`):
 
-| Recipe                         | Alias | Purpose                                               |
-| ------------------------------ | ----- | ----------------------------------------------------- |
-| `rebuild-switch host=hostname` | `rs`  | `nh os switch` (activate now, set default boot)       |
-| `rebuild-boot host=hostname`   | `rb`  | `nh os boot` (activate after reboot)                  |
-| `disko host=hostname`          | `d`   | Run disko partitioning for host                       |
-| `vm host=hostname`             |       | Build/run host VM                                     |
-| `files`                        |       | Write generated files (`.sops.yaml`)                  |
-| `secret path`                  |       | Create or edit an encrypted secret                    |
-| `secrets-sync`                 |       | `files` + update who can decrypt existing secrets     |
-| `repl`                         | `r`   | `nix repl` on this flake                              |
-| `fwrite`                       | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |
-| `fupdate *inputs`              | `fu`  | `fwrite` + `nix flake update` + `fwrite`              |
-| `pull-flake branch="main"`     | `pf`  | Restore `flake.nix`/`flake.lock` from a remote branch |
+| Recipe                             | Alias | Purpose                                               |
+| ---------------------------------- | ----- | ----------------------------------------------------- |
+| `rebuild-switch host builder diff` | `rs`  | `nh os switch` (activate now, set default boot)       |
+| `rebuild-boot host builder diff`   | `rb`  | `nh os boot` (activate after reboot)                  |
+| `test host builder diff`           | `t`   | `nh os test` (activate now, no boot entry)            |
+| `disko host=hostname`              | `d`   | Run disko partitioning for host                       |
+| `vm host=hostname`                 |       | Build/run host VM                                     |
+| `files`                            |       | Write generated files (`.sops.yaml`)                  |
+| `secret path`                      |       | Create or edit an encrypted secret                    |
+| `secrets-sync`                     |       | `files` + update who can decrypt existing secrets     |
+| `repl`                             | `r`   | `nix repl` on this flake                              |
+| `fwrite`                           | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |
+| `fupdate *inputs`                  | `fu`  | `fwrite` + `nix flake update` + `fwrite`              |
+| `pull-flake branch="main"`         | `pf`  | Restore `flake.nix`/`flake.lock` from a remote branch |
 
-`hostname` defaults to the current host (`uname -n`).
+`hostname` defaults to the current host (`uname -n`). The `nh` recipes take
+`host`, `builder` (both default to the current host) and `diff` (`always`). A
+`host` other than this one is an SSH destination passed to `--target-host` as
+given (an alias, `user@host` or an address), and the configuration built is the
+one named after the target's own hostname (`ssh <host> uname -n`). nh elevates
+on the target with sudo unless the SSH user is root (`NH_ELEVATION_STRATEGY`
+picks another program). A `builder` other than this one builds over SSH
+(`--build-host`). Diffing against a remote host needs
+`core.nix.nh.deploy-target` on it; until that is deployed, pass `diff=auto`.
 All `nix`/`nh` invocations pass `--accept-flake-config` because `flake.nix`
 embeds `nixConfig` (experimental features, substituters, trusted keys).
 

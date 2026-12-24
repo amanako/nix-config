@@ -67,23 +67,36 @@ facter host=hostname:
       chown "$SUDO_USER": "$out";
     fi
 
-# Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host
+# Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host (built on `builder`; `host` may be an SSH destination)
 [group('config')]
-rebuild-switch host=hostname:
-    just fwrite
-    nh os switch --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
+rebuild-switch host=hostname builder=hostname diff="always": (_nh-os "switch" host builder diff)
 
-# Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host
+# Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host (built on `builder`; `host` may be an SSH destination)
 [group('config')]
-rebuild-boot host=hostname:
-    just fwrite
-    nh os boot --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
+rebuild-boot host=hostname builder=hostname diff="always": (_nh-os "boot" host builder diff)
 
-# Test new config, defaults to current host
+# Test new config, defaults to current host (built on `builder`; `host` may be an SSH destination)
 [group('config')]
-test host=hostname:
+test host=hostname builder=hostname diff="always": (_nh-os "test" host builder diff)
+
+# `host` is this machine or an SSH destination (an alias, `user@host` or an address), and the configuration built is the one named
+# after its hostname. nh elevates on the target unless the SSH user is root (sudo, or set `NH_ELEVATION_STRATEGY`).
+# Diffing against a remote host needs `core.nix.nh.deploy-target` on it: use diff=auto until it is deployed.
+_nh-os action host builder diff:
+    #!/usr/bin/env bash
+    set -euo pipefail
     just fwrite
-    nh os test --accept-flake-config --ask --diff always --show-trace --hostname {{ host }}
+    args=(--accept-flake-config --ask --diff "{{ diff }}" --show-trace)
+    if [ "{{ host }}" = "{{ hostname }}" ]; then
+      args+=(--hostname "{{ hostname }}")
+    else
+      # An alias or address doesn't name the configuration, so ask the target.
+      args+=(--target-host "{{ host }}" --hostname "$(ssh "{{ host }}" uname -n)")
+    fi
+    if [ "{{ builder }}" != "{{ hostname }}" ]; then
+      args+=(--build-host "{{ builder }}")
+    fi
+    nh os "{{ action }}" "${args[@]}"
 
 # Copy persisted state into the persistent dir for a host, defaults to current host
 [group('config')]

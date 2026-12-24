@@ -17,8 +17,8 @@ Descriptions are provided.
 just --list
 Available recipes:
     [config]
-    rebuild-boot host=hostname   # Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host [alias: rb]
-    rebuild-switch host=hostname # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host [alias: rs]
+    rebuild-boot host=hostname builder=hostname diff="always"   # Rebuild config of a host with nh and make it the default boot entry, activated after reboot, defaults to current host (built on `builder`, deployed over SSH when not local) [alias: rb]
+    rebuild-switch host=hostname builder=hostname diff="always" # Rebuild and activate config of a host with nh and make it the default boot entry, defaults to current host (built on `builder`, deployed over SSH when not local) [alias: rs]
 
     [flake]
     fupdate *inputs              # Update one or more flake inputs, all when no inputs specified [alias: fu]

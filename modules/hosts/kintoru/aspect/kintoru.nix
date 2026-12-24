@@ -13,6 +13,7 @@
 
       den.aspects.core.nix.common
       den.aspects.core.nix.lix
+      den.aspects.core.nix.nh.deploy-target
 
       den.aspects.security.sops
       den.aspects.security.ssh
