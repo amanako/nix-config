@@ -1,0 +1,18 @@
+# Run every pre-commit hook (.pre-commit-config.yaml) on the whole tree, with
+# the tools of the dev shell. A hook that would change a file fails the run and
+# shows the diff.
+when:
+  - event: pull_request
+  - event: push
+    branch: [dev, main]
+
+steps:
+  - name: pre-commit
+    image: nixos/nix:latest
+    commands:
+      - |
+        export NIX_CONFIG=$(cat <<-EOF
+        extra-experimental-features = nix-command flakes
+        EOF
+        )
+      - nix --accept-flake-config develop -c pre-commit run --all-files --show-diff-on-failure

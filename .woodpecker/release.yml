@@ -4,9 +4,11 @@ when:
   - event: push
     branch: main
 
-# Run only after the check workflow (.woodpecker/check.yml) has passed.
+# Run only after the check and lint workflows (.woodpecker/check.yml,
+# .woodpecker/lint.yml) have passed.
 depends_on:
   - check
+  - lint
 
 steps:
   - name: release
