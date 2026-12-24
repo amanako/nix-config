@@ -20,6 +20,17 @@
       port = host.settings.sys.prometheus.node-exporter.port;
     };
 
+    # Prometheus scrapes it by MagicDNS name over the tailnet, which needs no
+    # firewall rule.
+    ports = {host, ...}: [
+      {
+        inherit (host.settings.sys.prometheus.node-exporter) port;
+        scope = "any";
+        owner = "sys.prometheus.node-exporter";
+        description = "node_exporter metrics, scraped over the tailnet";
+      }
+    ];
+
     nixos = {host, ...}: {
       services.prometheus.exporters.node = {
         enable = true;
@@ -28,7 +39,6 @@
           "systemd"
         ];
         port = host.settings.sys.prometheus.node-exporter.port;
-        openFirewall = true;
       };
     };
   };

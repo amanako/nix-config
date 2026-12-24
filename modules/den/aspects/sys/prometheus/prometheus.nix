@@ -55,6 +55,8 @@ in {
     in {
       services.prometheus = {
         enable = true;
+        # Only Grafana on this host reads it.
+        listenAddress = "127.0.0.1";
         inherit (cfg) port retentionTime;
         globalConfig.scrape_interval = "15s";
         scrapeConfigs =
@@ -71,8 +73,6 @@ in {
             ];
           });
       };
-
-      networking.firewall.allowedTCPPorts = [cfg.port];
     };
   };
 }

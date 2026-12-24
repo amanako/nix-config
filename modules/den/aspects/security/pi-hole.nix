@@ -185,7 +185,6 @@ in {
         pihole-ftl = {
           enable = true;
           openFirewallDNS = true;
-          openFirewallWebserver = true;
           settings = {
             dns = {
               upstreams = [
@@ -199,11 +198,7 @@ in {
 
             dhcp.ipv6 = true;
 
-            webserver = {
-              port = toString cfg.webPort;
-
-              api.prettyJSON = true;
-            };
+            webserver.api.prettyJSON = true;
 
             misc.extraLogging = true;
             dns.dnssec = false;
@@ -222,7 +217,7 @@ in {
 
         pihole-web = {
           enable = true;
-          ports = [(toString cfg.webPort)];
+          ports = ["127.0.0.1:${toString cfg.webPort}"];
         };
       };
     };
