@@ -12,7 +12,6 @@ for it to work. The workflow files show the steps themselves.
   * [GitHub Actions](#github-actions)
 - [Lock file updates](#lock-file-updates)
 - [Releases](#releases)
-- [Building SD card images](#building-sd-card-images)
 - [When something fails](#when-something-fails)
 
 <!-- tocstop -->
@@ -91,12 +90,6 @@ Branches older than 30 days are deleted each month.
 Every push to `main` that passes the checks is tagged with its date (`2026.01.31`, then
 `2026.01.31.1` for a second one that day), with the commits since the previous tag as notes. Nothing
 has to be tagged by hand.
-
-## Building SD card images
-
-Run `build-images-manual` from the GitHub repository's Actions tab. It takes the names of
-aarch64 hosts, or builds all of them when left empty, and puts the images in the Cachix
-cache, from where `just image <host>` downloads them as long as the commit is the same.
 
 ## When something fails
 
