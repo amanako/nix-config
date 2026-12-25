@@ -7,8 +7,7 @@ It isn't 100% foolproof at the moment so remain cautious.
 
 - [Cloning repo](#cloning-repo)
 - [Making a config](#making-a-config)
-- [Hardware report (recommended)](#hardware-report-recommended)
-- [Build steps](#build-steps)
+- [Installing](#installing)
 - [Using aspects](#using-aspects)
 - [Secure boot setup](#secure-boot-setup)
 
@@ -66,72 +65,13 @@ Some users and hosts are provided as a starting point. Please reference [`users`
 
 Must-have options likely have an assertion forcing repo users to make a declaration.
 
-## Hardware report (recommended)
+## Installing
 
-Hosts including `core.hardware.facter` read a [nixos-facter][facter] report
-from `assets/hosts/$HOSTNAME/facter.json`. Their GPUs (with PCI bus IDs) and
-device type then come from the hardware itself instead of being copied by hand:
-a hand-typed bus ID is easy to get wrong and fails quietly. With
-`core.hardware.facter.modules`, the report also sets the kernel modules, CPU
-microcode and firmware a hand-written `hardware-configuration.nix` would.
-Generate it on the target machine (from the live ISO when installing) before
-building:
+[new-machine.md](new-machine.md) goes from the live ISO to a working system: hardware report, keys,
+password, formatting and installing. For a Raspberry Pi, see [rpi-setup.md](rpi-setup.md).
 
-```bash
-# the live ISO's hostname is "nixos", so name the host explicitly
-sudo nix run nixpkgs#just -- facter $HOSTNAME
-git add assets/hosts/$HOSTNAME/facter.json  # the flake only sees tracked files
-```
-
-> [!WARNING]
-> A facter report describes one physical machine in detail, and committing it
-> publishes that detail with your repository. The recipe strips every `serial`
-> field (disks, Bluetooth, USB devices), and facter itself leaves out MAC
-> addresses and board/system serials and UUIDs, but model names, firmware
-> versions and the full device list remain, and a newer facter may add fields.
-> **Read the report before committing it**, e.g.
-> `grep -n -i -E 'serial|uuid|mac|address' assets/hosts/$HOSTNAME/facter.json`,
-> and keep it out of public repositories if that detail matters to you.
-
-Without a report, set `core.hardware.gpus` and `core.hardware.deviceType` in
-the host entry instead.
-
-## Build steps
-
-After completing previous section:
-
-Make sure your disk is formatted. [Disko][disko] is the recommended approach for this purpose.
-If using this method running:
-
-```bash
-# no flakes
-sudo nix --accept-flake-config --extra-experimental-features "nix-command flakes" run .#diskoScripts.$HOSTNAME
-# flakes enabled
-sudo nix run nixpkgs#just -- disko $HOSTNAME
-```
-
-should run scripts to take care of partitioning.
-
-If this is not the case, manual partitioning is required, I recommend taking a look at this [video].
-
-```bash
-sudo nixos-install --no-channel-copy --flake .#$HOSTNAME
-
-# Copy configuration over to desired (or persisted) folder (likely in user's home).
-cp -r $CONFIG_DIRECTORY $PATH_TO_FOLDER
-
-# reboot into new configuration
-reboot
-```
-
-After completing setup running:
-
-```
-# Configuration activates after reboot
-just rb
-```
-
-will build host using [nh].
+On a machine already running NixOS with this configuration, `just rs` builds and activates it, and `just rb`
+activates it at the next boot.
 
 ## Using aspects
 
@@ -158,9 +98,5 @@ For [limine]: check out [secure-boot-setup.md](../modules/den/aspects/core/boot/
 (and [setup-for-existing-installations.md](../modules/den/aspects/core/boot/limine/setup-for-existing-installations.md)
 for updating UEFI boot order on existing machines).
 
-[disko]: https://github.com/nix-community/disko
-[facter]: https://github.com/nix-community/nixos-facter
 [import-tree]: https://github.com/denful/import-tree
 [limine]: https://github.com/Limine-Bootloader/Limine
-[nh]: https://github.com/nix-community/nh
-[video]: https://www.youtube.com/watch?v=lUB2rwDUm5A

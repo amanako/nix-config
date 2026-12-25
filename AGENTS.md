@@ -480,7 +480,7 @@ hostSettings?/userSettings?, quirks..., description? }`. Then add it to the
 relevant `includes` (a host/user aspect or parent aspect).
 
 **New host:** optionally generate a hardware report with `sudo just facter <host>`
-(see `docs/usage.md`) and include `core.hardware.facter` (and `.modules`)
+(see `docs/new-machine.md`) and include `core.hardware.facter` (and `.modules`)
 instead of hand-writing GPUs, kernel modules and microcode. Then add
 `modules/hosts/<host>/entry/<host>.nix` with
 `den.hosts.x86_64-linux.<host> = { settings = { ... }; }` and (optionally)
@@ -653,7 +653,7 @@ Subaspects are reachable by appending `.`, e.g.
 ## Useful references
 
 - `docs/` — `design.md` (decisions/conventions), `development.md` (dev workflow),
-  `usage.md` (install/build), `tips.md` (practical notes), `included.md`.
+  `usage.md` (structure, guide list), `new-machine.md` (installing), `tips.md` (practical notes), `included.md`.
 - `README.md` — structure overview, branches, binary cache.
 - Upstream: den framework <https://den.denful.dev> and its discussions/issues for
   framework-specific questions; use `nix repl` / den's debug guide when an aspect
