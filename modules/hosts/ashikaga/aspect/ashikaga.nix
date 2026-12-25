@@ -2,7 +2,7 @@
   den.aspects.ashikaga = {
     includes = [
       den.aspects.ashikaga._
-      den.aspects.core.impermanence
+      den.aspects.core.impermanence.btrfs
       den.aspects.core.impermanence.btrfs.prune-old-roots
       den.aspects.core.power-management.power-daemon
 

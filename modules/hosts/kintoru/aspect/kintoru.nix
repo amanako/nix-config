@@ -10,6 +10,7 @@
 
       den.aspects.core.hardware.raspberry-pi.disko-btrfs
       den.aspects.core.impermanence.btrfs
+      den.aspects.core.impermanence.btrfs.prune-old-roots
 
       den.aspects.core.nix.common
       den.aspects.core.nix.lix
