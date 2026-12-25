@@ -75,11 +75,11 @@ layer.
 Consequences that are easy to get wrong:
 
 - A setting attrpath mirrors the aspect attrpath. In entries you write e.g.
-  `settings.dev.tools.git.username` for `den.aspects.dev.tools.git` (see
-  `modules/users/yasu/entry/yasu.nix`), or
+  `settings.dev.tools.git.username` for `den.aspects.dev.tools.git` (in
+  `modules/users/<user>/entry/<user>.nix`), or
   `settings.core.impermanence.persistenceDir` for
-  `den.aspects.core.impermanence` (see
-  `modules/hosts/kusunoki/entry/kusunoki.nix`).
+  `den.aspects.core.impermanence` (in
+  `modules/hosts/<host>/entry/<host>.nix`).
 - Settings are **pruned**: only aspects the entity itself includes produce
   settings, plus what the other side sends: a host's `hostSettings` from its
   users' `provides.to-hosts`, a user's `userSettings` from its host's
@@ -313,7 +313,7 @@ picks another program). A `builder` other than this one builds over SSH
 (`--build-host`). Diffing against a remote host needs
 `core.nix.nh.deploy-target` on it; until that is deployed, pass `diff=auto`.
 Switch a server running Tailscale SSH through `sshd` over a non-Tailscale route
-(e.g. `root@kintoru-lan`): a dropped connection kills the switch after it has
+(e.g. `root@<host>-lan`): a dropped connection kills the switch after it has
 stopped services and before it starts them again (see `docs/development.md`).
 All `nix`/`nh` invocations pass `--accept-flake-config` because `flake.nix`
 embeds `nixConfig` (experimental features, substituters, trusted keys).
@@ -437,9 +437,9 @@ These are enforced by code review and matter for consistency:
   takes `{lib, ...}` at file level; otherwise redeclare it in the inner lambda.
 - **Derive related values; don't expose redundant options.** Prefer computing
   dependent values from a single option over separate settings that must be kept
-  consistent. Example: the USB-tether host exposes one `subnet` (`10.0.0.0/24`)
-  and derives the host address and DHCP range from it, rather than separate
-  `address`/`dhcpRange` options.
+  consistent. Example: the USB-tether device exposes one `subnet` (`10.0.0.0/24`)
+  and derives both ends' addresses from it, rather than separate address
+  options.
 - Aim for **consistent, moderate file sizes**; split a file when it becomes
   mentally heavy.
 
@@ -494,8 +494,8 @@ and inherits `host.repoRoot` (both may be null); it is read-only unless
 `isPrimaryUser = true`.
 
 Subaspects are reachable by appending `.`, e.g.
-`den.aspects.yasu._` includes all of that user's direct subaspects
-(`modules/users/yasu/aspect/yasu.nix`).
+`den.aspects.<user>._` includes all of that user's direct subaspects
+(in `modules/users/<user>/aspect/<user>.nix`).
 
 ## Important gotchas
 
@@ -639,7 +639,7 @@ Subaspects are reachable by appending `.`, e.g.
   `pkgs.pkgs = <other nixpkgs import>` makes the *entire* `python313Packages`
   set resolve `pkgs` from the other channel, mixing channels inside one
   package set until something asserts (seen as `python3.13-protobuf` failing
-  its protoc-version assertion on kintoru, whose `defaultChannel` is
+  its protoc-version assertion on a host whose `defaultChannel` is
   `nixpkgs-stable`). This is why `modules/den/aspects/basic/channel-collector.nix`
   exposes secondary channels as `pkgs.<channel>` using raw flake input names
   (`nixpkgs-stable` can never be a function parameter because of the dash, and
