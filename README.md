@@ -54,6 +54,8 @@ The `den` directory is the [den framework](https://den.denful.dev) that this con
 All relevant cross-cutting guides/information regarding usage, design, development etc. is documented in [docs](docs), in case of any questions refer to those.
 Otherwise, feature-specific stuff are documented in directory where that feature resides.
 
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Screenshots
 
 These can be found in [screenshots folder](assets/screenshots).
