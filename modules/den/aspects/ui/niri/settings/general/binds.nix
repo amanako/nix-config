@@ -14,7 +14,7 @@
         sh = cmd: {action.spawn-sh = cmd;};
         # Generate list with numbers from 1 to 9
         workspaceNumsList =
-          8
+          9
           |> lib.genList (i: i + 1);
 
         generatedFocusWorkspace =

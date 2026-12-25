@@ -141,7 +141,7 @@
     };
   };
 
-  # Settings `niri.full` requires.
+  # Turns on `niri.mirror`, which does nothing without an output.
   niriSettings.niri.mirror.targetOutput = "HDMI-A-1";
 
   # Aspects deliberately left unprobed, with the reason.
