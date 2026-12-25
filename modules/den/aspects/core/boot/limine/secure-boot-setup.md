@@ -16,7 +16,22 @@ hosts.
 
 ## Enabling the aspect
 
-Include the subaspect in the host aspect (it includes `core.boot.limine`
+Create the signing keys first. Without them, installing the bootloader fails with
+`There are no sbctl secure boot keys present`:
+
+```bash
+sudo nix run nixpkgs#sbctl -- create-keys
+```
+
+On an impermanent host, also copy them to persistent storage, or they are gone after the next
+reboot:
+
+```bash
+sudo mkdir -p <persistenceDir>/var/lib
+sudo cp -a /var/lib/sbctl <persistenceDir>/var/lib/
+```
+
+Then include the subaspect in the host aspect (it includes `core.boot.limine`
 automatically):
 
 ```nix
@@ -26,11 +41,11 @@ includes = [
 ];
 ```
 
-Rebuild once before enrolling keys so `sbctl` and the signed bootloader hooks
-are installed:
+Rebuild and reboot, so that the signed bootloader is in place before the firmware checks it:
 
 ```bash
 just rb
+reboot
 ```
 
 ## Enrolling Secure Boot keys (step-by-step)
@@ -50,14 +65,7 @@ just rb
 
    Expect `Setup Mode: Enabled` and `Secure Boot: Disabled`.
 
-3. Create your local Secure Boot keys (stored under `/var/lib/sbctl`, which the
-   aspect persists across reboots):
-
-   ```bash
-   sudo sbctl create-keys
-   ```
-
-4. Enroll your keys into the UEFI firmware. Pass `-m` (`--microsoft`) to keep
+3. Enroll your keys into the UEFI firmware. Pass `-m` (`--microsoft`) to keep
    Microsoft's UEFI CA certificates enrolled so option ROMs, GPUs, and dual-boot
    Windows setups continue to validate:
 
@@ -65,13 +73,7 @@ just rb
    sudo sbctl enroll-keys -m
    ```
 
-5. Rebuild and install the signed Limine bootloader and UKIs/kernels:
-
-   ```bash
-   just rb
-   ```
-
-6. Reboot into UEFI firmware if Secure Boot did not activate automatically, verify
+4. Reboot into UEFI firmware if Secure Boot did not activate automatically, verify
    **Secure Boot** is set to **Enabled / User Mode**, and boot normally.
 
 ## Verification
@@ -84,6 +86,9 @@ sudo sbctl status
 
 sudo sbctl verify
 ```
+
+`sbctl verify` lists the kernels as not signed. That is expected: only Limine is signed, and it checks the kernels
+against checksums in its configuration, which is protected by the signature.
 
 `bootctl status` (when systemd is installed) also reports `Secure Boot: enabled (user)`.
 
