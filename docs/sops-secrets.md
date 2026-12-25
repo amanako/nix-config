@@ -253,8 +253,11 @@ den.aspects.sys.harmonia = {
 
 That's all: the settings `signingKey` and `signingKeyFile` are generated, and the
 secret is declared for hosts that use sops. Optional: `owner` when the service reads
-the file itself, `format = "binary"` when the whole file is the secret. `nixos` also
-receives `host`, e.g. for its settings.
+the file itself, `format = "binary"` when the whole file is the secret, `restartUnits` for
+services that only read it when starting. `nixos` also receives `host`, e.g. for its settings.
+
+A secret is required wherever its aspect is included. If a service also works without it,
+declare it in an aspect of its own, like `security.pi-hole.with-password`.
 
 #### 2. An environment variable for a user
 

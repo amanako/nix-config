@@ -1,11 +1,12 @@
 # Pi-hole (DNS and DHCP)
 
-Three aspects provide the DNS filtering stack on a server host:
+These aspects provide the DNS filtering stack on a server host:
 
 | Aspect | Purpose |
 |---|---|
 | `den.aspects.security.pi-hole` | Pi-hole FTL + web UI, upstreams, blocklists, persistence. |
 | `den.aspects.security.pi-hole-dhcp` | Turns on Pi-hole's DHCP server (includes the base aspect and `core.hardware.static-ipv4`). |
+| `den.aspects.security.pi-hole.with-password` | Optional: sets a [password](first-logins.md#pi-hole) for the web UI (includes the base aspect). |
 | `den.aspects.sys.tailscale-exposure.pi-hole` | Optional: serves the web UI over the tailnet (includes the base aspect). |
 
 Include `pi-hole-dhcp` for DNS and DHCP, or the base aspect for DNS only

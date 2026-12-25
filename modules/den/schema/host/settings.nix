@@ -85,6 +85,13 @@ in {
               description = "User owning the decrypted file. Null leaves it to root.";
             };
 
+            restartUnits = mkOption {
+              type = types.listOf types.str;
+              default = [];
+              example = ["pihole-ftl.service"];
+              description = "Units to restart when the secret changes in sops.";
+            };
+
             description = mkOption {
               type = types.str;
               description = "What the secret is, used in the descriptions of its settings.";

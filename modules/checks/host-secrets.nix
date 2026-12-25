@@ -23,6 +23,7 @@
       key = "token";
       format = null;
       owner = "example";
+      restartUnits = ["example.service"];
       description = "Token.";
       nixos = {path, ...}: {services.example.tokenFile = path;};
     };
@@ -80,6 +81,7 @@
             sopsFile = "/secrets/example.yaml";
             key = "token";
             owner = "example";
+            restartUnits = ["example.service"];
           };
           failures = 0;
         };
@@ -129,6 +131,7 @@
         expected = {
           sopsFile = "/all.yaml";
           owner = "example";
+          restartUnits = ["example.service"];
         };
       };
     };

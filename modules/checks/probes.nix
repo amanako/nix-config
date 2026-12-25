@@ -70,19 +70,23 @@
         den.aspects.sys.cloudflared
         den.aspects.sys.grafana
         den.aspects.sys.harmonia
+        den.aspects.security.pi-hole.with-password
       ];
-      hostSettings.sys = {
-        cloudflared = {
-          tunnelID = "probe";
-          credentialsFile = "/probe/tunnel.json";
-        };
-        grafana = {
-          adminPasswordFile = "/probe/password";
-          secretKeyFile = "/probe/key";
-        };
-        harmonia = {
-          publicKey = "probe:key";
-          signingKeyFile = "/probe/signing-key";
+      hostSettings = {
+        security.pi-hole.with-password.passwordFile = "/probe/password";
+        sys = {
+          cloudflared = {
+            tunnelID = "probe";
+            credentialsFile = "/probe/tunnel.json";
+          };
+          grafana = {
+            adminPasswordFile = "/probe/password";
+            secretKeyFile = "/probe/key";
+          };
+          harmonia = {
+            publicKey = "probe:key";
+            signingKeyFile = "/probe/signing-key";
+          };
         };
       };
       user = [

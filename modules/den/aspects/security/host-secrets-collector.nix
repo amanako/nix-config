@@ -46,7 +46,8 @@
         ++ lib.optional fromSops {
           sops.secrets.${secret.name} =
             amanako.lib.toSopsSecret cfg.${secret.setting}
-            // lib.optionalAttrs (secret.owner != null) {inherit (secret) owner;};
+            // lib.optionalAttrs (secret.owner != null) {inherit (secret) owner;}
+            // lib.optionalAttrs (secret.restartUnits != []) {inherit (secret) restartUnits;};
         };
     in {
       imports = lib.concatMap provide host.secrets;

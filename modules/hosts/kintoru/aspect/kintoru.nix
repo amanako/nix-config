@@ -30,6 +30,7 @@
       den.aspects.sys.tailscale-exposure.calibre-web
       den.aspects.sys.tailscale-exposure.grafana
       den.aspects.sys.tailscale-exposure.harmonia
+      den.aspects.security.pi-hole.with-password
       den.aspects.sys.tailscale-exposure.pi-hole
       den.aspects.sys.tailscale-exposure.syncthing
     ];

@@ -82,33 +82,21 @@ the config: NixOS replaces that whole section, so a password set here would be l
 ## Pi-hole
 
 Without a password, anyone reaching the web UI sees every query of your network and can change what
-is blocked. `pihole setpassword` doesn't work, as NixOS makes Pi-hole's settings read-only. Pass the
-password from a secret instead:
-
-```nix
-den.aspects.<host>.nixos = {
-  host,
-  config,
-  ...
-}: {
-  sops.secrets.pi-hole-env = {
-    sopsFile = host.settings.security.sops.secretsDir + "/pi-hole.yaml";
-    key = "env";
-    restartUnits = ["pihole-ftl.service"];
-  };
-
-  systemd.services.pihole-ftl.serviceConfig.EnvironmentFile =
-    config.sops.secrets.pi-hole-env.path;
-};
-```
+is blocked. `pihole setpassword` doesn't work, as NixOS makes Pi-hole's settings read-only. Give the
+password as a secret instead. With [sops](sops-secrets.md), create it:
 
 ```bash
 just secret assets/hosts/<host>/secrets/pi-hole.yaml
 ```
 
 ```yaml
-env: FTLCONF_webserver_api_password=<password>
+password: <password>
 ```
+
+Then include `den.aspects.security.pi-hole.with-password` on the host and rebuild.
+
+Without sops, set `settings.security.pi-hole.with-password.passwordFile` to a file on the host that contains only the password. After
+changing that file, restart `pihole-ftl` yourself.
 
 ## Grafana
 
