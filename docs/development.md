@@ -81,6 +81,6 @@ In case of remote updates, run `just pull-flake` to grab latest `flake.nix` and 
 Works if no changes were made to local flake files. Otherwise manual intervention with `git rebase`
 is required.
 
-For sending changes, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+For sending changes, see [CONTRIBUTING.md](../CONTRIBUTING.md). For the CI pipelines, see [ci.md](ci.md).
 
 [nix-direnv]: https://github.com/nix-community/nix-direnv
