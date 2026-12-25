@@ -14,10 +14,10 @@ checks.
 
 <!-- toc -->
 
-- [Enabling](#enabling)
+- [Picking one](#picking-one)
 - [Noctalia (v5)](#noctalia-v5)
   * [Avatar and `repoRoot` requirement](#avatar-and-reporoot-requirement)
-  * [Bar opt-out and persistence](#bar-opt-out-and-persistence)
+  * [Bar opt-out](#bar-opt-out)
 - [DankMaterialShell (`dms`)](#dankmaterialshell-dms)
 - [Noctalia Shell (legacy v4)](#noctalia-shell-legacy-v4)
 - [Conflict managers and Niri integration](#conflict-managers-and-niri-integration)
@@ -25,39 +25,17 @@ checks.
 
 <!-- tocstop -->
 
-## Enabling
+## Picking one
 
-Pick **one** shell namespace in your user aspect:
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  noctalia.full
-];
-```
+Include **one** shell's `.full` in a user aspect.
 
 Or pick individual sub-aspects (for example `noctalia.entry` + `noctalia.niri`
 + `noctalia.settings._` while omitting `noctalia.bar` to use Waybar instead).
 
 ## Noctalia (v5)
 
-`noctalia.settings` exposes `user.settings.noctalia.settings`:
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `overrides` | `{}` | Attrset recursively merged over Noctalia's default `programs.noctalia.settings`. |
-| `avatarFilename` | `".face"` | Filename inside `${user.repoRoot}/assets/users/${user.userName}/` used for `shell.avatar_path`. |
-
-```nix
-# modules/users/<user>/entry/<user>.nix
-settings.noctalia.settings = {
-  avatarFilename = "avatar.png";
-  overrides = {
-    theme.mode = "dark";
-    showDock = true;
-  };
-};
-```
+Anything in Noctalia's own configuration can be set through
+`settings.noctalia.settings.overrides`, which is merged over the defaults.
 
 ### Avatar and `repoRoot` requirement
 
@@ -71,27 +49,16 @@ Because `noctalia.settings` interpolates `${user.repoRoot}/assets/users/...`,
 `repoRoot` **must** be set on the host or primary user when `noctalia.settings`
 is included.
 
-### Bar opt-out and persistence
+### Bar opt-out
 
-- If `noctalia.bar` is **not** included, `noctalia.entry` disables Noctalia's
-  default bar (`bar.default.enabled = false`) automatically so another bar such
-  as Waybar can be used.
-- `noctalia.entry` persists `.local/state/noctalia/clipboard`,
-  `.local/state/noctalia/{.setup-complete,screen_time.json}`, and
-  `.cache/noctalia/{location,shell-state,weather}.json`.
+If `noctalia.bar` is **not** included, `noctalia.entry` disables Noctalia's
+default bar (`bar.default.enabled = false`) automatically so another bar such
+as Waybar can be used.
 
 ## DankMaterialShell (`dms`)
 
-`dms.session` exposes `user.settings.dms.session.additionalSettings` (default
-`{}`), recursively merged over the night-mode/session defaults passed to
-`programs.dank-material-shell.session`:
-
-```nix
-settings.dms.session.additionalSettings = {
-  currentThemeName = "gruvbox";
-  showDock = true;
-};
-```
+Session settings go into `settings.dms.session.additionalSettings`, merged over the
+defaults.
 
 `dms.entry` enables `programs.dank-material-shell.systemd.enable = true` so
 `dms restart` works cleanly.

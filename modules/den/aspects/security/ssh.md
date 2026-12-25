@@ -6,37 +6,22 @@ it on both if you need both; a host doesn't pass it on to its users.
 
 <!-- toc -->
 
-- [Enabling and settings](#enabling-and-settings)
+- [Logins and aliases](#logins-and-aliases)
 - [Authorizing keys (step-by-step)](#authorizing-keys-step-by-step)
-- [Persistence](#persistence)
+- [Host keys](#host-keys)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
 
-## Enabling and settings
-
-```nix
-# modules/hosts/<host>/aspect/<host>.nix
-includes = [
-  den.aspects.security.ssh
-];
-```
-
-Host settings under `host.settings.security.ssh`:
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `permitRootLogin` | `"no"` | Passed to `services.openssh.settings.PermitRootLogin` (`yes`, `without-password`, `prohibit-password`, `forced-commands-only`, `no`). |
-| `addresses` | `{}` | Addresses the server is reachable at, e.g. `{lan = "192.0.2.10";}`. Each becomes the alias `<host>-<name>` for users including `security.ssh.peers`. |
-| `loginUser` | the primary user | User those aliases log in as. |
-| `rootAuthorizedKeys` | `[]` | SSH public keys added to `users.users.root.openssh.authorizedKeys.keys`. |
+## Logins and aliases
 
 Password authentication is **hardened off** (`PasswordAuthentication = false`,
 `KbdInteractiveAuthentication = false`), and `hm` enables `programs.ssh`
 (`enableDefaultConfig = false`) plus `services.ssh-agent`.
 
 Users including `den.aspects.security.ssh.peers` get SSH aliases for the other
-hosts in the flake: `<host>-<name>` from `addresses`, `<host>-lan` from
+hosts in the flake: `<host>-<name>` for each of a host's
+`settings.security.ssh.addresses` (e.g. `{vpn = "192.0.2.10";}`), `<host>-lan` from
 `core.hardware.static-ipv4` and `<host>-usb` from a USB tether.
 
 ## Authorizing keys (step-by-step)
@@ -67,7 +52,7 @@ on SSH on a headless machine:
 
 3. Rebuild and verify login from the client (`ssh <user>@<host>`).
 
-## Persistence
+## Host keys
 
 `security.ssh` automatically reads `config.services.openssh.hostKeys` and adds
 every host key path to `persistHost.files`, so SSH host fingerprints survive

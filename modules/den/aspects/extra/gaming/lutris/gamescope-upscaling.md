@@ -43,8 +43,8 @@ wins over the corresponding Nix-side default for that game.
 
 That error comes from `programs.gamescope.capSysNice = true` combined with a
 bubblewrap FHS sandbox (Lutris or Steam). The sandbox strips `CAP_SYS_NICE`, so
-gamescope aborts before starting. The Steam aspect and the gamescope subaspect
-therefore keep `capSysNice = false`; the resulting "No CAP_SYS_NICE, falling
+gamescope aborts before starting. The gamescope subaspect therefore forces
+`capSysNice = false`, also over the Steam aspect's `true`; the resulting "No CAP_SYS_NICE, falling
 back to regular-priority compute and threads" warning is expected and harmless.
 
 ## Verifying GameMode

@@ -8,12 +8,12 @@ Three aspects provide the DNS filtering stack on a server host:
 | `den.aspects.security.pi-hole-dhcp` | Turns on Pi-hole's DHCP server (includes the base aspect and `core.hardware.static-ipv4`). |
 | `den.aspects.sys.tailscale-exposure.pi-hole` | Optional: serves the web UI over the tailnet (includes the base aspect). |
 
-Any always-on machine on the LAN can host it.
+Include `pi-hole-dhcp` for DNS and DHCP, or the base aspect for DNS only
+([how](using-aspects.md)). Any always-on machine on the LAN can host it.
 
 <!-- toc -->
 
-- [Opt-in](#opt-in)
-- [Pi-hole settings](#pi-hole-settings)
+- [Queries and blocklists](#queries-and-blocklists)
 - [DHCP](#dhcp)
 - [Reaching the web UI](#reaching-the-web-ui)
 - [Example host](#example-host)
@@ -22,35 +22,10 @@ Any always-on machine on the LAN can host it.
 
 <!-- tocstop -->
 
-## Opt-in
+## Queries and blocklists
 
-```nix
-# modules/hosts/<host>/aspect/<host>.nix
-includes = [
-  den.aspects.security.pi-hole-dhcp
-];
-```
-
-`security.pi-hole` alone gives DNS and the web UI; `pi-hole-dhcp` adds DHCP and
-includes the base aspect, so there is no need to list both.
-
-The base aspect persists both Pi-hole directories (`configDirectory` and
-`stateDirectory`) automatically. There is nothing to add to `persistHost`.
-
-## Pi-hole settings
-
-All settings live at `host.settings.security.pi-hole`:
-
-| Setting | Default | Notes |
-|---|---|---|
-| `listeningMode` | `"LOCAL"` | `"LOCAL"` accepts queries only from local subnets. Use `"ALL"` when clients are routed or come in over a VPN such as Tailscale. |
-| `webAddress` | `"127.0.0.1"` | Address the web UI listens on. Any other than loopback also opens the port in the firewall. |
-| `webPort` | `80` | HTTP port for the web UI. |
-| `blocklists` | `[]` | URLs of blocklists (hosts format or one domain per line). |
-
-The aspect configures Quad9 upstreams, disables DNSSEC, enables extra logging,
-and adds every entry in `blocklists` through the Pi-hole API in an idempotent
-systemd oneshot, followed by a gravity update. It only adds: a list removed from
+The aspect uses Quad9 as upstream and adds every entry in `blocklists` through the
+Pi-hole API in an idempotent systemd oneshot, followed by a gravity update. It only adds: a list removed from
 `blocklists` stays in Pi-hole until you delete it in the web UI.
 
 `listeningMode = "ALL"` is required for any client on a routed subnet, including

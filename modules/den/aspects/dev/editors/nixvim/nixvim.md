@@ -13,28 +13,12 @@ via [nixvim].
 
 <!-- toc -->
 
-- [Enabling and settings](#enabling-and-settings)
 - [Snacks dashboard (`projectDirs`)](#snacks-dashboard-projectdirs)
 - [Database client (`dbee`)](#database-client-dbee)
 - [Preference integration](#preference-integration)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
-
-## Enabling and settings
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  nixvim.full
-];
-
-# modules/users/<user>/entry/<user>.nix
-settings.nixvim.plugins.snacks-dashboard.projectDirs = [
-  "~/Dev/Projects"
-  "~/nix-config"
-];
-```
 
 ## Snacks dashboard (`projectDirs`)
 
@@ -69,7 +53,5 @@ precedence over the plain `pkgs.neovim` installed by `basic.preferences-installe
 - **Do not include both `nixvim.entry` and `dev.editors.neovim`.** Both claim
   `bin/nvim` and `.local/{share,state}/nvim`; pick one Neovim distribution per
   user.
-- **`projectDirs` has no default.** Forgetting it when `nixvim.full` is included
-  fails evaluation.
 
 [nixvim]: https://github.com/nix-community/nixvim

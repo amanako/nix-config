@@ -19,6 +19,7 @@
     description = ''
       NH is a modern helper utility that aims to consolidate and reimplement some of the commands
       and interfaces from various tools within the Nix/NixOS ecosystem.
+      Needs `repoRoot` to know which flake to build.
     '';
 
     nixos = {host, ...}: {

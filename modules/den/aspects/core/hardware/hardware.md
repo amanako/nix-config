@@ -21,10 +21,8 @@ GPU/NVIDIA PRIME configuration, networking, audio, Bluetooth, and board support.
 - [Device type (`core.hardware.deviceType`)](#device-type-corehardwaredevicetype)
 - [GPUs and NVIDIA PRIME](#gpus-and-nvidia-prime)
   * [Finding PCI bus IDs](#finding-pci-bus-ids)
-  * [NVIDIA settings](#nvidia-settings)
   * [PRIME modes and constraints](#prime-modes-and-constraints)
 - [Wireless (`wireless-iwd`) and networking](#wireless-wireless-iwd-and-networking)
-- [Example](#example)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
@@ -67,21 +65,28 @@ Optimus/AMD+NVIDIA laptops) must declare every GPU with its PCI bus ID under `ho
 
    Reference: [NixOS Wiki — Configuring Optimus PRIME Bus IDs][nvidia-busid].
 
+```nix
+# modules/hosts/<host>/entry/<host>.nix
+settings.core.hardware = {
+  gpus = [
+    {
+      manufacturer = "amd";
+      busId = "PCI:5@0:0:0";
+    }
+    {
+      manufacturer = "nvidia";
+      busId = "PCI:1@0:0:0";
+    }
+  ];
+
+  nvidia.primeMode = "offload"; # needs two GPUs, one of them "nvidia"
+};
+```
+
 The order in `gpus` is passed to `services.xserver.videoDrivers`; on laptops,
 listing the integrated GPU alongside NVIDIA keeps the iGPU driver available. Each
 `manufacturer` (`"nvidia"`, `"amd"`, `"intel"`) may appear **at most once**
 (enforced by `hostConflicts`).
-
-### NVIDIA settings
-
-Include `den.aspects.core.hardware.nvidia` in the host aspect (it automatically
-allows unfree `nvidia-x11` and `nvidia-settings`):
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `package` | `"stable"` | Kernel NVIDIA driver channel (`stable`, `production`, `latest`, `beta`, `new_feature`, `vulkan_beta` — filtered to channels available on the active kernel). |
-| `open` | `true` | Use NVIDIA open kernel modules (required for Turing/GTX 16xx/RTX 20xx+; set `false` for Maxwell/Pascal/Volta). |
-| `primeMode` | `null` | `"offload"`, `"sync"`, `"reverseSync"`, or `null`. Read-only (`null`) unless `gpus` declares at least two GPUs including `"nvidia"`. |
 
 ### PRIME modes and constraints
 
@@ -105,41 +110,6 @@ allows unfree `nvidia-x11` and `nvidia-settings`):
   - Set `settings.core.hardware.wireless-iwd.networkConfiguration = false` when
     another client (such as a static `dhcpcd` stanza) manages interface IPs and
     DNS instead of `iwd`'s built-in DHCP client (`EnableNetworkConfiguration`).
-
-## Example
-
-```nix
-# modules/hosts/<host>/aspect/hardware.nix
-includes = [
-  den.aspects.core.hardware.nvidia
-  den.aspects.core.hardware.network
-  den.aspects.core.hardware.wireless-iwd
-  den.aspects.core.hardware.bluetooth
-  den.aspects.core.hardware.audio
-  den.aspects.core.hardware.battery
-];
-
-# modules/hosts/<host>/entry/<host>.nix
-settings.core.hardware = {
-  deviceType = "laptop";
-
-  gpus = [
-    {
-      manufacturer = "nvidia";
-      busId = "PCI:1@0:0:0";
-    }
-    {
-      manufacturer = "amd";
-      busId = "PCI:5@0:0:0";
-    }
-  ];
-
-  nvidia = {
-    primeMode = "offload";
-    package = "latest";
-  };
-};
-```
 
 ## Caveats
 

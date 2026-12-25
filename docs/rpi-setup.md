@@ -32,6 +32,7 @@ Substitute the actual name for your Raspberry Pi host in every command below.
 
 Include `den.aspects.dev.emulate-aarch64` aspect on the build/install host. It has all the patches
 which may be needed during chroot operations (like `nixos-enter` or `nixos-install`) and aarch64 emulation in general.
+Keep its `chrootSupport` on: without it they fail with a misleading `No such file`.
 
 ### Host aspect and settings
 
@@ -239,7 +240,7 @@ deploy that brings it there (`just rb root@{pi-host} {builder} auto`).
 
 A Pi set up as a server runs Tailscale SSH, so switch it through its `sshd`
 on the LAN (`just rs root@{pi-host}-lan`), not through `root@{pi-host}`. See
-[Deploying to another host](development.md#deploying-to-another-host) for why,
+[Deploying to remote host](development.md#deploying-to-remote-host) for why,
 and for what to check when a remote switch fails.
 
 ## Reinstalling and keeping the data

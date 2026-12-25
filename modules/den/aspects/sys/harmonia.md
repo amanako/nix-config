@@ -11,28 +11,18 @@ them to a third-party cache.
 | `den.aspects.sys.tailscale-exposure.harmonia` | Optional: exposes the cache over the tailnet (includes `sys.harmonia`). |
 | `den.aspects.core.nix.fleet-caches` | Makes a host substitute from the caches other hosts serve. |
 
+After [including it](../../../../docs/using-aspects.md), generate the signing key and make
+the cache reachable, both below.
+
 <!-- toc -->
 
-- [Enabling](#enabling)
 - [Generating the signing key](#generating-the-signing-key)
-- [Cache settings](#cache-settings)
 - [Making it reachable](#making-it-reachable)
 - [Using the cache from clients](#using-the-cache-from-clients)
 - [Garbage collection](#garbage-collection)
 - [Verification](#verification)
 
 <!-- tocstop -->
-
-## Enabling
-
-```nix
-# modules/hosts/<host>/aspect/<host>.nix
-includes = [
-  den.aspects.sys.harmonia
-];
-```
-
-Then set the signing key and make the cache reachable, both below.
 
 ## Generating the signing key
 
@@ -82,27 +72,6 @@ rm /tmp/harmonia-private.pem /tmp/harmonia-public.pem
 If you lose the private key, generate a new pair, set the new `publicKey` and
 rebuild the clients.
 
-## Cache settings
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `sys.harmonia.publicKey` | *(required)* | Public half of the signing key. |
-| `sys.harmonia.endpoint` | `null` | Base URL at which other hosts reach the cache (see below). |
-| `sys.harmonia.listenAddress` | `"127.0.0.1"` | Address to listen on. Any other than loopback also opens the port in the firewall. |
-| `sys.harmonia.listenPort` | `5000` | Port to listen on. |
-| `sys.harmonia.priority` | `5` | Substituter priority advertised in `nix-cache-info`; lower wins. |
-| `sys.harmonia.message` | `null` | Optional `StoreDir` message in `/nix-cache-info`. |
-| `sys.harmonia.gc.enable` | `true` | Run `harmonia-gc` automatically (nixpkgs channel hosts only). |
-| `sys.harmonia.gc.ensureFree` | `null` | Free this much space (e.g. `"20G"` or `"20%"`). |
-| `sys.harmonia.gc.deleteOlderThan` | `null` | Delete profile generations older than this (e.g. `"30d"`). |
-
-The default priority `5` is lower than `cache.nixos.org` (`40`) and the
-project's own cachix (`10`), so clients prefer this cache while still falling
-through to the public caches on a miss.
-
-Harmonia itself serves plain HTTP. Integrity comes from the narinfo signatures;
-HTTPS or a VPN would only add privacy.
-
 ## Making it reachable
 
 By default the cache only listens on the host itself, and no client uses it. Pick
@@ -137,6 +106,11 @@ nix.settings = {
   extra-trusted-public-keys = ["<public key>"];
 };
 ```
+
+The cache advertises priority `5`, ahead of `cache.nixos.org` (`40`), so clients
+try it first and fall through to the public caches on a miss. Harmonia itself serves
+plain HTTP. Integrity comes from the narinfo signatures; HTTPS or a VPN would only add
+privacy.
 
 ## Garbage collection
 

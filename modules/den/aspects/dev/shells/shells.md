@@ -14,34 +14,17 @@ user's login shell.
 
 <!-- toc -->
 
-- [Enabling and settings](#enabling-and-settings)
+- [Choosing shells](#choosing-shells)
 - [Nushell integrations](#nushell-integrations)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
 
-## Enabling and settings
+## Choosing shells
 
-Include `den.aspects.dev.shells` together with the shell aspects you want in
-your user aspect (or include specific shells directly — note `default-shell-setter`
-and `activeShells`/`defaultShell` come from `den.aspects.dev.shells`):
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  den.aspects.dev.shells
-  den.aspects.dev.shells.fish
-  den.aspects.dev.shells.nushell
-];
-
-# modules/users/<user>/entry/<user>.nix
-settings.dev.shells.defaultShell = "fish";
-```
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `activeShells` | *(computed, read-only)* | List of shell names (`"bash"`, `"fish"`, `"nushell"`) actually included by the user. |
-| `defaultShell` | First entry in `activeShells` (or `"bash"`) | Login and default user shell; enum restricted to `activeShells ++ ["bash"]`. |
+Include `den.aspects.dev.shells` together with the shells you want. It provides
+`settings.dev.shells.defaultShell`, the login shell, which defaults to the first shell
+you include.
 
 If you include **no** shell subaspect at all, `dev.shells` automatically
 includes `dev.shells.bash` and sets `defaultShell = "bash"`.

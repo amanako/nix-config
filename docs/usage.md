@@ -9,7 +9,7 @@ It isn't 100% foolproof at the moment so remain cautious.
 - [Making a config](#making-a-config)
 - [Hardware report (recommended)](#hardware-report-recommended)
 - [Build steps](#build-steps)
-- [Settings (`userSettings` / `hostSettings`)](#settings-usersettings--hostsettings)
+- [Using aspects](#using-aspects)
 - [Secure boot setup](#secure-boot-setup)
 
 <!-- tocstop -->
@@ -26,13 +26,8 @@ nix run nixpkgs#git -- clone https://codeberg.org/amanako/nix-config.git && cd n
 nix-shell -p git --run "git clone https://codeberg.org/amanako/nix-config.git" && cd nix-config
 ```
 
-Option `repoRoot` is optional and nullable. Set it on the host, or on a primary
-user to override the host value, when included aspects need to read files from
-the repository.
-
-> While it is possible to read them from environment variables that behaviour is impure therefore avoided)<br>
-
-See [Making a config](#making-a-config).
+Set `repoRoot` on the host, or on a primary user to override the host's value, to where
+this checkout will live when included aspects need to read files from it.
 
 ## Making a config
 
@@ -48,12 +43,12 @@ Duties are split among 2 folders: `entry` and `aspect`(optional), where:
 1. `entry`: must begin with `den.hosts.${architecture}.${hostname}` for hosts and `den.hosts.${architecture}.${hostname}.users.${username}` for users:
    - Is made for den's definition and options which is tasked with actually creating host/user. Where applicable it should be prioritized over `aspect`.
    - Additionally, `userSettings` and `hostSettings` overrides for particular aspects are provided, and they can be specified here by accessing settings.
-2. `aspect`: must begin with `den.aspects.${username}` for users and `den.aspects.${hostname}`:
-   - Main purpose in inclusion of aspects user would like to use.
-   - Is reserved for potential overrides for each of classes or quirks<br>
+2. `aspect`: must begin with `den.aspects.${username}` for users and `den.aspects.${hostname}` for hosts:
+   - Includes the aspects the user or host would like to use, and holds overrides. See
+     [using-aspects.md](using-aspects.md).
 
-Also, den provides direct subaspects which can be used to modularize config by appending a `.` and specifying subaspect of an aspect.
-Take a look at [`hosts`](../modules/hosts) specifying their hardware requirements separately or users to find those and other examples.<br>
+Split a long `aspect` file into direct subaspects by appending a `.` and a name
+(`den.aspects.${hostname}.hardware`), then include them all with `den.aspects.${hostname}._`.<br>
 Moreover, one user can be declared across multiple host and even have different den options per host.
 This explains the structure of attribute set:
 
@@ -69,30 +64,7 @@ For such users I would suggest making multiple files within `entry` folder with 
 Furthermore, all files can be broken into easy-to-follow pieces which is displayed in the examples.<br>
 Some users and hosts are provided as a starting point. Please reference [`users`](../modules/users) and [`hosts`](../modules/hosts).
 
-`user.repoRoot` inherits `host.repoRoot` by default; both are nullable and may stay unset.
-Set the host value (or a primary user's value) when included aspects need to read files from the repository.
-Other must-have options likely have an assertion forcing repo users to make a declaration.
-
-When using impermanence: to persist configuration add directory containing configuration to `persistHost` / `persistUser` quirk, either with:
-
-```
-persistUser.directories = [
-  # Example path - made at $HOME/nix-config
-  "nix-config"
-  # It can be some upper path for example:
-  "Documents"
-  # and then copied as a subfolder
-];
-```
-
-or
-
-```nix
-persistHost.directories = [
-  # Typical nixos configuration path
-  "/etc/nixos"
-];
-```
+Must-have options likely have an assertion forcing repo users to make a declaration.
 
 ## Hardware report (recommended)
 
@@ -161,20 +133,15 @@ just rb
 
 will build host using [nh].
 
-## Settings (`userSettings` / `hostSettings`)
+## Using aspects
 
-Aspects advertise typed options via `userSettings` / `hostSettings`, which den
-auto-generates into the `user.settings` / `host.settings` namespace. See
-[settings.md](settings.md) for the full mechanism, including that declaration is
-**decoupled from consumption** (any aspect can read any `settings.<path>`), and
-how it differs from quirks.
-
-For the Tailscale Serve/Funnel exposure helpers and their settings, see
-[tailscale-exposure.md](tailscale-exposure.md). For claiming ports and when to open the
-firewall, see [networking.md](networking.md).
+[using-aspects.md](using-aspects.md) explains how to include aspects, set their
+settings, override them and opt out.
 
 Cross-aspect guides in `docs/`:
 
+- [settings.md](settings.md) — how settings are generated, for aspect authors.
+- [networking.md](networking.md) — claiming ports and when to open the firewall.
 - [preferences.md](preferences.md) — `user.preferences` (`editor`, `term`, `browser`, `fileManager`, `monofont`, fallbacks).
 - [channels.md](channels.md) — `defaultChannel`, `packageChannels`, and `userPackageChannels`.
 - [disks.md](disks.md) and [impermanence.md](impermanence.md) — declarative disko layouts, LUKS, and rolling btrfs roots.

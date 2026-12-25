@@ -1,33 +1,20 @@
 # Limine bootloader
 
-[Limine] is the UEFI bootloader used by desktop and laptop hosts.
+[Limine] is a UEFI bootloader. The aspect keeps the last 10 generations, so that `/boot`
+doesn't fill up.
 
 | Aspect | Purpose |
 |---|---|
-| `den.aspects.core.boot.limine` | UEFI Limine bootloader, styling, `maxGenerations = 10`, wallpaper support. |
+| `den.aspects.core.boot.limine` | The bootloader itself, with wallpaper support. |
 | `den.aspects.core.boot.limine.with-secure-boot` | Adds Secure Boot signing via `sbctl` (includes `core.boot.limine`). |
 
 <!-- toc -->
 
-- [Enabling](#enabling)
 - [Wallpapers](#wallpapers)
 - [Secure Boot and existing installations](#secure-boot-and-existing-installations)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
-
-## Enabling
-
-```nix
-# modules/hosts/<host>/aspect/<host>.nix
-includes = [
-  den.aspects.core.boot.limine
-];
-```
-
-The aspect configures UEFI boot (`efiSupport = true`, `canTouchEfiVariables = true`),
-caps generations to `10` to avoid filling `/boot`, enables `panicOnChecksumMismatch`,
-and disables Stylix's `limine` target so Limine keeps its own theme.
 
 ## Wallpapers
 

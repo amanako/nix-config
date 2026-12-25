@@ -7,28 +7,16 @@ Lua configuration out-of-store so edits apply immediately without rebuilding.
 
 <!-- toc -->
 
-- [Enabling and requirements](#enabling-and-requirements)
+- [Requirements](#requirements)
 - [Managing Lua plugins (`lazy.nvim`)](#managing-lua-plugins-lazynvim)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
 
-## Enabling and requirements
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  den.aspects.dev.editors.neovim
-];
-```
+## Requirements
 
 - **`user.repoRoot` must be set.** The aspect links `~/.config/nvim` using
   `mkOutOfStoreSymlink` to `${user.repoRoot}/modules/den/aspects/dev/editors/neovim/nvim`.
-- **`defaultEditor`** is enabled automatically when `user.preferences.editor == "nvim"`.
-- **Included tooling:** `lazy-nvim`, `nvim-treesitter.withAllGrammars`, `wget`,
-  `fd`, `tree-sitter`, `wl-clipboard`, `luacheck`, `libclang`, `prettier`,
-  `stylua`, `nixfmt`, `chafa`, and `cargo`, plus `LIBRARY_PATH` /
-  `PKG_CONFIG_PATH` wrapper args for native builds.
 
 ## Managing Lua plugins (`lazy.nvim`)
 

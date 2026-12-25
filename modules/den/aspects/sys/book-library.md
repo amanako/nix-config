@@ -23,7 +23,6 @@ directions:
 - [Syncthing clients](#syncthing-clients)
 - [Pairing through the web UI](#pairing-through-the-web-ui)
 - [Reaching the web UIs](#reaching-the-web-uis)
-- [Example](#example)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
@@ -48,17 +47,6 @@ free for loose documents that are synced but not indexed by Calibre.
 
 ## Calibre-Web
 
-```nix
-includes = [
-  den.aspects.sys.calibre-web
-];
-
-settings.sys.calibre-web = {
-  listenPort = 8083;      # default
-  enableUploads = true;   # default
-};
-```
-
 `sys.calibre-web` includes `sys.book-library`, listens on `127.0.0.1:8083`,
 uses `<path>/calibre` as its Calibre library, and adds the `calibre-web` user to
 the `books` group. A oneshot service creates an empty `metadata.db` on first
@@ -69,12 +57,6 @@ It is only reachable on the host itself until you
 [make it reachable](#reaching-the-web-uis).
 
 ## Syncthing hub
-
-```nix
-includes = [
-  den.aspects.sys.syncthing.book-serve
-];
-```
 
 The hub enables the system Syncthing service, opens its default ports, persists
 `/var/lib/syncthing`, and adds the `syncthing` user to `books`. It deliberately
@@ -91,15 +73,7 @@ devices on every activation.
 
 ## Syncthing clients
 
-The client is a **user** aspect:
-
-```nix
-includes = [
-  den.aspects.sys.syncthing-client
-];
-
-settings.sys.syncthing-client.syncPath = "Books"; # default
-```
+The client, `sys.syncthing-client`, is a **user** aspect.
 
 `syncPath` is relative to the home directory and is where the shared library
 should land (`~/Books` by default). The aspect enables the Home Manager
@@ -152,29 +126,6 @@ Pick one for each:
 - **Over the tailnet:** include `den.aspects.sys.tailscale-exposure.calibre-web`
   (port `8444`) or `den.aspects.sys.tailscale-exposure.syncthing` (port `8445`). See
   [tailscale-exposure.md](../../../../docs/tailscale-exposure.md).
-
-## Example
-
-Server:
-
-```nix
-includes = [
-  den.aspects.sys.calibre-web
-  den.aspects.sys.syncthing.book-serve
-];
-
-settings.sys.book-library.path = "/srv/library";
-```
-
-Client:
-
-```nix
-includes = [
-  den.aspects.sys.syncthing-client
-];
-
-settings.sys.syncthing-client.syncPath = "Books";
-```
 
 ## Caveats
 

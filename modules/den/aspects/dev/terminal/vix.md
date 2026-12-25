@@ -4,35 +4,6 @@
 flake input), persists `~/.vix` (hooks, jobs, config), and optionally runs the
 `vixd` user daemon service.
 
-<!-- toc -->
-
-- [Enabling and settings](#enabling-and-settings)
-- [Provider API keys](#provider-api-keys)
-- [Caveats](#caveats)
-
-<!-- tocstop -->
-
-## Enabling and settings
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  den.aspects.dev.terminal.vix
-];
-```
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `runDaemonService` | `true` | Run `vixd` as a systemd user service (`After = ["graphical-session.target"]`). |
-
-```nix
-# Disable the background daemon if you manage vixd manually:
-settings.dev.terminal.vix.runDaemonService = false;
-```
-
-`vixd.service` sets `VIX_NO_MISSION_CONTROL=1` so it does not automatically open
-the web UI on startup.
-
 ## Provider API keys
 
 Either configure them in `~/.vix/`, or keep them in sops and hand them to the

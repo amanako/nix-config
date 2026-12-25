@@ -28,10 +28,9 @@ Most of the logic lives under `modules/den/aspects/core/impermanence/`.
 [impermanence] module and declares the persistent subvolume. It exposes two
 host settings:
 
-| Setting | Default | Purpose |
-|---|---|---|
-| `core.impermanence.persistenceDir` | `/nix/persist/system` | btrfs subvolume (and mountpoint) holding persistent state. |
-| `core.impermanence.mountHomeDir` | `true` when the host has at least one user | Mount `/home` as a persistent subvolume. |
+- `core.impermanence.persistenceDir`: the btrfs subvolume and mountpoint holding
+  persistent state.
+- `core.impermanence.mountHomeDir`: whether `/home` is kept as a whole (below).
 
 The aspect also seeds a small set of paths that must survive reboots even on an
 otherwise ephemeral system (`/var/lib/nixos`, sudo lecture timestamps, systemd
@@ -198,18 +197,11 @@ includes = [
 ];
 ```
 
-| Setting | Default | Purpose |
-|---|---|---|
-| `minKeep` | `3` | Newest archives that are never deleted. |
-| `maxKeep` | `10` | Delete archives beyond this count. `null` disables the count bound. |
-| `deleteOlderThanDays` | `7` | Delete archives older than this, even among the newest `maxKeep`. `null` disables the age bound. |
-| `calendar` | `weekly` | systemd `OnCalendar` expression for the timer. |
-| `onBootDelay` | `30min` | Also run this long after boot (`null` disables the post-boot run). |
-
-The newest `minKeep` archives always survive; the count and age rules then
-apply to the rest. The timer is persistent, so a machine that was off during a
-scheduled run prunes at the next opportunity. Pruning runs inside the persist
-subvolume, so it does not need to mount the raw device.
+The newest `minKeep` archives always survive. Of the rest, those beyond `maxKeep` or
+older than `deleteOlderThanDays` are deleted; `null` turns either rule off. The timer is
+persistent, so a machine that was off during a scheduled run prunes at the next
+opportunity. Pruning runs inside the persist subvolume, so it does not need to mount the
+raw device.
 
 `prune-old-roots` only prunes what the rolling-root service created; it does
 **not** enable rolling by itself.

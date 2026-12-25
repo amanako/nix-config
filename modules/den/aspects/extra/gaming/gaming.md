@@ -10,27 +10,20 @@
 
 <!-- toc -->
 
-- [Enabling](#enabling)
+- [Where to include them](#where-to-include-them)
 - [Unfree packages and Chaotic-Nyx interactions](#unfree-packages-and-chaotic-nyx-interactions)
-- [Lutris & Gamescope upscaling](#lutris--gamescope-upscaling)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
 
-## Enabling
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  den.aspects.extra.gaming.steam
-  den.aspects.extra.gaming.lutris.gamescope
-  den.aspects.extra.gaming.optimizations
-];
-```
+## Where to include them
 
 Include them on the user: what the host needs (`programs.steam`, GameMode,
 PipeWire settings) reaches it through `provides.to-hosts`, while persistence and
 the Lutris package are per user and wouldn't reach users from a host.
+
+For upscaling, per-game Lutris settings and checking GameMode, see
+[lutris/gamescope-upscaling.md](lutris/gamescope-upscaling.md).
 
 ## Unfree packages and Chaotic-Nyx interactions
 
@@ -44,19 +37,6 @@ the Lutris package are per user and wouldn't reach users from a host.
   Steam's `extraCompatPackages` from `proton-ge-bin` to
   `proton-cachyos-bin_edge` (and Lutris's gamescope wrapper uses
   `gamescope_git` when present).
-
-## Lutris & Gamescope upscaling
-
-`extra.gaming.lutris.gamescope` exposes `user.settings.extra.gaming.lutris.gamescope.upscale`:
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `fsrSharpness` | `2` | FSR sharpness (`0` sharpest to `20` softest). |
-| `extraFlags` | `[]` | Extra flags prepended before the game command (e.g. `["--x11"]`). |
-
-For per-game Lutris UI configuration, `CAP_SYS_NICE` behavior in bubblewrap
-sandboxes, and GameMode verification, see
-[lutris/gamescope-upscaling.md](lutris/gamescope-upscaling.md).
 
 ## Caveats
 

@@ -11,9 +11,7 @@ Its settings come from the `base-settings` subaspect, included automatically.
 
 <!-- toc -->
 
-- [Enabling](#enabling)
-- [Host settings](#host-settings)
-- [User theme override](#user-theme-override)
+- [Choosing a theme](#choosing-a-theme)
 - [Fonts and opacity](#fonts-and-opacity)
 - [Opting out per user](#opting-out-per-user)
 - [Customising through the quirks](#customising-through-the-quirks)
@@ -21,93 +19,43 @@ Its settings come from the `base-settings` subaspect, included automatically.
 
 <!-- tocstop -->
 
-## Enabling
+## Choosing a theme
 
-```nix
-# modules/hosts/<host>/aspect/<host>.nix
-includes = [
-  den.aspects.extra.stylix
-];
+`settings.extra.stylix.base-settings.theme` is a scheme from
+`pkgs.base16-schemes`. Set in the host's entry it themes the system and all users; set in
+a user's entry it applies to that user only. List the names with:
+
+```bash
+ls $(nix build --no-link --print-out-paths nixpkgs#base16-schemes)/share/themes
 ```
 
-This imports the Stylix NixOS module, applies `stylixNixOSSettings` with
-`enable = true` and `autoEnable = true`, and delivers the aspect to the host's
-users. Users with a graphical session (Niri, a bar, an editor) get the matching
-Home Manager targets enabled automatically.
-
-## Host settings
-
-All settings are under `host.settings.extra.stylix.base-settings`:
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `theme` | `"gruvbox-material-dark-soft"` | Base16 scheme slug from `pkgs.base16-schemes`. |
-| `icons.package` | `pkgs: pkgs.papirus-icon-theme` | Function taking `pkgs` and returning the icon package. |
-| `icons.dark` | `"Papirus-Dark"` | Dark icon theme name. |
-| `icons.light` | `"Papirus-Light"` | Light icon theme name. |
-
-```nix
-settings.extra.stylix.base-settings = {
-  theme = "catppuccin-mocha";
-
-  icons = {
-    package = pkgs: pkgs.numix-icon-theme;
-    dark = "Numix";
-    light = "Numix";
-  };
-};
-```
-
-`theme` is resolved to `<pkgs.base16-schemes>/share/themes/<theme>.yaml`. The
-scheme file's `variant` field (`light` or `dark`) is read at evaluation time and
+The scheme file's `variant` field (`light` or `dark`) is read at evaluation time and
 used as Stylix's `polarity`, so light schemes get light polarity without a
 separate setting.
 
 The host aspect also fixes the serif font to the sans-serif font and hardcodes
 `Inter` for sans-serif, `Twemoji` for emoji, and a set of window opacities
-(applications `0.87`, desktop `0.85`, popups `0.86`, terminal `0.85`). Override
+(applications `0.87`, desktop `0.85`, popups `0.86`, terminal `0.85`). Change
 those through `stylixNixOSSettings` if needed (see below).
-
-## User theme override
-
-Each user's scheme defaults to the host theme. Set a per-user scheme under
-`user.settings.extra.stylix.base-settings`:
-
-```nix
-den.hosts.x86_64-linux.<host>.users.<user> = {
-  settings.extra.stylix.base-settings.theme = "catppuccin-latte";
-};
-```
-
-`null` (the default) means "follow the host". A non-null value overrides
-`base16Scheme` and `polarity` in that user's Home Manager Stylix configuration
-only; the system theme stays as the host configured it.
 
 ## Fonts and opacity
 
-The monospace font comes from `user.preferences.monofont`:
-
-```nix
-preferences.monofont = {
-  package = "nerd-fonts.victor-mono"; # nixpkgs attribute path
-  name = "VictorMono Nerd Font";     # family name reported by fontconfig
-};
-```
-
-`stylix.base-settings` resolves the package with
-`lib.attrByPath (lib.splitString "." monofont.package) null pkgs` and sets
-`stylix.fonts.monospace`. There is no separate font option on the Stylix aspects;
-change the preference instead so every consumer (terminal, editor, bar) stays
-consistent.
+The monospace font is `user.preferences.monofont` (see
+[preferences.md](../../../../../docs/preferences.md)); change it there so that terminal,
+editor and bar stay consistent.
 
 Sans-serif and emoji fonts, icon themes, and opacities are host-wide. To change
-them, contribute to the `stylixNixOSSettings` quirk from an aspect:
+them, contribute to the `stylixNixOSSettings` quirk from an aspect. `lib.mkForce` is needed to
+replace the aspect's own values:
 
 ```nix
 den.aspects.<host>.style-opacity = {
-  stylixNixOSSettings = {
-    opacity.terminal = 0.95;
-    fonts.sansSerif.name = "Atkinson Hyperlegible Next";
+  stylixNixOSSettings = {pkgs, lib, ...}: {
+    opacity.terminal = lib.mkForce 0.95;
+    fonts.sansSerif = lib.mkForce {
+      package = pkgs.atkinson-hyperlegible-next;
+      name = "Atkinson Hyperlegible Next";
+    };
   };
 };
 ```

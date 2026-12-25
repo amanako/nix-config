@@ -16,7 +16,6 @@ The monitoring stack is three aspects, plus an optional exposure:
 - [Grafana](#grafana)
 - [Creating the secrets](#creating-the-secrets)
 - [Reaching Grafana](#reaching-grafana)
-- [Example](#example)
 - [Verification](#verification)
 
 <!-- tocstop -->
@@ -24,13 +23,7 @@ The monitoring stack is three aspects, plus an optional exposure:
 ## Collecting metrics
 
 Currently available is node-exporter which scans the system thoroughly with general stats like RAM, CPU usage, memory but goes far beyond that.
-Include `sys.prometheus.node-exporter` on every host whose metrics you want:
-
-```nix
-includes = [
-  den.aspects.sys.prometheus.node-exporter
-];
-```
+Include `sys.prometheus.node-exporter` on every host whose metrics you want.
 
 The exporter's port (`9100`) is opened in the firewall only when a collector has to
 come in from outside: not for the host scraping itself, nor when both hosts include
@@ -39,21 +32,8 @@ resolve on your network (MagicDNS does that on a tailnet).
 
 ## Prometheus
 
-Retention period can be configured.
-
-```nix
-settings.sys.prometheus = {
-  retentionTime = "30d"; # default "14d"
-};
-```
-
-Include prometheus for the host(s), which will collect data from all the hosts with `node-exporter` aspect included.
-
-```nix
-includes = [
-  den.aspects.sys.prometheus
-];
-```
+Include `sys.prometheus` on the host(s) collecting data from all hosts with
+`node-exporter`. It:
 
 - enables Prometheus on `127.0.0.1:9090` by default;
 - scrapes every target in a single `node` job every `15s`;
@@ -113,25 +93,6 @@ By default it is only reachable on the collector itself. Pick one:
   serves it at `https://<host>.<tailnet>`, and set
   `settings.security.tailscale.tailnet`. See
   [tailscale-exposure.md](../../../../docs/tailscale-exposure.md).
-
-## Example
-
-A host acts as the collector:
-
-```nix
-includes = [
-  den.aspects.sys.prometheus.node-exporter
-  den.aspects.sys.grafana
-];
-```
-
-Every other host only needs:
-
-```nix
-includes = [
-  den.aspects.sys.prometheus.node-exporter
-];
-```
 
 ## Verification
 

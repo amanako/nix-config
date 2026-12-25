@@ -2,7 +2,8 @@
   den.aspects.dev.emulate-aarch64 = {
     description = ''
       Emulate aarch64-linux binaries via binfmt_misc, so a host can build
-      aarch64 packages and enter aarch64 chroots.
+      aarch64 packages and enter aarch64 chroots. Slow for large builds, where
+      a native ARM host or remote builder is preferable.
     '';
 
     hostSettings = {

@@ -9,8 +9,7 @@ containers, and spaces through quirks.
 |---|---|
 | `zen-browser.full` | Aggregator for `zen-browser._` plus `zen-browser.search._`. |
 | `zen-browser.entry` | Imports the matching `zen-browser-flake` home module, sets default browser / Niri startup / Stylix target, and persists the profile. |
-| `zen-browser.profileSettingsCollector` | Folds `zenProfileSettings` quirk fragments into `programs.zen-browser.profiles.<profileName>`. |
-| `zen-browser.searchEnginesCollector` | Folds `zenSearchEngines` quirk fragments into `search.engines` with Papirus icons. |
+| `zen-browser.profileSettingsCollector` | Folds the `zenProfileSettings` and `zenSearchEngines` quirks into the profile. |
 | `zen-browser.search.{search,nix,wikis,dictionaries}` | Prebuilt search engine collections (`@np`, `@nx`, `@ng`, etc.). |
 | `zen-browser.extensions` | Installs extensions from `firefox-addons` (uBlock Origin, Dark Reader, Proton Pass, Vimium C, Addy.io) and pre-configures uBlock/Dark Reader. |
 | `zen-browser.policies` | Enterprise privacy/telemetry policies (`NoDefaultBookmarks = true`, tracking protection, EME). |
@@ -20,32 +19,13 @@ containers, and spaces through quirks.
 
 <!-- toc -->
 
-- [Enabling and profile settings](#enabling-and-profile-settings)
 - [Selecting the Zen variant via `user.preferences.browser`](#selecting-the-zen-variant-via-userpreferencesbrowser)
 - [Customizing via quirks (`zenProfileSettings` and `zenSearchEngines`)](#customizing-via-quirks-zenprofilesettings-and-zensearchengines)
   * [Containers, spaces, and `about:config`](#containers-spaces-and-aboutconfig)
   * [Custom search engines](#custom-search-engines)
-- [Persistence](#persistence)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
-
-## Enabling and profile settings
-
-```nix
-# modules/users/<user>/aspect/<user>.nix
-includes = [
-  zen-browser.full
-];
-
-# modules/users/<user>/entry/<user>.nix
-settings.zen-browser.profileSettingsCollector.profileName = "warrior"; # defaults to user.userName
-```
-
-Note that `zen-browser.full` also includes `zen-browser.containers.example` and
-`zen-browser.spaces.examples` via `zen-browser._`; if you define your own
-containers/spaces, include only the specific `zen-browser.*` aspects you want instead of `zen-browser.full`
-to avoid merging the example containers/spaces.
 
 ## Selecting the Zen variant via `user.preferences.browser`
 
@@ -105,10 +85,6 @@ den.aspects.<user>.search-engines = {
   };
 };
 ```
-
-## Persistence
-
-`zen-browser.entry` persists `.config/zen/${user.userName}` via `persistUser`.
 
 ## Caveats
 

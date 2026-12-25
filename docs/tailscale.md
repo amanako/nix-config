@@ -11,9 +11,19 @@ build on it:
 | `den.aspects.security.tailscale.authkey-sops` | Non-interactive login with a sops-encrypted auth key. |
 | `den.aspects.sys.tailscale-exposure.*` | Serve/Funnel a local service (see [tailscale-exposure.md](tailscale-exposure.md)). |
 
+Include one of them ([how](using-aspects.md)); all others pull in `security.tailscale`.
+
+The base aspect enables the service, opens the firewall, and persists
+`/var/lib/tailscale`. The node keeps its identity across reboots; if the key
+stored there is no longer accepted, you must log in again.
+
+Set `settings.security.tailscale.tailnet` to the tailnet's DNS name
+(`tail000000.ts.net`), which Tailscale assigns: the admin console shows it under DNS.
+Exposures that tell their service its URL need it. If the machine has another name
+on the tailnet than its host name, set `domain` as well.
+
 <!-- toc -->
 
-- [Enabling](#enabling)
 - [Authentication](#authentication)
   * [Manual login](#manual-login)
   * [Auth key via sops](#auth-key-via-sops)
@@ -25,32 +35,6 @@ build on it:
 - [Caveats](#caveats)
 
 <!-- tocstop -->
-
-## Enabling
-
-```nix
-# modules/hosts/<host>/aspect/<host>.nix
-includes = [
-  den.aspects.security.tailscale.authkey-sops
-];
-```
-
-`authkey-sops` includes the base aspect. Use `security.tailscale` alone if you
-prefer to log in interactively. Including any
-`sys.tailscale-exposure.*` aspect also pulls in `security.tailscale`.
-
-The base aspect enables the service, opens the firewall, and persists
-`/var/lib/tailscale`. The node keeps its identity across reboots; if the key
-stored there is no longer accepted, you must log in again.
-
-Host settings live at `host.settings.security.tailscale`:
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `exitNode` | `null` | Route this host's traffic through another tailnet node. |
-| `advertiseRoutes` | `[]` | Subnets this **server** advertises to the tailnet. |
-| `tailnet` | `null` | The tailnet's DNS name (`tail000000.ts.net`), shown in the admin console under DNS. Needed by exposures that tell their service its URL. |
-| `domain` | `<hostName>.<tailnet>` | This host's MagicDNS name. Set it only when the machine has another name on the tailnet. |
 
 ## Authentication
 

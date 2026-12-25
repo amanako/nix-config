@@ -10,6 +10,7 @@
     description = ''
       Gc = garbage collection.
       Periodical removal of outdated files in order to preserve disk space.
+      `core.nix.nh` already cleans up weekly, so pick one of the two.
     '';
 
     nixos.nix.gc = gc;

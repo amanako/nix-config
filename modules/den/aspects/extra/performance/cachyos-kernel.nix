@@ -64,7 +64,7 @@ in {
         type = types.enum uarchs;
         default = "generic";
         example = "zen4";
-        description = "CPU microarchitecture optimization target.";
+        description = "CPU microarchitecture optimization target. A kernel built for more than the CPU supports doesn't boot.";
       };
     };
 

@@ -9,6 +9,10 @@ reserved keys (the gist uses a single `settings` key on host) and an extra
 inclusion-pruning layer (`prune`) so only included aspects
 surface settings and inclusion of namespace aspects.
 
+To set the settings of an existing aspect, see
+[using-aspects.md](using-aspects.md#finding-and-setting-its-settings). This page is for
+writing aspects.
+
 <!-- toc -->
 
 - [What `userSettings` / `hostSettings` are](#what-usersettings--hostsettings-are)
