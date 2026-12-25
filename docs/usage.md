@@ -142,6 +142,7 @@ Cross-aspect guides in `docs/`:
 
 - [settings.md](settings.md) — how settings are generated, for aspect authors.
 - [networking.md](networking.md) — claiming ports and when to open the firewall.
+- [first-logins.md](first-logins.md) — passwords and other first steps in each service.
 - [preferences.md](preferences.md) — `user.preferences` (`editor`, `term`, `browser`, `fileManager`, `monofont`, fallbacks).
 - [channels.md](channels.md) — `defaultChannel`, `packageChannels`, and `userPackageChannels`.
 - [disks.md](disks.md) and [impermanence.md](impermanence.md) — declarative disko layouts, LUKS, and rolling btrfs roots.

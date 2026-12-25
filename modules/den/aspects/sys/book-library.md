@@ -88,20 +88,23 @@ impermanent host, a path outside the persisted set disappears at reboot.
 
 ## Pairing through the web UI
 
-On the hub:
+Every machine running Syncthing has its own web UI, showing only itself and the devices it was
+paired with. Devices are machines, not Linux users or hosts of this flake, so a new hub and client
+don't know each other yet. Open both:
 
-1. Open the Syncthing web UI, e.g. at `http://127.0.0.1:8384` after
-   `ssh -L 8384:127.0.0.1:8384 <host>` (see [below](#reaching-the-web-uis) for
-   other ways).
-2. Add the client's device ID.
-3. Share the library folder. The folder path must be
-   `settings.sys.book-library.path` (for example `/srv/library`).
+- the hub's, e.g. at `http://127.0.0.1:9999` after `ssh -L 9999:127.0.0.1:8384 <host>`
+  (see [below](#reaching-the-web-uis) for other ways);
+- the client's, at `http://127.0.0.1:8384` on the client itself.
 
-On the client:
+Then:
 
-1. Open its Syncthing web UI.
-2. Accept the shared folder.
-3. Set the folder path to the configured `syncPath` (`~/Books` by default).
+1. On the client, copy its ID from **Actions → Show ID**.
+2. On the hub, choose **Add Remote Device** and paste it.
+3. On the client, accept the hub when it asks to connect.
+4. On the hub, add a folder with `settings.sys.book-library.path` (for example `/srv/library`)
+   as its path, and tick the client under **Sharing**.
+5. On the client, accept the folder and set its path to the configured `syncPath`
+   (`~/Books` by default).
 
 Both sides must use the same folder ID; it is created by the hub when the
 folder is first shared. Because `overrideDevices`/`overrideFolders` are off, the
@@ -118,7 +121,7 @@ Both listen on `127.0.0.1` by default:
 
 Pick one for each:
 
-- **Through SSH:** `ssh -L <port>:127.0.0.1:<port> <host>`. Enough for Syncthing,
+- **Through SSH:** `ssh -L 9999:127.0.0.1:<port> <host>`, then open `http://127.0.0.1:9999`. Enough for Syncthing,
   which you rarely open.
 - **Directly on the LAN:** set `listenAddress = "0.0.0.0"`, which also opens the
   port in the firewall. It is plain HTTP, and the Syncthing web UI has no password
@@ -126,6 +129,10 @@ Pick one for each:
 - **Over the tailnet:** include `den.aspects.sys.tailscale-exposure.calibre-web`
   (port `8444`) or `den.aspects.sys.tailscale-exposure.syncthing` (port `8445`). See
   [tailscale-exposure.md](../../../../docs/tailscale-exposure.md).
+
+Before anything but SSH, go through [first-logins.md](../../../../docs/first-logins.md):
+Calibre-Web starts with a known password, and Syncthing without one. Syncthing also rejects
+its tailnet name until you allow it there.
 
 ## Caveats
 

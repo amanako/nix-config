@@ -67,7 +67,8 @@ clear of the host's own address and of other static ones.
 
 ## Reaching the web UI
 
-By default it is only reachable on the host itself. Pick one:
+By default it is only reachable on the host itself, and it has no password. Before exposing
+it, [set one](first-logins.md#pi-hole). Then pick one:
 
 - **Directly on the LAN:** `settings.security.pi-hole.webAddress = "0.0.0.0";`,
   then `http://<host>:<webPort>`. It is plain HTTP.
