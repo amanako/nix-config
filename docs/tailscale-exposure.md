@@ -38,13 +38,17 @@ Include the exposure in the host aspect:
 den.aspects.sys.tailscale-exposure.<exposure-name>
 ```
 
-Then configure the services you care about in the host entry:
+Exposures that tell their service its URL (Grafana, Pi-hole, Forgejo) need the
+tailnet's DNS name, which Tailscale assigns. Set it once on the host:
 
 ```nix
-settings.sys.tailscale-exposure.<exposure-name> = {
-  domain = "host.tail000000.ts.net";
-};
+settings.security.tailscale.tailnet = "tail000000.ts.net";
 ```
+
+Every exposure on a host is served at the host's MagicDNS name, so there is no
+domain per exposure. `security.tailscale.domain` derives it as
+`<hostName>.<tailnet>`; set it instead when the machine has another name on the
+tailnet.
 
 The `outwardPort` setting of each exposure defaults to the value declared by its
 aspect and can be overridden the same way:
@@ -95,11 +99,13 @@ except where an aspect pins `serviceName` for backwards compatibility.
 | `hostSettings` | Additional options under `host.settings.sys.tailscale-exposure.<name>` (attrset or `{host, ...}: ...`). Merged with the auto-generated `mode`/`outwardPort`. |
 | `hostConflicts` | Conflict declarations folded into the repo's conflict collectors. |
 | `timeout` | `systemd.serviceConfig.TimeoutStartSec`, default `30s`. |
-| `extraNixos` | `{host, config, cfg, ep}: ...` fragment merged into the NixOS config. |
+| `extraNixos` | `{host, config, cfg, ep, domain, url}: ...` fragment merged into the NixOS config. |
 
-`extraNixos` receives the resolved host settings as `cfg`, so service-specific
-wiring (Forgejo's `ROOT_URL`, Pi-hole's `hostName`)
-stays next to the exposure definition.
+`extraNixos` receives the resolved host settings as `cfg`, the host's MagicDNS
+name as `domain` and the exposure's `https://domain[:port]/` as `url`, so
+service-specific wiring (Forgejo's `ROOT_URL`, Pi-hole's `hostName`) stays next
+to the exposure definition. Reading `domain` or `url` fails with a message
+naming `security.tailscale.tailnet` when it isn't set.
 
 ## Port uniqueness validation
 

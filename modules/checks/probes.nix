@@ -58,9 +58,9 @@
 
     tailscale-forgejo = {
       host = [den.aspects.sys.tailscale-exposure.forgejo];
-      hostSettings.sys = {
-        forgejo.user = "git";
-        tailscale-exposure.forgejo.domain = "git.example.org";
+      hostSettings = {
+        sys.forgejo.user = "git";
+        security.tailscale.tailnet = "tail000000.ts.net";
       };
     };
 

@@ -31,14 +31,7 @@
     ];
 
     hostSettings = {host, ...}:
-      {
-        domain = lib.mkOption {
-          type = lib.types.str;
-          example = "host.tail000000.ts.net";
-          description = "Tailscale domain name";
-        };
-      }
-      // lib.optionalAttrs (host.settings.core.hardware.deviceType == "server") {
+      lib.optionalAttrs (host.settings.core.hardware.deviceType == "server") {
         sshPort = lib.mkOption {
           type =
             (lib.types.addCheck lib.types.port (p: p != 22))
@@ -57,9 +50,10 @@
     extraNixos = {
       host,
       cfg,
+      domain,
+      url,
       ...
     }: let
-      portSuffix = lib.optionalString (cfg.outwardPort != 443) ":${toString cfg.outwardPort}";
       isServer = host.settings.core.hardware.deviceType == "server";
     in
       lib.recursiveUpdate
@@ -73,8 +67,8 @@
           };
 
           server = {
-            DOMAIN = cfg.domain;
-            ROOT_URL = "https://${cfg.domain}${portSuffix}/";
+            DOMAIN = domain;
+            ROOT_URL = url;
           };
         };
       }

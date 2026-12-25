@@ -172,6 +172,17 @@
           then "Funnel"
           else "Serve";
         ts = lib.getExe' config.services.tailscale.package "tailscale";
+
+        # Every exposure on a host is served at the host's MagicDNS name. Only
+        # read when an exposure needs it, so it fails there and not elsewhere.
+        domain =
+          host.settings.security.tailscale.domain
+          |> lib.defaultTo (throw ''
+            sys.tailscale-exposure.${name}: ${host.name} needs its tailnet
+            domain. Set `security.tailscale.tailnet` (the tailnet's DNS name,
+            such as tail000000.ts.net) on it.
+          '');
+        url = "https://${domain}${lib.optionalString (ep.port != 443) ":${toString ep.port}"}/";
       in
         lib.mkMerge [
           {
@@ -208,7 +219,7 @@
               };
             };
           }
-          (resolveArg extraNixos {inherit host config cfg ep;})
+          (resolveArg extraNixos {inherit host config cfg ep domain url;})
         ];
     };
   };

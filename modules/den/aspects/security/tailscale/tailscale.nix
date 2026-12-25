@@ -12,7 +12,10 @@ in {
   den.aspects.security.tailscale = {
     description = "The easiest, most secure way to use WireGuard and 2FA.";
 
-    hostSettings = {host, ...}: {
+    hostSettings = {host, ...}: let
+      # One DNS label, as Tailscale writes machine and tailnet names.
+      label = "[a-z0-9]([a-z0-9-]*[a-z0-9])?";
+    in {
       exitNode = let
         isServer = host: (host |> lib.attrByPath ["settings" "core" "hardware" "deviceType"] "") == "server";
         serverHosts =
@@ -37,6 +40,37 @@ in {
             after login, so hostnames resolve once the node is up.
           '';
         };
+
+      tailnet = mkOption {
+        # `tail<hex>` by default, `tailnet-<digits>` on older tailnets, or a
+        # name of words picked in the admin console.
+        type = types.nullOr (types.strMatching "${label}\\.ts\\.net");
+        default = null;
+        example = "tail000000.ts.net";
+        description = ''
+          The tailnet's DNS name, as the Tailscale admin console shows it
+          under DNS. Tailscale assigns it, so it can't be derived. Needed by
+          exposures that tell their service its URL (`domain`).
+        '';
+      };
+
+      domain = mkOption {
+        type = types.nullOr (types.strMatching "${label}\\.${label}\\.ts\\.net");
+        default = let
+          inherit (host.settings.security.tailscale) tailnet;
+        in
+          if tailnet == null
+          then null
+          else "${host.hostName}.${tailnet}";
+        defaultText = lib.literalExpression ''"''${host.hostName}.''${tailnet}"'';
+        example = "host.tail000000.ts.net";
+        description = ''
+          This host's MagicDNS name, which Tailscale Serve and Funnel answer on
+          and which their certificate covers. Every exposure on the host uses
+          it. Set it when the machine's name on the tailnet differs from its
+          host name (renamed in the admin console, or `--hostname`).
+        '';
+      };
 
       advertiseRoutes = mkOption {
         type = types.listOf types.str;

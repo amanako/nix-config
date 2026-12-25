@@ -42,11 +42,6 @@
         book-library.path = "/srv/library";
 
         harmonia.publicKey = "amanako-self:Wohj/CUvvZZbmUXYuFEeT+Sjnpk/1BolmF6Y3IgykyA=";
-
-        tailscale-exposure = {
-          grafana.domain = "kintoru.tail729600.ts.net";
-          pi-hole.domain = "kintoru.tail729600.ts.net";
-        };
       };
 
       security = {
@@ -62,7 +57,10 @@
           dhcpEnd = "192.168.100.200";
         };
 
-        tailscale.advertiseRoutes = ["192.168.100.0/24"];
+        tailscale = {
+          tailnet = "tail729600.ts.net";
+          advertiseRoutes = ["192.168.100.0/24"];
+        };
 
         ssh = {
           permitRootLogin = "prohibit-password";
