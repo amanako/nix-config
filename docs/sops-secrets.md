@@ -6,6 +6,7 @@
 - [One-time setup](#one-time-setup)
   * [Who can decrypt what](#who-can-decrypt-what)
   * [Changing who has access, and rolling keys](#changing-who-has-access-and-rolling-keys)
+  * [Replacing an age key](#replacing-an-age-key)
 - [Creating a secret (example: OpenRouter API key)](#creating-a-secret-example-openrouter-api-key)
 - [Consuming the secret in Nix](#consuming-the-secret-in-nix)
   * [Den setup](#den-setup)
@@ -74,7 +75,7 @@ an OpenRouter API key as the example.
 
    > *NOTE: Include `den.aspects.security.sops` so the host key is persisted automatically.*
    > *After that run rebuild-switch (`just rs`) to rebuild configuration in place.*
-   > *If bootstrapping an impermanent host on initial install (via `nixos-install`), copy the key under `/mnt<persistenceDir><ageKeyFile>` (see [rpi-setup.md](rpi-setup.md)).*
+   > *If bootstrapping an impermanent host on initial install (via `nixos-install`), copy the key under `/mnt<persistenceDir><ageKeyFile>` (see [new-machine.md](new-machine.md#6-copy-the-keys-and-the-repository)).*
 
 3. Set the public keys in the entries:
 
@@ -113,7 +114,36 @@ file once per recipient, encrypted for them.
 |---|---|
 | Give someone access | Add their public key, then `just secrets-sync`. It re-encrypts the data key for the current recipients; the data key and the secrets stay the same. |
 | Take access away | The same, then also `nix run nixpkgs#sops -- rotate -i <file>`, which makes a new data key. Then replace the secret itself (new token, new password): they could read the old one, and git history still holds it. |
-| Replace a host's or user's age key | Set the new public key and run `just secrets-sync` while the old private key still works. |
+| Replace a host's or user's age key | See [below](#replacing-an-age-key). |
+
+### Replacing an age key
+
+For example to move from a classic key (`age1...`, 62 characters) to a post-quantum one (`age1pq1...`, about
+2000 characters), which `age-keygen` now creates by default. A key file can hold several keys, so nothing becomes
+unreadable in between. Different recipients can use different kinds.
+
+1. Add a new key to the end of the file, and print its public key:
+
+   ```sh
+   # user
+   nix shell nixpkgs#age -c age-keygen >> ~/.config/sops/age/keys.txt
+   nix shell nixpkgs#age -c age-keygen -y ~/.config/sops/age/keys.txt | tail -1
+   # host
+   nix shell nixpkgs#age -c age-keygen | sudo tee -a <ageKeyFile> > /dev/null
+   sudo cat <ageKeyFile> | nix shell nixpkgs#age -c age-keygen -y | tail -1
+   ```
+
+2. Replace the public key in the entry (`sops.agePublicKey` or `security.sops.publicKey`).
+3. Run `just secrets-sync`, then rebuild each host whose secrets changed.
+4. Check that secrets still decrypt, and back up the new key file.
+5. Delete the old `AGE-SECRET-KEY-...` line from the file with an editor. Older generations contain the secrets
+   encrypted for the old key, so keep it as long as you may want to boot one of them.
+
+A host using `sshKeyPaths` has no age key file. Create one, then set `ageKeyFile` instead of `sshKeyPaths`.
+
+> Git history keeps the secrets encrypted for the old key. If that matters, because the old key leaked or because you
+> want post-quantum protection in a public repository, replace the secrets themselves too: a new
+> token or password, and `sops rotate` as in the table above.
 
 ## Creating a secret (example: OpenRouter API key)
 
