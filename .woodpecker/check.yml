@@ -1,7 +1,9 @@
 when:
+  # Lock updates are checked on push, and the pull request shows that result.
   - event: pull_request
+    evaluate: 'not (CI_COMMIT_SOURCE_BRANCH startsWith "flake-lock-update/")'
   - event: push
-    branch: [dev, main]
+    branch: [dev, main, "flake-lock-update/*"]
 
 steps:
   - name: check flake

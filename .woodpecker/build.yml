@@ -1,0 +1,58 @@
+# Start the build of every host on GitHub (.github/workflows/build-and-push-to-cache.yml)
+# once a commit passes the checks. GitHub reports the result back as a status
+# of the commit. Never runs for pull requests, since it uses secrets.
+when:
+  - event: push
+    branch: [dev, main, "flake-lock-update/*"]
+    path:
+      - modules/**
+      - assets/**
+      - flake.nix
+      - flake.lock
+      - .github/workflows/*
+      - .woodpecker/build.yml
+
+depends_on:
+  - check
+  - lint
+
+steps:
+  - name: start-github-build
+    image: alpine/curl:latest
+    environment:
+      GITEA_TOKEN:
+        from_secret: GITEA_TOKEN
+      GITHUB_ACTIONS_TOKEN:
+        from_secret: GITHUB_ACTIONS_TOKEN
+    commands:
+      - apk add --no-cache jq >/dev/null
+      # The mirror has the same owner and name as the repository here.
+      - |
+        github() {
+          curl -sS -H "Authorization: Bearer $${GITHUB_ACTIONS_TOKEN}" \
+            -H "Accept: application/vnd.github+json" "$@"
+        }
+        api="$${GITHUB_API_URL:-https://api.github.com}/repos/${CI_REPO}"
+
+        # The mirror may lag behind.
+        tries=0
+        until [ "$(github -o /dev/null -w '%{http_code}' "$$api/commits/${CI_COMMIT_SHA}")" = 200 ]; do
+          tries=$(($$tries + 1))
+          if [ "$$tries" -ge "$${MIRROR_TRIES:-30}" ]; then
+            echo "${CI_COMMIT_SHA} is not on GitHub. Check the push mirror and GITHUB_ACTIONS_TOKEN (docs/ci.md)."
+            exit 1
+          fi
+          sleep "$${MIRROR_WAIT:-20}"
+        done
+
+        jq -n --arg ref "${CI_COMMIT_BRANCH}" --arg commit "${CI_COMMIT_SHA}" \
+          '{ref: $$ref, inputs: {commit: $$commit}}' \
+          | github -f -X POST "$$api/actions/workflows/build-and-push-to-cache.yml/dispatches" -d @-
+
+        # Shown as running until GitHub replaces it with the result.
+        jq -n --arg url "https://github.com/${CI_REPO}/actions/workflows/build-and-push-to-cache.yml" \
+          '{context: "github/build-hosts", state: "pending", description: "Building every host", target_url: $$url}' \
+          | curl -fsS -o /dev/null -X POST "${CI_FORGE_URL}/api/v1/repos/${CI_REPO}/statuses/${CI_COMMIT_SHA}" \
+            -H "Authorization: token $${GITEA_TOKEN}" \
+            -H "Content-Type: application/json" -d @-
+        echo "Started the build of ${CI_COMMIT_SHA}."

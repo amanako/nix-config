@@ -23,11 +23,21 @@ The repository lives on Codeberg, which pushes every change on to a mirror on Gi
 | | Woodpecker (Codeberg) | GitHub Actions |
 |---|---|---|
 | Files | [`.woodpecker/`](../.woodpecker) | [`.github/workflows/`](../.github/workflows) |
-| Does | Checks, lock file updates, releases | Builds every host and fills the [binary cache](../README.md#binary-cache) |
+| Does | Checks, starting the builds, lock file updates, releases | Builds every host and fills the [binary cache](../README.md#binary-cache) |
 | Runs for pull requests | yes | no |
 
 GitHub is there for its x86 and ARM runners: the checks evaluate the hosts but don't build
 them, so a package that fails to build passes them and only shows up in GitHub's build.
+
+On a push to `dev`, `main` or a lock update branch, everything runs in order:
+
+1. Woodpecker runs `check` and `lint`.
+2. If both pass, its `build` workflow waits for the mirror to have the commit and starts the build on GitHub.
+   It is skipped if nothing changed that affects the hosts.
+3. GitHub reports the result back. It appears on Codeberg as the status `github/build-hosts` of the commit, next to
+   the checks, and links to the build.
+
+Pull requests from other branches only get the checks: starting a build takes a secret.
 
 Never merge or push on GitHub. The next sync overwrites it.
 
@@ -50,6 +60,7 @@ in its settings:
 |---|---|
 | `GITEA_TOKEN` | Codeberg access token that can write the repository, and its issues and pull requests. Pushes the update branches, opens pull requests, creates releases and prunes branches. |
 | `GITHUB_TOKEN` | GitHub token without any permissions. Only raises the rate limit while updating flake inputs. |
+| `GITHUB_ACTIONS_TOKEN` | Fine-grained GitHub token for the mirror only, with read and write access to **Actions** and nothing else. Starts the build. |
 | `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL` | Author of the update commits. |
 | `GIT_SSH_PRIVATE_KEY`, `GIT_SSH_PUBLIC_KEY` | Key signing the update commits. Create one just for this, without a passphrase, and add the public half to the Codeberg account so that the commits show as verified. |
 
@@ -68,20 +79,29 @@ Starting a pipeline by hand on `dev` runs both of them.
 
 ### GitHub Actions
 
-Add `CACHIX_AUTH_TOKEN`, a write token for the Cachix cache, to the repository's Actions
-secrets.
+In the GitHub repository's settings, under *Secrets and variables → Actions*, add:
+
+| Kind | Name | What it is |
+|---|---|---|
+| Secret | `CACHIX_AUTH_TOKEN` | Write token for the Cachix cache. |
+| Secret | `FORGE_TOKEN` | Codeberg access token that can write the repository, which setting a commit status requires. Use a separate one from `GITEA_TOKEN`, so that either can be revoked alone. |
+| Variable | `FORGE_REPO_API` | `https://codeberg.org/api/v1/repos/<owner>/<repo>` |
+
+`FORGE_TOKEN` can also push to the repository, so only the `report` job gets it, which runs no third-party
+actions. Keep it that way.
+
+GitHub only starts workflows by request if they also exist on its default branch.
 
 ## Lock file updates
 
 Every two weeks Woodpecker updates `flake.lock` on a new `flake-lock-update/<date>` branch and
-opens a pull request into `dev`. The mirror carries the branch to GitHub, which builds
-all hosts from it. So before integrating an update:
+opens a pull request into `dev`. Before integrating it:
 
-1. Check that the pull request's checks pass and look out for warnings as well.
-2. If something is wrong, push commits on top of the branch and squash them afterwards.
-3. Check that the build of the same branch passes on GitHub. Its result doesn't appear in the
-   pull request. Afterwards the new packages are in the cache.
-4. Fast-forward `dev` to the branch, or rebase the branch first if `dev` has moved.
+1. Wait until the checks and `github/build-hosts` have passed on the pull request, and look out for warnings in
+   the checks as well. Afterwards the new packages are in the cache.
+2. If something is wrong, push commits on top of the branch and squash them afterwards. Each push is checked and
+   built again.
+3. Fast-forward `dev` to the branch, or rebase the branch first if `dev` has moved.
 
 Branches older than 30 days are deleted each month.
 
@@ -101,4 +121,7 @@ has to be tagged by hand.
 
 - **`bump-flake` fails to push or open the pull request, or `release` fails:** usually an expired
   `GITEA_TOKEN`.
+- **`build` fails:** the mirror hasn't synced, or `GITHUB_ACTIONS_TOKEN` has expired. Its log says which request failed.
+- **`github/build-hosts` stays pending:** look at the build it links to. If that has finished, its `report` job
+  failed, usually because of an expired `FORGE_TOKEN`.
 - **`lint` passes locally but not in CI:** the hooks only ran on changed files. Use `--all-files`.
