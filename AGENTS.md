@@ -589,7 +589,7 @@ Subaspects are reachable by appending `.`, e.g.
   bumps land on `dev` first.
 - This config targets impermanence (tmpfs root) with persistent dirs collected
   via the `persistHost`/`persistUser` quirks. To keep a file/dir across reboots,
-  add it to the relevant quirk (see `docs/usage.md`), not by editing the module
+  add it to the relevant quirk (see `docs/impermanence.md`), not by editing the module
   system directly.
 - **Inclusion is the opt-in mechanism; do not add `enable` toggles.** Per
   `docs/design.md`, including an aspect means opt-in and not-including means

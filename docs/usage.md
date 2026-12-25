@@ -90,6 +90,9 @@ Cross-aspect guides in `docs/`:
 - [sops-secrets.md](sops-secrets.md) — age key setup and secret decryption with `sops-nix`.
 - [tailscale.md](tailscale.md) and [tailscale-exposure.md](tailscale-exposure.md) — tailnet routing and Serve/Funnel helpers.
 - [rpi-setup.md](rpi-setup.md) and [usb-gadget-ether.md](usb-gadget-ether.md) — Raspberry Pi installation and USB-C tether.
+- [pi-hole.md](pi-hole.md) — DNS and ad blocking for the network.
+- [included.md](included.md) — what is included, and [tips.md](tips.md) — practical notes.
+- [development.md](development.md) and [ci.md](ci.md) — working on the configuration, deploying, and what CI does.
 
 ## Secure boot setup
 
