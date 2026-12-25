@@ -86,6 +86,7 @@ Cross-aspect guides in `docs/`:
 - [preferences.md](preferences.md) — `user.preferences` (`editor`, `term`, `browser`, `fileManager`, `monofont`, fallbacks).
 - [channels.md](channels.md) — `defaultChannel`, `packageChannels`, and `userPackageChannels`.
 - [disks.md](disks.md) and [impermanence.md](impermanence.md) — declarative disko layouts, LUKS, and rolling btrfs roots.
+- [recovery.md](recovery.md) — what to back up, restoring files or a whole machine, lost keys.
 - [sops-secrets.md](sops-secrets.md) — age key setup and secret decryption with `sops-nix`.
 - [tailscale.md](tailscale.md) and [tailscale-exposure.md](tailscale-exposure.md) — tailnet routing and Serve/Funnel helpers.
 - [rpi-setup.md](rpi-setup.md) and [usb-gadget-ether.md](usb-gadget-ether.md) — Raspberry Pi installation and USB-C tether.
