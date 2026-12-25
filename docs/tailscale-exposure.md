@@ -32,6 +32,10 @@ automatically, so exposures only list their service-specific aspects in
 
 ## Adding an exposure
 
+The tailnet needs HTTPS certificates enabled, and Funnel a policy attribute: see
+[Before including it](tailscale.md#before-including-it). Without them the exposure's unit keeps
+failing; `journalctl -u tailscale-serve-<name>` then shows a link for enabling them.
+
 Include the exposure in the host aspect:
 
 ```nix
@@ -44,6 +48,9 @@ tailnet's DNS name, which Tailscale assigns. Set it once on the host:
 ```nix
 settings.security.tailscale.tailnet = "tail000000.ts.net";
 ```
+
+Removing an exposure from the config doesn't stop Tailscale from serving it. See
+[Undoing it](tailscale.md#undoing-it).
 
 Every exposure on a host is served at the host's MagicDNS name, so there is no
 domain per exposure. `security.tailscale.domain` derives it as
@@ -76,7 +83,8 @@ settings.sys.tailscale-exposure = {
 
 An invalid Funnel port fails evaluation with a `Failed assertions` message.
 Switching mode changes `tailscale-serve-<name>` to `tailscale-funnel-<name>`,
-except where an aspect pins `serviceName` for backwards compatibility.
+except where an aspect pins `serviceName` for backwards compatibility. After switching
+from Funnel to Serve, check with `tailscale funnel status` that it is no longer public.
 
 ## Helper arguments
 

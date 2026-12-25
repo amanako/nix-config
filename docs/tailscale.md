@@ -17,24 +17,45 @@ The base aspect enables the service, opens the firewall, and persists
 `/var/lib/tailscale`. The node keeps its identity across reboots; if the key
 stored there is no longer accepted, you must log in again.
 
-Set `settings.security.tailscale.tailnet` to the tailnet's DNS name
-(`tail000000.ts.net`), which Tailscale assigns: the admin console shows it under DNS.
-Exposures that tell their service its URL need it. If the machine has another name
-on the tailnet than its host name, set `domain` as well.
-
 <!-- toc -->
 
+- [Before including it](#before-including-it)
 - [Authentication](#authentication)
   * [Manual login](#manual-login)
   * [Auth key via sops](#auth-key-via-sops)
+- [After the first login](#after-the-first-login)
 - [Roles and automatic flags](#roles-and-automatic-flags)
 - [Exit node](#exit-node)
 - [Subnet routes](#subnet-routes)
-- [Admin approval](#admin-approval)
 - [Verification](#verification)
+- [Undoing it](#undoing-it)
 - [Caveats](#caveats)
 
 <!-- tocstop -->
+
+## Before including it
+
+These happen once per tailnet, in the [admin console](https://login.tailscale.com/admin):
+
+1. **DNS → MagicDNS**: turn it on, if it isn't already. Hosts then reach each other by
+   name.
+2. **DNS → tailnet name**: copy it (`tail000000.ts.net`) into each host's
+   `settings.security.tailscale.tailnet`. Exposures that tell their service its URL need
+   it. If a machine has another name on the tailnet than its host name, set `domain` on it as
+   well.
+3. **DNS → HTTPS Certificates**: enable them if you want to use any
+   [exposure](tailscale-exposure.md) over HTTPS. The certificates are listed in a public log,
+   so the names of your machines become public with them. Rename a machine first if its name
+   shouldn't be.
+4. **Access controls**: only for Funnel, i.e. exposures with `mode = "funnel"`. The policy
+   needs the `funnel` attribute for the hosts using it. `autogroup:member` covers machines
+   you logged in as yourself, but not tagged ones, so name their tags too:
+
+   ```json
+   "nodeAttrs": [
+     { "target": ["autogroup:member", "tag:server"], "attr": ["funnel"] }
+   ]
+   ```
 
 ## Authentication
 
@@ -66,8 +87,10 @@ includes = [
 settings.security.sops = { /* host must be able to decrypt secrets */ };
 ```
 
-Create the auth key in the Tailscale admin console (**Settings → Keys**) and
-store it in the host's secret directory under the key `key`:
+Create the auth key in the admin console (**Settings → Keys**). Leave *Ephemeral* off,
+or the machine is removed from the tailnet whenever it goes offline. *Reusable* isn't needed, as
+each host has its own key. With a tag, the machine belongs to the tag instead of you, and its
+login doesn't expire (see [below](#after-the-first-login)). Store it under the key `key`:
 
 ```bash
 just secret assets/hosts/<host>/secrets/tailscale-authkey.yaml
@@ -77,15 +100,38 @@ just secret assets/hosts/<host>/secrets/tailscale-authkey.yaml
 key: "tskey-auth-..."
 ```
 
-The file lives at `security.sops.secretsDir`, so every host needs its own
-encrypted copy. A key is only valid for the tailnet it was created in and
-expires according to the policy you selected (or never, if you disabled
-expiry). When it expires, repeat the process; the old value is replaced in
-place.
+The key is only used while the host is logged out. It lasts at most 90 days, but its
+expiry doesn't log out a host that has already joined: create a new one only when
+the host has to log in again, for example after a reinstall without its old state.
 
-If authentication fails, check `systemctl status tailscaled` and confirm the
+Two different keys expire here:
+
+- The **auth key** you just created only lets the host join. It lasts at most 90 days, which
+  can't be turned off, but its expiry doesn't affect a host that has already joined. Create a
+  new one only when the host has to join again, for example after a reinstall without its old
+  state.
+- The **node key** is the host's own login, kept in `/var/lib/tailscale`. When it expires, the
+  host drops off the tailnet. This is the one *Disable key expiry* in the admin console is about
+  (see [below](#after-the-first-login)).
+
+If the host doesn't join, check `systemctl status tailscaled-autoconnect` and confirm the
 secret decrypts (`just secret assets/hosts/<host>/secrets/tailscale-authkey.yaml`
 opens it).
+
+## After the first login
+
+On the **Machines** page of the admin console, open the menu of the new machine:
+
+1. **Disable key expiry** on servers. Otherwise the login expires, by default after 180
+   days, and the host drops off the tailnet until someone logs in on it again. Tagged
+   machines don't expire.
+2. **Edit route settings** on hosts with `deviceType = "server"`: turn on *Use as exit node*, and
+   approve each of the `advertiseRoutes`. Until then clients can't use them.
+
+Tailscale SSH, which servers turn on, is governed by the `ssh` rules of the access controls, not by
+the firewall or `authorized_keys`. The default policy lets you into your own machines,
+asking for a browser login now and then, but not into tagged ones: add a rule for their
+tag. This repository doesn't manage the policy.
 
 ## Roles and automatic flags
 
@@ -117,7 +163,7 @@ settings.security.tailscale.exitNode = "<server>";
 
 The option is an enum of the **server hosts in this flake** (minus the host
 itself), not an arbitrary address. The chosen server must advertise itself as an
-exit node and be approved in the admin console. The aspect adds:
+exit node and be [approved](#after-the-first-login). The aspect adds:
 
 ```text
 --exit-node=<host>
@@ -148,24 +194,7 @@ The flag is only added for `deviceType = "server"` hosts. On a client the
 setting has no effect and no warning: the value is silently ignored, because
 routing features would not enable IP forwarding anyway.
 
-Routes are advertised by the node, but they are **not usable until approved** in
-the admin console (or via the API). An unapproved route shows up as a pending
-route on the machine's page.
-
-## Admin approval
-
-Three things require action in the Tailscale admin console after the node comes
-up:
-
-1. **Exit node** — enable it under the machine's **Edit route settings**, then
-   allow it in the tailnet policy (`autogroup:internet` or the relevant ACLs).
-2. **Subnet routes** — approve each advertised prefix under **Edit route
-   settings**.
-3. **Tailscale SSH** — traffic is allowed by the tailnet policy, not by the
-   host firewall. Without an SSH rule in the ACLs, `--ssh` has no effect.
-
-For tailnet ACLs, the node attributes (`tag:server`, `tag:client`, ...) are the
-usual way to grant access. This repository does not manage Tailscale ACLs.
+Until [approved](#after-the-first-login), a route is only pending on the machine's page.
 
 ## Verification
 
@@ -185,6 +214,23 @@ tailscale status --json | jq '.Self.PrimaryRoutes, .Self.Capabilities'
 server, `systemctl status tailscale-gro-forwarding` confirms the GRO oneshot
 ran.
 
+## Undoing it
+
+Tailscale keeps its preferences and Serve configuration in `/var/lib/tailscale`, and the
+aspects only ever add to them. After removing something from the config, also remove it on the host:
+
+| Removed | Run on the host |
+|---|---|
+| `exitNode` | `sudo tailscale set --exit-node=` |
+| `advertiseRoutes` | `sudo tailscale set --advertise-routes=` |
+| The `server` device type | `sudo tailscale set --ssh=false --advertise-exit-node=false` |
+| An exposure | `sudo tailscale serve --https=<port> off` (`funnel` for Funnel, `--tcp=<port>` for TCP) |
+
+`tailscale serve status` shows what is still served. A forgotten Funnel stays public.
+
+When you remove Tailscale altogether, run `sudo tailscale logout` before the rebuild, then
+delete the machine in the admin console.
+
 ## Caveats
 
 - **`exitNode` is flake-local.** It is typed as an enum of server hostnames from
@@ -194,11 +240,6 @@ ran.
 - **`--ssh` opens the port; the ACL decides who can use it.** See
   [tailscale-exposure.md](tailscale-exposure.md) for exposing web services
   instead of shell access.
-- **Auth keys are per host and expiring by default.** Store each host's key in
-  its own sops file. Reusing one key across hosts makes rotation painful and
-  loses which node authenticated with which key.
-- **Routes need approval after every re-authentication** in some setups; if a
-  subnet stops resolving, check the machine's route settings first.
 - **The GRO oneshot is server-only.** Hosts with another `deviceType` never get
   it, even if they forward traffic through Tailscale.
 
