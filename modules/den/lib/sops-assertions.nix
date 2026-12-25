@@ -22,7 +22,7 @@
     );
 
   amanako.lib.sopsAssertions = {
-    # "host kintoru", as it reads in messages.
+    # "host <name>", as it reads in messages.
     entity,
     # The entity's age public key, and the option setting it.
     publicKey,

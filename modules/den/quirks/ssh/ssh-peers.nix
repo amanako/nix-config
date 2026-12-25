@@ -21,7 +21,7 @@ in {
       options = {
         alias = mkOption {
           type = types.strMatching "[A-Za-z0-9._-]+";
-          example = "kintoru-usb";
+          example = "host-usb";
           description = "SSH `Host` alias for this address.";
         };
 

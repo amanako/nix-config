@@ -34,10 +34,9 @@ in {
             then null
             else lib.head serverHosts;
           description = ''
-            Tailnet exit node to route this host's traffic through. Accepts either
-            a hostname from this flake, or a Tailscale IP (100.64.0.0/10 for IPv4,
-            fd7a:115c:a1e0::/48 for IPv6). Applied via `tailscale set --exit-node=...`
-            after login, so hostnames resolve once the node is up.
+            Tailnet exit node to route this host's traffic through: the host name
+            of a server in this flake. Applied via `tailscale set --exit-node=...`
+            after login, so the name resolves once the node is up.
           '';
         };
 
@@ -75,7 +74,7 @@ in {
       advertiseRoutes = mkOption {
         type = types.listOf types.str;
         default = [];
-        example = ["192.168.100.0/24"];
+        example = ["192.0.2.0/24"];
         description = ''
           LAN subnets this server advertises to the tailnet as subnet routes,
           so remote tailnet devices can reach services on those subnets without
