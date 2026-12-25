@@ -57,7 +57,7 @@ steps:
           --rawfile body .release-notes \
           '{tag_name: $$tag, target_commitish: $$target, name: $$tag, body: $$body}' > .release-payload
 
-        curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/releases" \
+        curl -fsS -X POST "${CI_FORGE_URL}/api/v1/repos/${CI_REPO}/releases" \
           -H "Authorization: token $${GITEA_TOKEN}" \
           -H "Content-Type: application/json" \
           -d @.release-payload >/dev/null

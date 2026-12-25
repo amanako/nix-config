@@ -70,7 +70,7 @@ steps:
 
       - |
         git commit -S -m "chore(flake): update lock ($(date +%F))"
-        git push https://x-access-token:$${GITEA_TOKEN}@codeberg.org/${CI_REPO}.git "$BRANCH"
+        git push "https://x-access-token:$${GITEA_TOKEN}@$${CI_FORGE_URL#https://}/${CI_REPO}.git" "$BRANCH"
         echo "$BRANCH" > .branch
 
   - name: open-pr
@@ -103,7 +103,7 @@ steps:
             title: "chore(flake): update lock",
             body: ("Automated flake.lock update, opened by Woodpecker.\n\n" + $changes)
           }' > .pr-payload
-        curl -fsS -X POST "https://codeberg.org/api/v1/repos/${CI_REPO}/pulls" \
+        curl -fsS -X POST "${CI_FORGE_URL}/api/v1/repos/${CI_REPO}/pulls" \
           -H "Authorization: token $${GITEA_TOKEN}" \
           -H "Content-Type: application/json" \
           -d @.pr-payload
