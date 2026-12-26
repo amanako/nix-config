@@ -31,7 +31,10 @@
         };
       };
 
-      utilities.anki.profileName = "yoha";
+      utilities.anki = {
+        profileName = "yoha";
+        fleet-sync.server = "kintoru";
+      };
 
       ui = {
         wallpaper-managers.awww = {

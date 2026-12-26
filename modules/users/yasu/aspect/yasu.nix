@@ -11,7 +11,7 @@
       # Include all direct subaspects created under my user
       den.aspects.yasu._
 
-      den.aspects.utilities.anki.sync-sops
+      den.aspects.utilities.anki.fleet-sync
       den.aspects.utilities.localsend
       den.aspects.utilities.fcitx5
       den.aspects.utilities.mpv

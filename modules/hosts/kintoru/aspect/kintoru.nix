@@ -27,6 +27,7 @@
       den.aspects.sys.prometheus.node-exporter
       den.aspects.sys.cloudflared.forgejo
 
+      den.aspects.sys.tailscale-exposure.anki-sync-server
       den.aspects.sys.tailscale-exposure.calibre-web
       den.aspects.sys.tailscale-exposure.grafana
       den.aspects.sys.tailscale-exposure.harmonia
