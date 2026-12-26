@@ -11,6 +11,7 @@ or none at all.
 | [Syncthing](#syncthing) | no password | set one, allow other host names |
 | [Pi-hole](#pi-hole) | no password | set one in the config |
 | [Grafana](#grafana) | `admin` and the password from your secret | nothing |
+| Anki sync server | accounts from your secrets | [move your collection](../modules/den/aspects/sys/anki-sync-server/anki-sync-server.md#moving-from-ankiweb) |
 | Forgejo | no account | [create the admin](../modules/den/aspects/sys/forgejo/forgejo.md) |
 | Tailscale | logged out | [log in, then approve the machine](tailscale.md#authentication) |
 

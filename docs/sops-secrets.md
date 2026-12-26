@@ -259,6 +259,10 @@ services that only read it when starting. `nixos` also receives `host`, e.g. for
 A secret is required wherever its aspect is included. If a service also works without it,
 declare it in an aspect of its own, like `security.pi-hole.with-password`.
 
+When every user of a service needs a secret of their own, `hostSecrets` can't declare them. Collect the
+users in a quirk and declare one secret each, like `sys.anki-sync-server`
+([its secrets](../modules/den/aspects/sys/anki-sync-server/anki-sync-server.md#the-secrets)).
+
 #### 2. An environment variable for a user
 
 ```nix
@@ -270,7 +274,7 @@ Details in [Pattern B](#pattern-b--the-consumer-wants-an-environment-variable).
 
 #### 3. A file for a user program
 
-Copy `modules/den/aspects/utilities/anki/anki-sync-sops.nix`: a sub-aspect including
+Copy `modules/den/aspects/utilities/anki/sync-sops.nix`: a sub-aspect including
 the program's aspect and `security.sops`, with the setting from
 `amanako.lib.mkSecretOption` and the secret from `amanako.lib.toSopsSecret`.
 

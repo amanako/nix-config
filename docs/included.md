@@ -61,6 +61,7 @@ Refer to these as it will be updated from time to time to conform to overall des
 |:----------------:|:---------------------------------------------------------------------:|
 | Git Forge | [forgejo] |
 | Book Server & Sync | [calibre-web] + [syncthing] |
+| Flashcard Sync | [anki] sync server |
 | Monitoring & Dashboards | [prometheus] (`node_exporter`) + [grafana] |
 | DNS & DHCP | [pi-hole] |
 | Mesh VPN & Exposures | [tailscale] (Serve / Funnel) |

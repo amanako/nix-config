@@ -2,6 +2,7 @@
 
 This document outlines steps to obtain and setup anki key file, configured as `hm.programs.anki.profiles.${profileName}.sync`
 It is intended for users _wanting to use anki sync with official anki server_.
+To sync with a server of your own instead, see [anki-sync-server.md](../../sys/anki-sync-server/anki-sync-server.md).
 There are other ways available but this requires minimal work, since this secret alone is enough.
 
 1. To get the sync key file contents:
