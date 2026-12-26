@@ -23,9 +23,12 @@
         sshPeers
         |> lib.filter (peer: peer.source.host.name != host.name)
         |> map (peer: {
-          inherit (peer.value) alias address;
+          inherit (peer.value) alias address port;
           host = peer.source.host.name;
-          inherit (peer.source.host.settings.security.ssh) loginUser;
+          user =
+            if peer.value.user != null
+            then peer.value.user
+            else peer.source.host.settings.security.ssh.loginUser;
         });
 
       describe = peers: peers |> map (p: "${p.host} -> ${p.address}") |> lib.concatStringsSep ", ";
@@ -44,7 +47,7 @@
 
       warnings =
         peers
-        |> lib.groupBy (p: "${p.host} ${p.address}")
+        |> lib.groupBy (p: "${p.host} ${p.address} ${toString p.port}")
         |> repeated
         |> lib.mapAttrsToList (_: group: "security.ssh.peers: ${(lib.head group).host} publishes ${(lib.head group).address} under several aliases (${group |> map (p: p.alias) |> lib.concatStringsSep ", "}).");
 
@@ -52,7 +55,8 @@
         peers
         |> map (p:
           lib.nameValuePair p.alias ({hostname = p.address;}
-            // lib.optionalAttrs (p.loginUser != null) {user = p.loginUser;}))
+            // lib.optionalAttrs (p.port != null) {inherit (p) port;}
+            // lib.optionalAttrs (p.user != null) {inherit (p) user;}))
         |> lib.listToAttrs;
     };
   };

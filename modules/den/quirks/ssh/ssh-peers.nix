@@ -10,11 +10,12 @@ in {
 
   den.quirks.sshPeers = {
     description = ''
-      Addresses at which a host's SSH server is reachable. Aspects that know an
-      address (a static LAN address, a tether link) contribute one record
+      Addresses at which a host's SSH servers are reachable. Aspects that know
+      an address (a static LAN address, a tether link) contribute one record
       each; `security.ssh.peers` collects them from every host and turns them
-      into client-side `Host` entries, logging in as the source host's
-      `security.ssh.loginUser`.
+      into client-side `Host` entries. They log in as the source host's
+      `security.ssh.loginUser`, unless the record names a user, as services
+      with an SSH server of their own do (`sys.forgejo.ssh`).
     '';
 
     type = types.submodule {
@@ -29,6 +30,20 @@ in {
           type = types.str;
           example = "10.0.0.2";
           description = "Hostname or IP address the alias connects to.";
+        };
+
+        port = mkOption {
+          type = types.nullOr types.port;
+          default = null;
+          example = 2222;
+          description = "Port the alias connects to. Null leaves the client's default, 22.";
+        };
+
+        user = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          example = "git";
+          description = "User the alias logs in as. Null means the source host's `security.ssh.loginUser`.";
         };
       };
     };
