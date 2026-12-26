@@ -1,6 +1,7 @@
 # Tests for the two sides of the fleet's Anki sync: the accounts
 # `sys.anki-sync-server` creates from `ankiSyncUsers`, and the server
-# `utilities.anki.fleet-sync` picks from `ankiSyncServers`.
+# `utilities.anki.fleet-sync` picks from `ankiSyncServers`. Also where
+# `utilities.anki.web-sync` (AnkiWeb) takes its key from.
 {
   lib,
   amanako,
@@ -25,6 +26,15 @@
       .utilities
       .anki
       .fleet-sync
+      .hm;
+
+    web =
+      (import ../den/aspects/utilities/anki/web-sync.nix {inherit amanako den lib;})
+      .den
+      .aspects
+      .utilities
+      .anki
+      .web-sync
       .hm;
 
     failures = assertions: assertions |> lib.filter (assertion: !assertion.assertion) |> lib.length;
@@ -111,6 +121,39 @@
       };
     in {
       inherit (result.programs.anki.profiles.cards.sync) url username keyFile;
+      usesSops = result ? sops;
+      failures = failures result.assertions;
+    };
+
+    evalWeb = {
+      withSops,
+      syncKeyFile ? null,
+    }: let
+      result = web {
+        host = {
+          id_hash = "test";
+          __pathSetByScope.ana = lib.optionalAttrs withSops {"security/sops" = true;};
+        };
+        user = {
+          id_hash = "ana";
+          userName = "ana";
+          settings.utilities.anki = {
+            profileName = "cards";
+            web-sync =
+              {inherit syncKeyFile;}
+              // lib.optionalAttrs withSops {
+                syncKey = {
+                  sopsFile = "/secrets/anki-key.yaml";
+                  key = "anki-key";
+                  format = null;
+                };
+              };
+          };
+        };
+        config.sops.secrets.anki-key.path = "/run/key";
+      };
+    in {
+      inherit (result.programs.anki.profiles.cards.sync) keyFile;
       usesSops = result ? sops;
       failures = failures result.assertions;
     };
@@ -221,6 +264,35 @@
 
       testClientWithSeveralUrlsFails = {
         expr = (evalClient {servers = ["box" "box"];}).failures;
+        expected = 1;
+      };
+
+      testWebKeyFromSops = {
+        expr = evalWeb {withSops = true;};
+        expected = {
+          keyFile = "/run/key";
+          usesSops = true;
+          failures = 0;
+        };
+      };
+
+      testWebOwnKeyFile = {
+        expr =
+          [true false]
+          |> map (withSops:
+            evalWeb {
+              inherit withSops;
+              syncKeyFile = "/own/key";
+            });
+        expected = lib.replicate 2 {
+          keyFile = "/own/key";
+          usesSops = false;
+          failures = 0;
+        };
+      };
+
+      testWebWithoutKeyFails = {
+        expr = (evalWeb {withSops = false;}).failures;
         expected = 1;
       };
     };

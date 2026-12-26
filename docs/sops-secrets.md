@@ -230,7 +230,7 @@ To write such an aspect, see [Adding a secret](#adding-a-secret-which-way).
 |---|---|---|
 | A **host service** | `hostSecrets.<setting>` on its aspect ([1](#1-a-host-service)) | `just secret assets/hosts/<hostname>/secrets/<file>` |
 | A **user service or shell**, as an environment variable | one `userSecretEnv` line ([2](#2-an-environment-variable-for-a-user)) | `just secret assets/users/<username>/secrets/<secret>.yaml` |
-| A **user program** reading a file | a `*-sops` aspect ([3](#3-a-file-for-a-user-program)) | the same |
+| A **user program** reading a file | a `<secret>File` setting and a sops reference ([3](#3-a-file-for-a-user-program)) | the same |
 | **One host or user only**, nothing reusable | plain `sops.secrets.<name>` in their own aspect | as for its scope |
 
 You can write the Nix part first: evaluation then prints the exact `just secret`
@@ -274,9 +274,14 @@ Details in [Pattern B](#pattern-b--the-consumer-wants-an-environment-variable).
 
 #### 3. A file for a user program
 
-Copy `modules/den/aspects/utilities/anki/sync-sops.nix`: a sub-aspect including
-the program's aspect and `security.sops`, with the setting from
-`amanako.lib.mkSecretOption` and the secret from `amanako.lib.toSopsSecret`.
+Copy `modules/den/aspects/utilities/anki/web-sync.nix`. It doesn't include
+`security.sops`, but checks whether the user does:
+
+- `syncKeyFile` always exists, for a file the user provides.
+- `syncKey`, from `amanako.lib.mkSecretOption`, exists only for users including
+  `security.sops`. `amanako.lib.toSopsSecret` declares the secret from it, unless
+  `syncKeyFile` is set.
+- An assertion spells out both options when neither applies.
 
 ### Use in aspect
 

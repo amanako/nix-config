@@ -5,7 +5,7 @@ AnkiWeb. Anki syncs with one server at a time, so each user picks one of:
 
 | Aspect on the user | Syncs with |
 |---|---|
-| `utilities.anki.sync-sops` | AnkiWeb ([setup](../../utilities/anki/key-file-setup.md)) |
+| `utilities.anki.web-sync` | AnkiWeb ([setup](../../utilities/anki/key-file-setup.md)) |
 | `utilities.anki.fleet-sync` | this server, or another one in the fleet |
 
 <!-- toc -->
@@ -71,7 +71,7 @@ Choose to download on the first sync.
 
 ## Going back to AnkiWeb
 
-Include `utilities.anki.sync-sops` again instead. Anki then asks for a full sync: choose **upload**, as
+Include `utilities.anki.web-sync` again instead. Anki then asks for a full sync: choose **upload**, as
 AnkiWeb has the older copy. Sync once more if it says "Please sync again".
 
 ## The secrets

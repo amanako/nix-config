@@ -13,8 +13,10 @@ There are other ways available but this requires minimal work, since this secret
   - When prompted with a message titled "NixOS Info" regarding "Anki setting are currently being managed by Home Manager. Changes to certain settings won't be saved." click "Show details..." button
   - Copy the <key> from message "syncKey changed from \`None\` to \`<key>...\`", without the backticks(``) (username is not necessary)
 
-2. Encrypt the key with `just secret assets/users/<username>/secrets/anki-key.yaml`, as `anki-key: <key>`
-(see `docs/sops-secrets.md`), and include `den.aspects.utilities.anki.sync-sops` in the user aspect.
+2. Include `den.aspects.utilities.anki.web-sync` in the user aspect, and give it the key in one of two ways:
+  - For users including `den.aspects.security.sops`: encrypt it with
+    `just secret assets/users/<username>/secrets/anki-key.yaml`, as `anki-key: <key>` (see `docs/sops-secrets.md`)
+  - Otherwise: put only the key in a file of your own, and set `settings.utilities.anki.web-sync.syncKeyFile` to its path
 
 Upstream documentation on home manager module can be found [here][upstream].
 

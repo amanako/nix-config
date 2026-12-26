@@ -83,15 +83,15 @@ in {
       }: [
         {
           subject = ["utilities.anki.fleet-sync"];
-          target = ["utilities.anki.sync-sops"];
+          target = ["utilities.anki.web-sync"];
           assertion =
             !(amanako.lib.includesAspect {
                 inherit host;
                 entity = user;
               }
-              den.aspects.utilities.anki.sync-sops);
+              den.aspects.utilities.anki.web-sync);
           message = ''
-            ${user.userName} includes both `utilities.anki.sync-sops` (AnkiWeb) and
+            ${user.userName} includes both `utilities.anki.web-sync` (AnkiWeb) and
             `utilities.anki.fleet-sync` (the fleet's own server). Anki syncs with
             one server, so keep only one of them.
           '';

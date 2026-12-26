@@ -92,8 +92,9 @@
       };
       user = [
         den.aspects.dev.terminal.vix
-        den.aspects.utilities.anki
+        den.aspects.utilities.anki.web-sync
       ];
+      userSettings.utilities.anki.web-sync.syncKeyFile = "/probe/key";
     };
 
     # AnkiWeb. The secret only has to look encrypted for the user's key.
@@ -104,11 +105,14 @@
         publicKey = "age1probe";
         ageKeyFile = "/probe/key.txt";
       };
-      user = [den.aspects.utilities.anki.sync-sops];
+      user = [
+        den.aspects.security.sops
+        den.aspects.utilities.anki.web-sync
+      ];
       userEntry.sops.agePublicKey = "age1probe";
       userSettings = {
         security.sops.ageKeyFile = "key.txt";
-        utilities.anki.sync-sops.syncKey.sopsFile = builtins.toFile "anki-key.yaml" ''
+        utilities.anki.web-sync.syncKey.sopsFile = builtins.toFile "anki-key.yaml" ''
           anki-key: probe
           sops: age1probe
         '';

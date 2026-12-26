@@ -29,6 +29,9 @@ Outline some decisions and choices made during development for anyone willing to
   - Aim for files of consistent size - not small and scattered, not too large to get lost in complicated code
   - Exceptions are files made for a single purpose which don't gain that much by being divided or conjoined
   - Split into composable parts when a file gets out of control or mentally heavy
+- **File names:**
+  - Don't repeat the folder's name: `utilities/anki/fleet-sync.nix`, not `anki-fleet-sync.nix`
+  - The folder's main file has the folder's name: `utilities/anki/anki.nix`. Avoid `default.nix`, with few exceptions
 
 ### Aspect Inclusion
 

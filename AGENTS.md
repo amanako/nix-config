@@ -441,6 +441,9 @@ These are enforced by code review and matter for consistency:
   consistent. Example: the USB-tether device exposes one `subnet` (`10.0.0.0/24`)
   and derives both ends' addresses from it, rather than separate address
   options.
+- **Don't repeat the folder in a file name**: `utilities/anki/fleet-sync.nix`, not
+  `anki-fleet-sync.nix`. The folder's main file has the folder's name
+  (`utilities/anki/anki.nix`), rather than `default.nix`.
 - Aim for **consistent, moderate file sizes**; split a file when it becomes
   mentally heavy.
 
@@ -467,9 +470,11 @@ settings generator adds a `<setting>File` setting and, only on hosts including
 `security.sops`, the sops reference, and `security.host-secrets-collector` routes the
 file into the option. For an
 environment variable of a user service, contribute to the `userSecretEnv` quirk.
+For a file a user program reads, copy `utilities.anki.web-sync`: a `<secret>File`
+setting, plus `amanako.lib.mkSecretOption` and `toSopsSecret` only for users
+including `security.sops`.
 Only an aspect whose purpose is wiring a sops secret may include sops: name it
-`*-sops` (`utilities.anki.sync-sops`) and use `amanako.lib.mkSecretOption` and
-`toSopsSecret`. See `docs/sops-secrets.md`.
+`*-sops` (`security.tailscale.authkey-sops`). See `docs/sops-secrets.md`.
 
 **New generated file:** set `perSystem.files.file."<path>".text` and write it with
 `just files`; a flake check fails while the committed copy is stale. `.sops.yaml`
