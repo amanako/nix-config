@@ -297,6 +297,7 @@ that the generated flake is unchanged.
 | `vm host=hostname`                 |       | Build/run host VM                                     |
 | `files`                            |       | Write generated files (`.sops.yaml`)                  |
 | `secret path`                      |       | Create or edit an encrypted secret                    |
+| `anki-sync-secret user@host`       |       | Create a user's account secrets for the Anki sync server |
 | `secrets-sync`                     |       | `files` + update who can decrypt existing secrets     |
 | `repl`                             | `r`   | `nix repl` on this flake                              |
 | `fwrite`                           | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |

@@ -38,6 +38,11 @@ secret path *args:
       git add "{{ path }}";
     fi
 
+# Create a user's account on their Anki sync server: a generated password, encrypted for both sides
+[group('secrets')]
+anki-sync-secret user_at_host:
+    ./scripts/anki-sync-secret.sh "{{ user_at_host }}"
+
 # Regenerate .sops.yaml and give its current recipients access to every secret (doesn't change the secrets or their data keys)
 [group('secrets')]
 secrets-sync:

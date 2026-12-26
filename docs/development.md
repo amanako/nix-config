@@ -39,6 +39,7 @@ Available recipes:
     vm host=hostname                                  # Spin up a virtual machine for a host, defaults to current host
 
     [secrets]
+    anki-sync-secret user_at_host                     # Create a user's account on their Anki sync server: a generated password, encrypted for both sides
     secret path *args                                 # Create or edit an encrypted secret, e.g. assets/users/<user>/secrets/<name>.yaml
     secrets-sync                                      # Regenerate .sops.yaml and give its current recipients access to every secret (doesn't change the secrets or their data keys)
 ```
