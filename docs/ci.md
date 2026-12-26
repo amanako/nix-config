@@ -33,7 +33,8 @@ On a push to `dev`, `main` or a lock update branch, everything runs in order:
 
 1. Woodpecker runs `check` and `lint`.
 2. If both pass, its `build` workflow waits for the mirror to have the commit and starts the build on GitHub.
-   It is skipped if nothing changed that affects the hosts.
+   It is skipped if nothing changed that affects the hosts, and starts nothing if the commit is already built, as when
+   `main` is fast-forwarded to `dev`.
 3. GitHub reports the result back. It appears on Codeberg as the status `github/build-hosts` of the commit, next to
    the checks, and links to the build.
 
@@ -121,7 +122,8 @@ has to be tagged by hand.
 
 - **`bump-flake` fails to push or open the pull request, or `release` fails:** usually an expired
   `GITEA_TOKEN`.
-- **`build` fails:** the mirror hasn't synced, or `GITHUB_ACTIONS_TOKEN` has expired. Its log says which request failed.
+- **`build` fails:** the mirror hasn't synced, or `GITHUB_ACTIONS_TOKEN` has expired. Its log shows GitHub's
+  error message.
 - **`github/build-hosts` stays pending:** look at the build it links to. If that has finished, its `report` job
   failed, usually because of an expired `FORGE_TOKEN`.
 - **`lint` passes locally but not in CI:** the hooks only ran on changed files. Use `--all-files`.

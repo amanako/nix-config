@@ -33,6 +33,15 @@ steps:
             -H "Accept: application/vnd.github+json" "$@"
         }
         api="$${GITHUB_API_URL:-https://api.github.com}/repos/${CI_REPO}"
+        forge="${CI_FORGE_URL}/api/v1/repos/${CI_REPO}"
+
+        # Fast-forwarding main to dev pushes a commit that is already built.
+        built="$(curl -fsS -H "Authorization: token $${GITEA_TOKEN}" "$$forge/commits/${CI_COMMIT_SHA}/status" \
+          | jq -r 'any(.statuses[]?; .context == "github/build-hosts" and .status == "success")')"
+        if [ "$$built" = true ]; then
+          echo "${CI_COMMIT_SHA} is already built."
+          exit 0
+        fi
 
         # The mirror may lag behind.
         tries=0
@@ -47,12 +56,12 @@ steps:
 
         jq -n --arg ref "${CI_COMMIT_BRANCH}" --arg commit "${CI_COMMIT_SHA}" \
           '{ref: $$ref, inputs: {commit: $$commit}}' \
-          | github -f -X POST "$$api/actions/workflows/build-and-push-to-cache.yml/dispatches" -d @-
+          | github --fail-with-body -X POST "$$api/actions/workflows/build-and-push-to-cache.yml/dispatches" -d @-
 
         # Shown as running until GitHub replaces it with the result.
         jq -n --arg url "https://github.com/${CI_REPO}/actions/workflows/build-and-push-to-cache.yml" \
           '{context: "github/build-hosts", state: "pending", description: "Building every host", target_url: $$url}' \
-          | curl -fsS -o /dev/null -X POST "${CI_FORGE_URL}/api/v1/repos/${CI_REPO}/statuses/${CI_COMMIT_SHA}" \
+          | curl -fsS -o /dev/null -X POST "$$forge/statuses/${CI_COMMIT_SHA}" \
             -H "Authorization: token $${GITEA_TOKEN}" \
             -H "Content-Type: application/json" -d @-
         echo "Started the build of ${CI_COMMIT_SHA}."
