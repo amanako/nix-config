@@ -69,6 +69,17 @@ in {
         inherit address;
       });
 
+    # Claimed although its module opens the port, so that another service on
+    # every address clashes with it instead of passing for the opened one.
+    ports = [
+      {
+        port = 22;
+        scope = "any";
+        owner = "security.ssh";
+        description = "OpenSSH server";
+      }
+    ];
+
     persistHost = {config, ...}: {
       files =
         config.services.openssh.hostKeys

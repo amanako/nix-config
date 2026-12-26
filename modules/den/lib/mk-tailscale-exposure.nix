@@ -195,6 +195,11 @@
           else "Serve";
         ts = lib.getExe' config.services.tailscale.package "tailscale";
 
+        # Tailscale SSH answers on port 22 of the tailnet address without
+        # opening it, so it can't be a `ports` claim: that would clash with
+        # OpenSSH, which works next to it.
+        tailscaleSsh = lib.elem "--ssh" (config.services.tailscale.extraSetFlags ++ config.services.tailscale.extraUpFlags);
+
         domain = amanako.lib.tailscaleExposureDomain {inherit host name;};
         url = amanako.lib.tailscaleExposureUrl {
           inherit host name;
@@ -213,6 +218,13 @@
                   '';
                 }
               ]
+              ++ lib.optional (tailscaleSsh && ep.port == 22) {
+                assertion = false;
+                message = ''
+                  ${owner}: Tailscale SSH already answers on port 22 of ${host.name}'s
+                  tailnet address. Set another `outwardPort`.
+                '';
+              }
               ++ lib.optional (ep.target == null) {
                 assertion = false;
                 message = ''
