@@ -17,7 +17,8 @@
 
   # Each probe becomes host `probe-<name>` with one primary user `probe`.
   # `host`/`user` list the aspects included at either scope; `hostSettings`/
-  # `userSettings` supply settings those aspects require. `knownFailure`
+  # `userSettings` supply settings those aspects require, and `userEntry` other
+  # attributes of the user's entry. `knownFailure`
   # (a reason) marks a probe expected to fail: its check passes while the
   # evaluation fails, and fails once it succeeds, so the marker gets removed.
   probes = {
@@ -93,6 +94,25 @@
         den.aspects.dev.terminal.vix
         den.aspects.utilities.anki
       ];
+    };
+
+    # AnkiWeb. The secret only has to look encrypted for the user's key.
+    anki-web = {
+      # `security.sops` on a user still reads the host's settings for it.
+      host = [den.aspects.security.sops];
+      hostSettings.security.sops = {
+        publicKey = "age1probe";
+        ageKeyFile = "/probe/key.txt";
+      };
+      user = [den.aspects.utilities.anki.sync-sops];
+      userEntry.sops.agePublicKey = "age1probe";
+      userSettings = {
+        security.sops.ageKeyFile = "key.txt";
+        utilities.anki.sync-sops.syncKey.sopsFile = builtins.toFile "anki-key.yaml" ''
+          anki-key: probe
+          sops: age1probe
+        '';
+      };
     };
 
     neovim.user = [den.aspects.dev.editors.neovim];
@@ -186,10 +206,12 @@
         # Some aspects link files from the repository checkout.
         repoRoot = "/probe";
         settings = probe.hostSettings or {};
-        users.probe = {
-          isPrimaryUser = true;
-          settings = probe.userSettings or {};
-        };
+        users.probe =
+          {
+            isPrimaryUser = true;
+            settings = probe.userSettings or {};
+          }
+          // probe.userEntry or {};
       };
       aspects.${host}.includes = [probeBase] ++ probe.host or [];
       aspects."probe@${host}".includes = probe.user or [];
