@@ -163,6 +163,8 @@
           user = "git";
           identityFile = "~/keys/ssh/git_ed25519";
         };
+        # The rest comes from `sys.forgejo.ssh.alias`.
+        forgejo.identityFile = "~/keys/ssh/git_ed25519";
       };
     };
   };

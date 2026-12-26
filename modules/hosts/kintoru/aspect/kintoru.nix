@@ -29,6 +29,7 @@
 
       den.aspects.sys.tailscale-exposure.anki-sync-server
       den.aspects.sys.tailscale-exposure.calibre-web
+      den.aspects.sys.tailscale-exposure.forgejo-ssh
       den.aspects.sys.tailscale-exposure.grafana
       den.aspects.sys.tailscale-exposure.harmonia
       den.aspects.security.pi-hole.with-password

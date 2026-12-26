@@ -37,6 +37,7 @@
         forgejo = {
           user = "git";
           useLtsPackage = false;
+          ssh.alias = "forgejo";
         };
 
         book-library.path = "/srv/library";
