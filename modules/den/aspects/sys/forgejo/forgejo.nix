@@ -143,6 +143,7 @@
           server = {
             HTTP_ADDR = listener.address;
             HTTP_PORT = listener.port;
+            DISABLE_SSH = lib.mkDefault true;
           };
         };
       };

@@ -58,10 +58,28 @@
     };
 
     tailscale-forgejo = {
-      host = [den.aspects.sys.tailscale-exposure.forgejo];
+      host = [
+        den.aspects.sys.tailscale-exposure.forgejo
+        den.aspects.sys.tailscale-exposure.forgejo-ssh
+      ];
       hostSettings = {
         sys.forgejo.user = "git";
         security.tailscale.tailnet = "tail000000.ts.net";
+      };
+    };
+
+    # Reached directly, without any exposure.
+    forgejo-ssh-direct = {
+      host = [den.aspects.sys.forgejo.ssh];
+      hostSettings.sys.forgejo = {
+        user = "git";
+        ssh = {
+          listenAddress = "0.0.0.0";
+          # Free here, as the probe has no `security.ssh`.
+          listenPort = 22;
+          endpoint.domain = "ssh.example.com";
+          alias = "forgejo";
+        };
       };
     };
 

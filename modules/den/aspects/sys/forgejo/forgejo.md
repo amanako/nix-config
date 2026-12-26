@@ -12,11 +12,7 @@ Pick at most one of these; both pull in the base instance:
 Without either, set `settings.sys.forgejo.listenAddress` to reach it directly; the
 port is then opened in the firewall.
 
-> Server refers to hosts for which `host.settings.core.hardware.deviceType` is set to `server`.
-
-On servers, `den.aspects.sys.tailscale-exposure.forgejo` turns on builtin ssh server listening on a port - today defaulting on 2222 - other than the default of 22 is required.
-The check is only about `isServer` which in tailscale aspect sets `--ssh` as `extraSetFlags` so any other way of enabling that same port won't open the server - for example if enabling it with tailscale set --ssh by hand,
-or through `extraUpFlags`, the flag reads false and the builtin server on 2222 doesn't start.
+Git over SSH is separate, and works with any of these: see [below](#git-over-ssh).
 
 After building and serving forgejo, first user - admin - can be created with this command:
 ```bash
@@ -45,5 +41,67 @@ sudo -u <user> env FORGEJO_WORK_DIR=<persistDir> forgejo admin user change-passw
 
  All of the commands above work because `forgejo` binary is included by default from `den.aspects.sys.forgejo`. If you get weird "Permission denied errors" despite running
  as sudo/root, check that binary is present and if not, run in a nix shell with forgejo.
+
+## Git over SSH
+
+SSH is off until the host includes one of these. Both pull in the base instance, but no way of serving
+the website:
+
+- `den.aspects.sys.tailscale-exposure.forgejo-ssh` offers it on the tailnet, on port 2222. Set
+  `settings.security.tailscale.tailnet` too.
+- `den.aspects.sys.forgejo.ssh` alone, to reach it directly on a LAN or a public server:
+
+  ```nix
+  settings.sys.forgejo.ssh = {
+    listenAddress = "0.0.0.0"; # also opens the port in the firewall
+    endpoint.domain = "ssh.example.com";
+  };
+  ```
+
+It is Forgejo's own SSH server, on port 2222 by default because the host's SSH server or Tailscale SSH usually has 22,
+for logging in to the host itself.
+
+### Which port to set
+
+| Setting | The port |
+|---|---|
+| `sys.forgejo.ssh.listenPort` | Forgejo opens on the host |
+| `sys.forgejo.ssh.endpoint.port` | people connect to; the same as `listenPort` unless you set it |
+| `sys.tailscale-exposure.forgejo-ssh.outwardPort` | people connect to through the Tailscale exposure |
+
+The first two differ with **port forwarding**: a router (or a VPS) takes connections on one port and passes them to
+another port on the host. For example, a router forwarding its port 22 to port 2222 of the host:
+
+```text
+git clone git@ssh.example.com:<owner>/<repo>.git
+  -> router, port 22       endpoint.port = 22
+  -> host, port 2222       listenPort = 2222
+```
+
+The setting only tells Forgejo which port to show; you set up the forwarding on the router. With port 22, clone
+addresses need no port at all.
+
+To have Forgejo itself listen on 22, set `listenPort = 22` on a host that doesn't include `security.ssh`. Otherwise
+both want the same port, and the build fails.
+
+Add your public key on the website under **Settings → SSH / GPG keys**. Then clone with the address the
+website shows, or set an alias for users including `den.aspects.security.ssh.peers`:
+
+```nix
+settings.sys.forgejo.ssh.alias = "forgejo";
+```
+
+```bash
+git clone forgejo:<owner>/<repo>.git
+```
+
+SSH offers the keys in your agent and the default ones (`~/.ssh/id_ed25519`, ...). If yours is elsewhere, name it in
+your user aspect, or you get `Permission denied (publickey)`:
+
+```nix
+hm.programs.ssh.settings.<alias>.identityFile = "~/keys/my_key";
+```
+
+The website shows the SSH address to everyone, also to visitors who can't reach it. HTTPS works for them.
 
 [forgejo]: https://forgejo.org

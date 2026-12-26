@@ -35,7 +35,6 @@ what the report says, otherwise to `"unspecified"`. Several aspects across the r
 
 - `"server"` — `security.tailscale` enables `--ssh`, `--advertise-exit-node`,
   `advertiseRoutes`, and `tailscale-gro-forwarding`;
-  `sys.tailscale-exposure.forgejo` starts Forgejo's built-in SSH server;
   `basic.preferences-installer` skips installing user GUI packages.
 - `"laptop"` — `core.hardware.nvidia` enables fine-grained GPU power management
   when `open = true` and `primeMode = "offload"`.

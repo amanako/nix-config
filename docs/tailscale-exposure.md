@@ -120,14 +120,16 @@ naming `security.tailscale.tailnet` when it isn't set.
 Each exposure claims its `outwardPort` as `tailnet` in the `ports` quirk, so two
 exposures on one Tailscale port fail the build, including a Serve and a Funnel,
 which Tailscale itself forbids. It doesn't claim its target: the service claims
-its own listener (see [design.md](design.md#a-service-owns-its-listener)). A
-claim the helper can't derive is merged into the aspect it returns, as
-Forgejo's exposure does for its built-in SSH server (`any`). See
+its own listener (see [design.md](design.md#a-service-owns-its-listener)). See
 [networking.md](networking.md) for the scopes and the rules, and for why an
 exposure needs no firewall rule.
 
 `--set-path` (multiple mounts on one Funnel port) is not supported yet, so two
 services cannot share a port even with different paths.
+
+Port 22 fails the build on hosts with Tailscale SSH (`deviceType = "server"`), which answers there
+itself. That isn't a `ports` claim, as OpenSSH works next to it: Tailscale answers on the tailnet
+address, OpenSSH on all others.
 
 ## Adding a new exposed service
 

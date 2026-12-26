@@ -22,7 +22,9 @@ Password authentication is **hardened off** (`PasswordAuthentication = false`,
 Users including `den.aspects.security.ssh.peers` get SSH aliases for the other
 hosts in the flake: `<host>-<name>` for each of a host's
 `settings.security.ssh.addresses` (e.g. `{vpn = "192.0.2.10";}`), `<host>-lan` from
-`core.hardware.static-ipv4` and `<host>-usb` from a USB tether.
+`core.hardware.static-ipv4` and `<host>-usb` from a USB tether. A service with an SSH
+server of its own can add one too, with its own user and port, like
+[Forgejo](../sys/forgejo/forgejo.md#git-over-ssh).
 
 ## Authorizing keys (step-by-step)
 

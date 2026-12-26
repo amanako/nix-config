@@ -99,7 +99,7 @@ which turns a wildcard address into loopback. Pass `prefix = "web"` for a
 second listener of one service (`webAddress`/`webPort` on pi-hole, whose DNS
 listener is opened by its module).
 
-These services follow it: Forgejo, Grafana, Prometheus, Harmonia, Calibre-Web,
+These services follow it: Forgejo (website and SSH), Grafana, Prometheus, Harmonia, Calibre-Web,
 Syncthing's web GUI and pi-hole's web interface.
 
 ## What is not checked
