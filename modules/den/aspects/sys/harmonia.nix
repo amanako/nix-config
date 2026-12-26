@@ -12,9 +12,9 @@ in {
   den.aspects.sys.harmonia = {
     description = ''
       Serve this host's /nix/store as a signed Harmonia binary cache. Make it
-      reachable either over the tailnet with `sys.tailscale-exposure.harmonia`
-      or at a URL of your own with `endpoint` (e.g. a public domain); hosts
-      including `core.nix.fleet-caches` then substitute from it.
+      reachable either with an exposure or at a URL of your own with
+      `endpoint` (e.g. a public domain); hosts including
+      `core.nix.fleet-caches` then substitute from it.
 
       Clients trust the cache through its signing key (`publicKey`), not its
       transport: every narinfo is checked against the key, so plain HTTP keeps
@@ -41,10 +41,8 @@ in {
           example = "https://cache.example.org";
           description = ''
             Base URL at which other hosts reach the cache, such as a public
-            domain. Takes precedence over the tailnet. Leave unset to derive it
-            from `sys.tailscale-exposure.harmonia`, when included, as
-            `http://<host>:<outwardPort>` (a MagicDNS name). Without either, the cache
-            is not offered to other hosts.
+            domain. Takes precedence over the URL an exposure publishes. Without
+            either, the cache is not offered to other hosts.
           '';
         };
 
@@ -111,16 +109,9 @@ in {
 
     binaryCaches = {host, ...}: let
       cfg = host.settings.sys.harmonia;
-      exposure = lib.attrByPath ["sys" "tailscale-exposure" "harmonia"] null host.settings;
-      url =
-        if cfg.endpoint != null
-        then cfg.endpoint
-        else if exposure != null
-        then "http://${host.hostName}:${toString exposure.outwardPort}"
-        else null;
     in
-      lib.optional (url != null) {
-        inherit url;
+      lib.optional (cfg.endpoint != null) {
+        url = cfg.endpoint;
         inherit (cfg) publicKey priority;
       };
 
