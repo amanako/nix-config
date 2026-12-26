@@ -12,6 +12,8 @@ in {
   den.aspects.security.tailscale = {
     description = "The easiest, most secure way to use WireGuard and 2FA.";
 
+    includes = [den.aspects.core.hardware];
+
     hostSettings = {host, ...}: let
       # One DNS label, as Tailscale writes machine and tailnet names.
       label = "[a-z0-9]([a-z0-9-]*[a-z0-9])?";
