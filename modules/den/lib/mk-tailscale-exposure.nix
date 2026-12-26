@@ -8,6 +8,28 @@
     mkTailscaleServeAspect = args: amanako.lib.mkTailscaleExposureAspect (args // {mode = "serve";});
     mkTailscaleFunnelAspect = args: amanako.lib.mkTailscaleExposureAspect (args // {mode = "funnel";});
 
+    # `https://<domain>[:<port>]/` of the exposure `name` on `host`. Every
+    # exposure on a host is served at the host's MagicDNS name.
+    tailscaleExposureUrl = {
+      host,
+      name,
+      port,
+    }: let
+      domain = amanako.lib.tailscaleExposureDomain {inherit host name;};
+    in "https://${domain}${lib.optionalString (port != 443) ":${toString port}"}/";
+
+    # Only read when an exposure needs it, so it fails there and not elsewhere.
+    tailscaleExposureDomain = {
+      host,
+      name,
+    }:
+      host.settings.security.tailscale.domain
+      |> lib.defaultTo (throw ''
+        sys.tailscale-exposure.${name}: ${host.name} needs its tailnet
+        domain. Set `security.tailscale.tailnet` (the tailnet's DNS name,
+        such as tail000000.ts.net) on it.
+      '');
+
     mkTailscaleExposureAspect = {
       name,
       serviceName ? null,
@@ -173,16 +195,11 @@
           else "Serve";
         ts = lib.getExe' config.services.tailscale.package "tailscale";
 
-        # Every exposure on a host is served at the host's MagicDNS name. Only
-        # read when an exposure needs it, so it fails there and not elsewhere.
-        domain =
-          host.settings.security.tailscale.domain
-          |> lib.defaultTo (throw ''
-            sys.tailscale-exposure.${name}: ${host.name} needs its tailnet
-            domain. Set `security.tailscale.tailnet` (the tailnet's DNS name,
-            such as tail000000.ts.net) on it.
-          '');
-        url = "https://${domain}${lib.optionalString (ep.port != 443) ":${toString ep.port}"}/";
+        domain = amanako.lib.tailscaleExposureDomain {inherit host name;};
+        url = amanako.lib.tailscaleExposureUrl {
+          inherit host name;
+          inherit (ep) port;
+        };
       in
         lib.mkMerge [
           {
