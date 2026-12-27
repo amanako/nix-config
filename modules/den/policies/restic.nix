@@ -1,0 +1,19 @@
+{den, ...}: let
+  inherit (den.lib.policy) pipe;
+in {
+  den.policies = {
+    # What aspects persist is what a backup needs, whether or not the host uses
+    # impermanence. `pipe.as` leaves `persistHost` as it is for its own readers.
+    backup-persisted-paths = {host, ...}: [
+      (pipe.from "persistHost" [
+        (pipe.transform (contribution: {
+          persisted = true;
+          paths =
+            map (entry: entry.directory or entry) contribution.directories
+            ++ map (entry: entry.file or entry) contribution.files;
+        }))
+        (pipe.as "backupPaths")
+      ])
+    ];
+  };
+}
