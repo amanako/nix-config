@@ -68,6 +68,7 @@
 
       # Works for namespaces as well
       zen-browser.full
+      zen-browser.sync.account
       niri.full
 
       nixvim.entry

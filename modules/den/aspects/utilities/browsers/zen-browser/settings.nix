@@ -35,19 +35,19 @@
           "browser.warnonquit" = false;
           "browser.url.quicksuggest.enabled" = false;
           "browser.url.quicksuggest.online.enabled" = false;
+          # Kept out of sync even when signed in, see `zen-browser.sync.account` for the rest
           "services.sync.engine.addons" = false;
           "services.sync.engine.addresses" = false;
-          "services.sync.engine.credicards" = false;
+          "services.sync.engine.creditcards" = false;
           "services.sync.engine.passwords" = false;
-          "services.sync.engine.bookmarks" = true;
-          "services.sync.engine.history" = true;
-          "services.sync.engine.prefs" = true;
-          "services.sync.engine.tabs" = true;
-          "services.sync.engine.workspaces" = true;
           # Automatically enable newly installed extensions
           "extensions.autoDisableScopes" = 0;
 
-          "zen.window-sync.enabled" = false;
+          # Without window sync zen restores spaces from firefox's own session and
+          # ignores `zen-sessions.jsonlz4`, so declared spaces are never applied
+          # nor removed. Only pinned tabs are shared between windows.
+          "zen.window-sync.enabled" = true;
+          "zen.window-sync.sync-only-pinned-tabs" = true;
           "zen.welcome-screen.seen" = true;
 
           # Force workspace containers

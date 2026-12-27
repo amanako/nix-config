@@ -14,6 +14,7 @@ containers, and spaces through quirks.
 | `zen-browser.extensions` | Installs extensions from `firefox-addons` (uBlock Origin, Dark Reader, Proton Pass, Vimium C, Addy.io) and pre-configures uBlock/Dark Reader. |
 | `zen-browser.policies` | Enterprise privacy/telemetry policies (`NoDefaultBookmarks = true`, tracking protection, EME). |
 | `zen-browser.settings` | `about:config` defaults and workspace container enforcement. |
+| `zen-browser.sync.account` | Opt-in sync of browsing data, spaces and all open tabs through a Mozilla account. Not part of `zen-browser._` or `zen-browser.full`. |
 | `zen-browser.bookmarks` | Bookmarks placeholder (`settings = []`). |
 | `zen-browser.containers.example` / `zen-browser.spaces.examples` | Reference aspects showing `containers` and `spaces` via `zenProfileSettings`. |
 
@@ -91,6 +92,12 @@ den.aspects.<user>.search-engines = {
 - **`profileName` and persistence.** `zen-browser.entry` persists
   `.config/zen/${user.userName}`, so with another `profileName` on a host that
   doesn't persist `/home`, add its directory to `persistUser` yourself.
-- **Avoid `zen-browser.full` if you declare custom `spaces`/`containers`.**
-  `zen-browser._` pulls in `containers.example` and `spaces.examples`, which
-  can collide with your own IDs/positions.
+- **`zen-browser._` contains only direct subaspects.** Nested ones
+  (`sync.account`, `containers.example`, `spaces.examples`, `search.*`) have to
+  be included by name; `zen-browser.full` adds only `search._`.
+- **Keep `zen.window-sync.enabled` on.** Despite its name it has nothing to do
+  with syncing between devices. Without it Zen ignores the session file Home
+  Manager writes, so declared spaces are neither applied nor removed.
+  `sync-only-pinned-tabs` keeps regular tabs separate for each window.
+- **Close Zen before rebuilding when changing `spaces`.** The change is skipped
+  while it runs. Move tabs out of a space before removing it.
