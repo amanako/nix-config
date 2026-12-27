@@ -51,6 +51,11 @@
             listenPort = 8200;
             dataDir = "/data";
             maxAge = 3;
+            keep = {
+              daily = 7;
+              weekly = 5;
+              monthly = 12;
+            };
           };
         };
         resticClients =

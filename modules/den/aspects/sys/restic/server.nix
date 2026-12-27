@@ -58,6 +58,19 @@ in {
           example = 7;
           description = "Days without a backup from a host after which users of this one are notified.";
         };
+
+        keep =
+          {
+            daily = 7;
+            weekly = 5;
+            monthly = 12;
+          }
+          |> lib.mapAttrs (period: default:
+            mkOption {
+              type = types.ints.unsigned;
+              inherit default;
+              description = "How many ${period} backups of each host `restic-prune` keeps.";
+            });
       };
 
     persistHost = {host, ...}: {
@@ -108,6 +121,51 @@ in {
         |> lib.sort (a: b: a.name < b.name);
       clients = choosing |> lib.filter (client: client.passwordHash != null);
       without = choosing |> lib.filter (client: client.passwordHash == null) |> map (client: client.name);
+
+      # By hand, as deleting takes the repository password, which this host
+      # shouldn't have. It also lets someone look first: a client can't delete
+      # backups, but one that was broken into could add some with false dates, so
+      # that good ones are the ones to go.
+      prune = pkgs.writeShellScriptBin "restic-prune" ''
+        set -euo pipefail
+        PATH=${lib.makeBinPath [pkgs.coreutils pkgs.util-linux pkgs.restic]}
+        clients=(${lib.escapeShellArgs (map (client: client.name) clients)})
+
+        if [[ $EUID -ne 0 ]]; then
+          echo "Run this as root." >&2
+          exit 1
+        fi
+        repository=${lib.escapeShellArg cfg.dataDir}/''${1:-}
+        if [[ $# -ne 1 || $1 == */* || ! -e $repository/config ]]; then
+          echo "Usage: restic-prune <host>, one that has backed up here (''${clients[*]})" >&2
+          exit 1
+        fi
+
+        read -rsp "Repository password of $1: " RESTIC_PASSWORD
+        echo
+        export RESTIC_PASSWORD
+
+        cd /
+        # The server's user, so that it can still read what is rewritten.
+        restic() { runuser -u restic -- restic --no-cache --repo "$repository" "$@"; }
+        # By host only: a changed list of paths would otherwise start a new count.
+        forget() {
+          restic forget --group-by host \
+            --keep-daily ${toString cfg.keep.daily} \
+            --keep-weekly ${toString cfg.keep.weekly} \
+            --keep-monthly ${toString cfg.keep.monthly} "$@"
+        }
+
+        # Only locks left behind by interrupted backups.
+        restic unlock
+        forget --dry-run
+        read -rp "Delete the backups listed under \"remove\"? [y/N] " answer
+        if [[ $answer != [yY] ]]; then
+          echo "Nothing deleted."
+          exit 0
+        fi
+        forget --prune
+      '';
     in {
       # Not assertions: the server works, and what is missing is on other hosts,
       # which shouldn't keep this one from being rebuilt.
@@ -120,6 +178,8 @@ in {
           sys.restic.server: these hosts chose ${host.name}, but can't back up to it yet, as they have no password: ${lib.concatStringsSep ", " without}.
           Run `just restic-secret <host>`, set the `serverPasswordHash` it prints, and rebuild ${host.name} again.
         '';
+
+      environment.systemPackages = [prune];
 
       networking.firewall = amanako.lib.listenFirewall listener;
 
