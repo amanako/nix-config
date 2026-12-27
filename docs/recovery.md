@@ -1,7 +1,8 @@
 # Backups and recovery
 
 What the configuration can't bring back, how to keep a copy of it, and what to do when something is lost.
-Nothing here is automated: no aspect makes backups yet.
+Hosts can back up to each other automatically: see
+[Backups with restic](../modules/den/aspects/sys/restic/restic.md). The keys below still need a copy elsewhere.
 
 <!-- toc -->
 
@@ -16,8 +17,9 @@ Nothing here is automated: no aspect makes backups yet.
 
 <!-- tocstop -->
 
-`<persistenceDir>` is the host's `settings.core.impermanence.persistenceDir`, `/nix/persist/system` by default. For
-a machine that doesn't boot, see [new-machine.md](new-machine.md#when-it-doesnt-boot).
+`<persistenceDir>` is the host's `settings.core.impermanence.persistenceDir`, `/nix/persist/system` by default. Hosts
+without impermanence have none: there, back up `/home` and the services' directories in `/var/lib` instead, which are
+at their usual paths. For a machine that doesn't boot, see [new-machine.md](new-machine.md#when-it-doesnt-boot).
 
 ## What to back up
 
@@ -56,6 +58,9 @@ nix shell nixpkgs#age -c age -d keys.tar.gz.age | tar tz
 Repeat it when you [replace a key](sops-secrets.md#replacing-an-age-key).
 
 ## Everything else
+
+With another host to back up to, use the [aspects](../modules/den/aspects/sys/restic/restic.md). By hand, for example
+to an external disk:
 
 [restic] encrypts the backup, stores only what changed, and keeps older versions. `<repo>` is a folder on an
 external disk, or `sftp:<user>@<host>:<path>` on another machine. Create it once, and keep its password outside this
@@ -103,6 +108,9 @@ isn't in the archives, only in a backup.
 
 ### A file from the backup
 
+On a host backing up with the aspects, `sudo restic-<server>` replaces `sudo nix run nixpkgs#restic --` and
+`-r <repo>` below.
+
 ```bash
 sudo nix run nixpkgs#restic -- snapshots -r <repo>
 sudo nix run nixpkgs#restic -- restore latest:<persistenceDir>/.backup/<folder> -r <repo> \
@@ -125,6 +133,9 @@ Follow [new-machine.md](new-machine.md) with these differences:
    ```bash
    nix run nixpkgs#restic -- restore latest:<persistenceDir>/.backup -r <repo> --target /mnt<persistenceDir>
    ```
+
+   For a backup made by the aspects, `<repo>` is `/var/lib/restic/<host>` on the server, or a copy of it.
+   Restoring needs the repository password.
 
    With `mountHomeDir = true`, restore `latest:/home/.backup` to `/mnt/home` as well.
 3. Install as in step 7, without the `chown`: the backup has the right owners.

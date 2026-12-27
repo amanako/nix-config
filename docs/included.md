@@ -62,6 +62,7 @@ Refer to these as it will be updated from time to time to conform to overall des
 | Git Forge | [forgejo] |
 | Book Server & Sync | [calibre-web] + [syncthing] |
 | Flashcard Sync | [anki] sync server |
+| Backups | [restic] |
 | Monitoring & Dashboards | [prometheus] (`node_exporter`) + [grafana] |
 | DNS & DHCP | [pi-hole] |
 | Mesh VPN & Exposures | [tailscale] (Serve / Funnel) |
@@ -149,6 +150,7 @@ Refer to these as it will be updated from time to time to conform to overall des
 [gnupg]: https://gnupg.org
 [grafana]: https://grafana.com
 [harmonia]: https://github.com/nix-community/harmonia
+[restic]: https://restic.net
 [helix]: https://helix-editor.com
 [impermanence]: https://github.com/nix-community/impermanence
 [iwd]: https://iwd.wiki.kernel.org
