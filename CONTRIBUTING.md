@@ -4,7 +4,7 @@ Issues, questions and pull requests are very welcome, including small ones such 
 the docs that didn't work for you. This is the configuration of real machines, so not every
 feature will fit. If you plan something large make sure to open an issue first.
 
-AI-assisted contributions are welcome as well, but they should specify it and the model if possible.
+AI-assisted contributions are welcome as well.
 
 The repository lives on [Codeberg](https://codeberg.org/amanako/nix-config). The one on [GitHub](https://github.com/amanako/nix-config) is
 a mirror that gets overwritten, with disabled pull requests and issues so if possible open issues and pull requests on Codeberg.
@@ -38,8 +38,13 @@ Please leave `flake.lock` updates out unless the change needs them. CI makes tho
 Titles follow [Conventional Commits](https://www.conventionalcommits.org), with the affected
 part as the scope: `fix(niri): ...`, `docs: ...`. Keep unrelated changes in separate commits.
 
-Adding a new editor/compositor etc. should have the scope mention said category, while
-additions/edits to present ones can mention the editor/compositor directly.
+The commit introducing something new, such as an editor, compositor or service, has its category as the scope and
+names it in the title. Later ones use its own name:
+
+```
+feat(sys): introduce restic by collecting what to back up
+feat(restic): add an append-only server
+```
 
 ## Documentation
 

@@ -394,6 +394,9 @@ no amend, no push, and no PRs. Make the edits, stage files only when required
 (new `.nix` files must be `git add`ed for `import-tree` to see them), and leave
 committing — and any history shaping like `jj split` — to the user.
 
+When the user does ask for commits or their messages, follow
+[Commits](CONTRIBUTING.md#commits) in `CONTRIBUTING.md`, including how to choose the scope.
+
 ## Style conventions (from `docs/design.md`)
 
 These are enforced by code review and matter for consistency:
