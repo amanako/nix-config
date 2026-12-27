@@ -43,6 +43,11 @@ secret path *args:
 anki-sync-secret user_at_host:
     ./scripts/anki-sync-secret.sh "{{ user_at_host }}"
 
+# Create the password a host logs in to its restic server with, encrypted, and print the hash for the server
+[group('secrets')]
+restic-secret host:
+    ./scripts/restic-secret.sh "{{ host }}"
+
 # Regenerate .sops.yaml and give its current recipients access to every secret (doesn't change the secrets or their data keys)
 [group('secrets')]
 secrets-sync:

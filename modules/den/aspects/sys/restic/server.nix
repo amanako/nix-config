@@ -106,7 +106,7 @@ in {
         ''
         ++ lib.optional (without != []) ''
           sys.restic.server: these hosts chose ${host.name}, but can't back up to it yet, as they have no password: ${lib.concatStringsSep ", " without}.
-          Set their `serverPasswordHash`, and rebuild ${host.name} again.
+          Run `just restic-secret <host>`, set the `serverPasswordHash` it prints, and rebuild ${host.name} again.
         '';
 
       networking.firewall = amanako.lib.listenFirewall listener;

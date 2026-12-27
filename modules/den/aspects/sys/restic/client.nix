@@ -10,7 +10,7 @@
     types
     ;
 
-  # Persisted: when the last backup succeeded.
+  # Persisted: when the last backup succeeded, and a place for a password file.
   stateDir = "restic-client";
 
   # In /etc. What is backed up, to look at on the host too.
@@ -39,13 +39,13 @@ in {
 
       serverPasswordHash = mkOption {
         type = types.nullOr (types.strMatching "\\$2[aby]\\$[0-9]{2}\\$.{53}");
-        # Checked below, so the other settings can be read before it is set.
+        # Checked below: `just restic-secret` reads the settings before it is set.
         default = null;
         example = "$2b$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ01234";
         description = ''
           Bcrypt hash of the password in `serverPassword`, from which the server
-          makes the account. Required. It ends up in the Nix store, which is fine
-          for a long random password only.
+          makes the account. Required; `just restic-secret` prints it. It ends up in the
+          Nix store, which is fine for a long random password only.
         '';
       };
 
@@ -153,6 +153,41 @@ in {
       onBtrfs = roots |> lib.filter (path: amanako.lib.fsTypeOf config path == "btrfs");
 
       unit = "restic-backups-${cfg.server}";
+
+      # For `repositoryPasswordFile`; with sops, the password is made there.
+      createPassword = pkgs.writeShellScriptBin "restic-create-password" ''
+        set -euo pipefail
+        PATH=${lib.makeBinPath [pkgs.coreutils]}
+        file=${lib.escapeShellArg cfg.repositoryPasswordFile}
+
+        if [[ $EUID -ne 0 ]]; then
+          echo "Run this as root." >&2
+          exit 1
+        fi
+        # Replacing it would lock the existing backup.
+        if [[ -e $file ]]; then
+          echo "$file already exists, leaving it alone." >&2
+          exit 1
+        fi
+
+        # Files made from here on are readable by root only.
+        umask 077
+        mkdir -p "$(dirname "$file")"
+
+        # Random bytes, of which `tr` keeps the letters and digits and `cut` the
+        # first 48. About a quarter is kept, so 1024 bytes are plenty.
+        password=$(head -c 1024 /dev/urandom | LC_ALL=C tr -dc 'a-zA-Z0-9' | cut -c1-48)
+        if [[ ''${#password} -ne 48 ]]; then
+          echo "Couldn't generate a password." >&2
+          exit 1
+        fi
+        printf '%s\n' "$password" > "$file"
+
+        echo "Wrote $file. Save this password outside your machines now,"
+        echo "since the backup can't be read without it:"
+        echo
+        echo "  $password"
+      '';
     in {
       assertions = [
         {
@@ -162,8 +197,8 @@ in {
         {
           assertion = cfg.serverPasswordHash != null;
           message = ''
-            sys.restic.client: ${host.name} has no account on ${cfg.server} yet. Set
-            `settings.sys.restic.client.serverPasswordHash` to the bcrypt hash of its password.
+            sys.restic.client: ${host.name} has no account on ${cfg.server} yet. Run `just restic-secret ${host.name}`
+            and set `settings.sys.restic.client.serverPasswordHash` to the hash it prints.
           '';
         }
         {
@@ -233,6 +268,8 @@ in {
           Unit = "restic-backup-if-due.service";
         };
       };
+
+      environment.systemPackages = lib.optional (cfg.repositoryPasswordFile != null) createPassword;
 
       environment.etc.${pathsFile}.text = roots |> lib.unique |> map source.frozen |> lib.concatLines;
 

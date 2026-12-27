@@ -298,6 +298,7 @@ that the generated flake is unchanged.
 | `files`                            |       | Write generated files (`.sops.yaml`)                  |
 | `secret path`                      |       | Create or edit an encrypted secret                    |
 | `anki-sync-secret user@host`       |       | Create a user's account secrets for the Anki sync server |
+| `restic-secret host`               |       | Create the password a host logs in to its restic server with |
 | `secrets-sync`                     |       | `files` + update who can decrypt existing secrets     |
 | `repl`                             | `r`   | `nix repl` on this flake                              |
 | `fwrite`                           | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |

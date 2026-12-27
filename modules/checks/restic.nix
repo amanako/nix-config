@@ -128,6 +128,7 @@
         sys.restic.client = {
           inherit server serverPasswordHash;
           interval = 20;
+          repositoryPasswordFile = null;
           btrfs-snapshot.subvolumes = ["/persist"] ++ lib.optional mountHomeDir "/home";
         };
       };
