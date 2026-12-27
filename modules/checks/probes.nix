@@ -115,6 +115,16 @@
       userSettings.utilities.anki.web-sync.syncKeyFile = "/probe/key";
     };
 
+    # Without impermanence, sops, btrfs snapshots and Tailscale. Its server would
+    # be another host, so this only stands for one: see the check `restic`.
+    restic-server = {
+      host = [den.aspects.sys.restic.server];
+      hostSettings.sys.restic.server = {
+        listenAddress = "0.0.0.0";
+        endpoint = "http://backup.example.org:8200/";
+      };
+    };
+
     # AnkiWeb. The secret only has to look encrypted for the user's key.
     anki-web = {
       # `security.sops` on a user still reads the host's settings for it.
