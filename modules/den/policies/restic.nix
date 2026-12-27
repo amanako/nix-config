@@ -2,7 +2,15 @@
   inherit (den.lib.policy) pipe;
 in {
   den.policies = {
-    # Every host backing up, for the server it chose.
+    # Every host's restic server, for a client choosing one.
+    collect-restic-servers = {host, ...}: [
+      (pipe.from "resticServers" [
+        (pipe.collectAll ({host, ...}: true))
+        pipe.withProvenance
+      ])
+    ];
+
+    # The other direction: every host backing up, for the server it chose.
     collect-restic-clients = {host, ...}: [
       (pipe.from "resticClients" [
         (pipe.collectAll ({host, ...}: true))

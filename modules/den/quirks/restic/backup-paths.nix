@@ -5,12 +5,6 @@
     types
     ;
 in {
-  # Until the client reads them.
-  amanako.quirkKinds = {
-    backupPaths = ["host"];
-    backupExcludeHost = ["host"];
-  };
-
   den.quirks = {
     backupPaths = {
       description = ''

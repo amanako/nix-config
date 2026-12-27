@@ -5,9 +5,6 @@
     types
     ;
 in {
-  # Until the client reads it.
-  amanako.quirkKinds.resticServers = ["host"];
-
   # Each side's records are read by the other one, on another host.
   den.quirks = {
     resticServers = {
