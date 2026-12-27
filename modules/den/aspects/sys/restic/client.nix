@@ -10,6 +10,9 @@
     types
     ;
 
+  # Persisted: when the last backup succeeded.
+  stateDir = "restic-client";
+
   # In /etc. What is backed up, to look at on the host too.
   pathsFile = "restic-client/paths";
 in {
@@ -41,6 +44,17 @@ in {
           Bcrypt hash of the password in `serverPassword`, from which the server
           makes the account. Required. It ends up in the Nix store, which is fine
           for a long random password only.
+        '';
+      };
+
+      interval = mkOption {
+        type = types.ints.positive;
+        default = 20;
+        example = 6;
+        description = ''
+          Hours after a successful backup before the next one. It then starts
+          as soon as the server is reachable, so the server may be a machine
+          that isn't always on.
         '';
       };
     };
@@ -79,6 +93,13 @@ in {
       inherit (cfg) server;
       passwordHash = cfg.serverPasswordHash;
     };
+
+    persistHost.directories = [
+      {
+        directory = "/var/lib/${stateDir}";
+        mode = "0700";
+      }
+    ];
 
     nixos = {
       config,
@@ -195,14 +216,43 @@ in {
           ];
         extraBackupArgs = ["--exclude-caches"];
         timerConfig = {
-          OnCalendar = "daily";
+          OnCalendar = "*:0/30";
           RandomizedDelaySec = "5min";
+          Unit = "restic-backup-if-due.service";
         };
       };
 
       environment.etc.${pathsFile}.text = roots |> lib.unique |> lib.concatLines;
 
       systemd.services = {
+        # What the timer starts. Starting the backup itself skips these checks.
+        restic-backup-if-due = {
+          description = "Back up to ${cfg.server} if it is time and it is reachable";
+          wants = ["network-online.target"];
+          after = ["network-online.target"];
+          path = [pkgs.coreutils pkgs.curl];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            stamp=/var/lib/${stateDir}/last-success
+            if [[ -e $stamp ]]; then
+              age=$(( $(date +%s) - $(stat -c %Y "$stamp") ))
+              # A negative age means the clock was wrong: back up.
+              if (( age >= 0 && age < ${toString (cfg.interval * 3600)} )); then
+                echo "The last backup is recent enough."
+                exit 0
+              fi
+            fi
+
+            # Any answer will do, including "unauthorized".
+            if ! curl --silent --output /dev/null --max-time 20 ${lib.escapeShellArg url}; then
+              echo "${cfg.server} isn't reachable, trying again later."
+              exit 0
+            fi
+
+            systemctl start --no-block ${unit}.service
+          '';
+        };
+
         ${unit} = {
           environment.RESTIC_REST_USERNAME = host.name;
           serviceConfig = {
@@ -210,6 +260,9 @@ in {
             # in a terminal. Not in `environment`, which `restic-<server>`
             # takes over.
             Environment = ["RESTIC_PROGRESS_FPS=0.1"];
+            ExecStartPost = "${lib.getExe' pkgs.coreutils "touch"} /var/lib/${stateDir}/last-success";
+            StateDirectory = stateDir;
+            StateDirectoryMode = "0700";
             # Restic's "some files couldn't be read", which is normal while they
             # are in use.
             SuccessExitStatus = [3];

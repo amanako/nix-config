@@ -89,6 +89,7 @@
         };
         sys.restic.client = {
           inherit server serverPasswordHash;
+          interval = 20;
         };
       };
     };
