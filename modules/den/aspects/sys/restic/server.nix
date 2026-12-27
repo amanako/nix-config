@@ -9,6 +9,9 @@
     mkOption
     types
     ;
+
+  # Holds the report for `sys.restic.server.notify`.
+  runtimeDir = "restic-server-age";
 in {
   den.aspects.sys.restic.server = {
     description = ''
@@ -19,6 +22,8 @@ in {
     '';
 
     includes = [den.policies.collect-restic-clients];
+
+    provides.to-users.includes = [den.aspects.sys.restic.server.notify];
 
     hostSettings =
       amanako.lib.listenOptions {
@@ -45,6 +50,13 @@ in {
             Leave unset when an exposure publishes its own. Without either, the
             server isn't offered to other hosts.
           '';
+        };
+
+        maxAge = mkOption {
+          type = types.ints.positive;
+          default = 3;
+          example = 7;
+          description = "Days without a backup from a host after which users of this one are notified.";
         };
       };
 
@@ -136,6 +148,58 @@ in {
 
         services = {
           restic-rest-server.unitConfig.RequiresMountsFor = [cfg.dataDir];
+
+          # Reading the dates of the files takes no password.
+          restic-server-age = {
+            description = "Look for hosts that stopped backing up";
+            unitConfig.RequiresMountsFor = [cfg.dataDir];
+            serviceConfig = {
+              Type = "oneshot";
+              User = "restic";
+              Group = "restic";
+              RuntimeDirectory = runtimeDir;
+              RuntimeDirectoryPreserve = true;
+            };
+            path = [pkgs.coreutils pkgs.findutils];
+            script = ''
+              # One line for each host whose newest backup is too old.
+              report=
+              for client in ${lib.escapeShellArgs (map (client: client.name) clients)}; do
+                newest=$(find ${lib.escapeShellArg cfg.dataDir}/"$client"/snapshots -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -n 1)
+                if [[ -z $newest ]]; then
+                  report+="$client has never backed up."$'\n'
+                else
+                  days=$(( ($(date +%s) - ''${newest%.*}) / 86400 ))
+                  if (( days >= ${toString cfg.maxAge} )); then
+                    report+="$client last backed up $days days ago."$'\n'
+                  fi
+                fi
+              done
+
+              cd "$RUNTIME_DIRECTORY"
+              if [[ -z $report ]]; then
+                rm -f pending report
+              elif [[ ! -e pending ]]; then
+                # This host may just have woken up. Give the others until the next
+                # run to catch up.
+                touch pending
+              else
+                printf '%s' "$report" > report
+                printf '%s' "$report" >&2
+                exit 1
+              fi
+            '';
+          };
+        };
+
+        # Monotonic, so time spent asleep doesn't count.
+        timers.restic-server-age = {
+          description = "Look for hosts that stopped backing up";
+          wantedBy = ["timers.target"];
+          timerConfig = {
+            OnBootSec = "1h";
+            OnUnitActiveSec = "1h";
+          };
         };
       };
     };

@@ -50,6 +50,7 @@
             listenAddress = "127.0.0.1";
             listenPort = 8200;
             dataDir = "/data";
+            maxAge = 3;
           };
         };
         resticClients =
