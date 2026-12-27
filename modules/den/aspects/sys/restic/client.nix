@@ -112,6 +112,7 @@ in {
     }: let
       cfg = host.settings.sys.restic.client;
       source = amanako.lib.backupSource host;
+      fromSnapshots = amanako.lib.includesAspect {inherit host;} den.aspects.sys.restic.client.btrfs-snapshot;
 
       names = resticServers |> map (record: record.source.host.name) |> lib.unique |> lib.concatStringsSep ", ";
       urls =
@@ -146,6 +147,8 @@ in {
         else source.persisted path;
 
       unknown = excludes |> lib.filter (path: !(amanako.lib.isWithin declared path));
+
+      onBtrfs = roots |> lib.filter (path: amanako.lib.fsTypeOf config path == "btrfs");
 
       unit = "restic-backups-${cfg.server}";
     in {
@@ -187,6 +190,12 @@ in {
         }
       ];
 
+      warnings = lib.optional (!fromSnapshots && onBtrfs != []) ''
+        sys.restic.client: ${host.name} backs up files while they are in use, which can save a database
+        half-written, although it has btrfs (${lib.concatStringsSep ", " onBtrfs}). Include
+        `den.aspects.sys.restic.client.btrfs-snapshot` instead of `sys.restic.client`.
+      '';
+
       services.restic.backups.${cfg.server} = {
         # Accounts only reach repositories below their own name.
         repository = "rest:${url}${host.name}/";
@@ -209,6 +218,7 @@ in {
           |> map sourceOf
           # Previous roots, which hold only what wasn't persisted.
           |> lib.concat (lib.optional source.impermanent "${toString impermanence.persistenceDir}/old_roots")
+          |> map source.frozen
           |> lib.concat [
             ".cache"
             ".Trash-*"
@@ -222,7 +232,7 @@ in {
         };
       };
 
-      environment.etc.${pathsFile}.text = roots |> lib.unique |> lib.concatLines;
+      environment.etc.${pathsFile}.text = roots |> lib.unique |> map source.frozen |> lib.concatLines;
 
       systemd.services = {
         # What the timer starts. Starting the backup itself skips these checks.
@@ -255,18 +265,19 @@ in {
 
         ${unit} = {
           environment.RESTIC_REST_USERNAME = host.name;
-          serviceConfig = {
-            # A line of progress every 10 seconds, which restic otherwise only shows
-            # in a terminal. Not in `environment`, which `restic-<server>`
-            # takes over.
-            Environment = ["RESTIC_PROGRESS_FPS=0.1"];
-            ExecStartPost = "${lib.getExe' pkgs.coreutils "touch"} /var/lib/${stateDir}/last-success";
-            StateDirectory = stateDir;
-            StateDirectoryMode = "0700";
+          serviceConfig =
+            {
+              # A line of progress every 10 seconds, which restic otherwise only shows
+              # in a terminal. Not in `environment`, which `restic-<server>`
+              # takes over.
+              Environment = ["RESTIC_PROGRESS_FPS=0.1"];
+              ExecStartPost = "${lib.getExe' pkgs.coreutils "touch"} /var/lib/${stateDir}/last-success";
+              StateDirectory = stateDir;
+              StateDirectoryMode = "0700";
+            }
             # Restic's "some files couldn't be read", which is normal while they
-            # are in use.
-            SuccessExitStatus = [3];
-          };
+            # are in use, but not in a snapshot.
+            // lib.optionalAttrs (!fromSnapshots) {SuccessExitStatus = [3];};
         };
       };
     };

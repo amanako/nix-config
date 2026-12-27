@@ -1,5 +1,5 @@
 # Tests for `sys.restic.client`: where it reads files from with and without
-# impermanence, the checks on what is excluded, and the server it
+# impermanence and snapshots, the checks on what is excluded, and the server it
 # picks from `resticServers`.
 {
   lib,
@@ -66,11 +66,36 @@
 
     failures = result: result.assertions |> lib.filter (assertion: !assertion.assertion) |> lib.length;
 
-    config.users.users.ana.home = "/home/ana";
+    snapshots =
+      (import ../den/aspects/sys/restic/btrfs-snapshot.nix {inherit amanako den lib;})
+      .den
+      .aspects
+      .sys
+      .restic
+      .client
+      .btrfs-snapshot
+      .nixos;
+
+    # `/persist` is of type `fsType`, below a root of another one.
+    mkConfig = fsType: {
+      users.users.ana.home = "/home/ana";
+      fileSystems = {
+        "/" = {
+          mountPoint = "/";
+          fsType = "ext4";
+        };
+        "/persist" = {
+          mountPoint = "/persist";
+          inherit fsType;
+        };
+      };
+    };
+    config = mkConfig "btrfs";
 
     mkHost = {
       impermanence ? true,
       mountHomeDir ? false,
+      snapshot ? false,
       server ? "box",
       serverPasswordHash ? "hash",
     }: {
@@ -78,7 +103,8 @@
       # What `amanako.lib.includesAspect` reads.
       id_hash = "test";
       __pathSetByScope.test =
-        lib.optionalAttrs impermanence {"core/impermanence" = true;};
+        lib.optionalAttrs impermanence {"core/impermanence" = true;}
+        // lib.optionalAttrs snapshot {"sys/restic/client/btrfs-snapshot" = true;};
       users.ana.userName = "ana";
       settings = {
         core = lib.optionalAttrs impermanence {
@@ -90,6 +116,7 @@
         sys.restic.client = {
           inherit server serverPasswordHash;
           interval = 20;
+          btrfs-snapshot.subvolumes = ["/persist"] ++ lib.optional mountHomeDir "/home";
         };
       };
     };
@@ -125,6 +152,7 @@
       paths = result.environment.etc."restic-client/paths".text |> lib.trim |> lib.splitString "\n";
       excludes = lib.drop 3 (lib.head (lib.attrValues result.services.restic.backups)).exclude;
       failures = failures result;
+      warnings = lib.length result.warnings;
     };
   in {
     checks.restic = mkEvalTests "restic" {
@@ -134,6 +162,25 @@
           paths = ["/persist"];
           excludes = ["/persist/old_roots" "/persist/var/lib/b/cache"];
           failures = 0;
+          # On btrfs, but without snapshots.
+          warnings = 1;
+        };
+      };
+
+      # `/home` is a subvolume of its own then.
+      testSnapshotsWithHome = {
+        expr = evalClient {
+          host = {
+            snapshot = true;
+            mountHomeDir = true;
+          };
+          excludes = ["/var/lib/b"];
+        };
+        expected = {
+          paths = ["/persist/.backup" "/home/.backup"];
+          excludes = ["/persist/.backup/old_roots" "/persist/.backup/var/lib/b"];
+          failures = 0;
+          warnings = 0;
         };
       };
 
@@ -148,6 +195,7 @@
           paths = ["/var/lib/a" "/var/lib/b" "/mnt/photos" "/home/ana"];
           excludes = ["/home/ana/big"];
           failures = 0;
+          warnings = 0;
         };
       };
 
@@ -161,6 +209,7 @@
           paths = ["/persist" "/mnt/photos"];
           excludes = ["/persist/old_roots" "/mnt/photos/raw"];
           failures = 0;
+          warnings = 1;
         };
       };
 
@@ -229,6 +278,18 @@
           accounts = "a:hash-a\n";
           warnings = 1;
         };
+      };
+
+      testSnapshotNeedsBtrfs = {
+        expr =
+          ["btrfs" "auto" "ext4"]
+          |> map (fsType:
+            failures (snapshots {
+              config = mkConfig fsType;
+              host = mkHost {snapshot = true;};
+              inherit pkgs;
+            }));
+        expected = [0 0 1];
       };
     };
   };
