@@ -12,6 +12,11 @@
       ".local/share/flatpak"
     ];
 
+    # Downloaded again from the declared packages. Their data is in `.var/app`.
+    backupExcludeUser.paths =
+      map (directory: ".local/share/flatpak/${directory}")
+      ["app" "repo" "runtime"];
+
     hm = {pkgs, ...}: {
       imports = [
         inputs.flatpaks.homeModules.default

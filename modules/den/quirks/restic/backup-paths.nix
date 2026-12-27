@@ -5,6 +5,9 @@
     types
     ;
 in {
+  # Read through `provides.to-hosts`, from which the kind isn't inferred.
+  amanako.quirkKinds.backupExcludeUser = ["user"];
+
   den.quirks = {
     backupPaths = {
       description = ''
@@ -45,6 +48,22 @@ in {
           default = [];
           example = ["/var/lib/prometheus2"];
           description = "Absolute paths, or restic patterns starting with one.";
+        };
+      };
+    };
+
+    backupExcludeUser = {
+      description = ''
+        A user's paths not worth backing up, by the aspect persisting them.
+        Caches and trash are always left out.
+      '';
+
+      type = types.submodule {
+        options.paths = mkOption {
+          type = types.listOf (types.strMatching "[^/].*");
+          default = [];
+          example = ["Downloads"];
+          description = "Paths relative to the home directory, or restic patterns starting with one.";
         };
       };
     };

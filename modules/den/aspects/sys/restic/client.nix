@@ -28,6 +28,8 @@ in {
       den.policies.collect-restic-servers
     ];
 
+    provides.to-users.includes = [den.aspects.sys.restic.client.user-excludes];
+
     hostSettings = {
       server = mkOption {
         type = types.str;

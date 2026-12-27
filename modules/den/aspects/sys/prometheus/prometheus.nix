@@ -46,6 +46,11 @@ in {
       ];
     };
 
+    # Large, always changing, and only kept for a while anyway.
+    backupExcludeHost = {config, ...}: {
+      paths = [config.systemd.services.prometheus.serviceConfig.WorkingDirectory];
+    };
+
     prometheusScrapers = {host, ...}: {
       onTailnet = amanako.lib.includesAspect {inherit host;} den.aspects.security.tailscale;
     };

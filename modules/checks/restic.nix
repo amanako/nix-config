@@ -19,6 +19,18 @@
       .client
       .nixos;
 
+    userExcludes =
+      (import ../den/aspects/sys/restic/user-excludes.nix {inherit amanako lib;})
+      .den
+      .aspects
+      .sys
+      .restic
+      .client
+      .user-excludes
+      .provides
+      .to-hosts
+      .nixos;
+
     server =
       (import ../den/aspects/sys/restic/server.nix {inherit amanako den lib;})
       .den
@@ -153,6 +165,27 @@
       excludes = lib.drop 3 (lib.head (lib.attrValues result.services.restic.backups)).exclude;
       failures = failures result;
       warnings = lib.length result.warnings;
+    };
+
+    evalUser = {
+      host ? {},
+      excludes,
+    }: let
+      result = userExcludes {
+        inherit config;
+        host = mkHost host;
+        user.userName = "ana";
+        backupExcludeUser = [{paths = excludes;}];
+        persistUser = [
+          {
+            directories = ["Downloads" {directory = ".local/share/Steam";}];
+            files = [".bash_history"];
+          }
+        ];
+      };
+    in {
+      excludes = result.services.restic.backups.box.exclude;
+      failures = failures result;
     };
   in {
     checks.restic = mkEvalTests "restic" {
@@ -290,6 +323,36 @@
               inherit pkgs;
             }));
         expected = [0 0 1];
+      };
+
+      testUserExcludes = {
+        expr = evalUser {
+          host.snapshot = true;
+          excludes = ["Downloads" ".local/share/Steam/steamapps/common"];
+        };
+        expected = {
+          excludes = ["/persist/.backup/home/ana/Downloads" "/persist/.backup/home/ana/.local/share/Steam/steamapps/common"];
+          failures = 0;
+        };
+      };
+
+      testUserTypoFails = {
+        expr = (evalUser {excludes = ["Donwloads"];}).failures;
+        expected = 1;
+      };
+
+      testUserExcludesUncheckedWithHome = {
+        expr = evalUser {
+          host = {
+            snapshot = true;
+            mountHomeDir = true;
+          };
+          excludes = ["Videos"];
+        };
+        expected = {
+          excludes = ["/home/.backup/ana/Videos"];
+          failures = 0;
+        };
       };
     };
   };
