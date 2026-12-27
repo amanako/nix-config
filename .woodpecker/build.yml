@@ -43,9 +43,22 @@ steps:
           exit 0
         fi
 
-        # The mirror may lag behind.
+        on_github() {
+          [ "$(github -o /dev/null -w '%{http_code}' "$$api/commits/${CI_COMMIT_SHA}")" = 200 ]
+        }
+
+        # A push only queues the sync, which can take over an hour. This one runs
+        # right away and answers when it is done. If it fails, the queued one may
+        # still arrive.
+        if ! on_github; then
+          echo "Syncing the mirror."
+          curl -sS --fail-with-body --max-time 300 -X POST "$$forge/push_mirrors-sync" \
+            -H "Authorization: token $${GITEA_TOKEN}" \
+            || echo "Couldn't sync the mirror, waiting for it instead."
+        fi
+
         tries=0
-        until [ "$(github -o /dev/null -w '%{http_code}' "$$api/commits/${CI_COMMIT_SHA}")" = 200 ]; do
+        until on_github; do
           tries=$(($$tries + 1))
           if [ "$$tries" -ge "$${MIRROR_TRIES:-30}" ]; then
             echo "${CI_COMMIT_SHA} is not on GitHub. Check the push mirror and GITHUB_ACTIONS_TOKEN (docs/ci.md)."

@@ -32,7 +32,7 @@ them, so a package that fails to build passes them and only shows up in GitHub's
 On a push to `dev`, `main` or a lock update branch, everything runs in order:
 
 1. Woodpecker runs `check` and `lint`.
-2. If both pass, its `build` workflow waits for the mirror to have the commit and starts the build on GitHub.
+2. If both pass, its `build` workflow syncs the mirror, unless it has the commit already, and starts the build on GitHub.
    It is skipped if nothing changed that affects the hosts, and starts nothing if the commit is already built, as when
    `main` is fast-forwarded to `dev`.
 3. GitHub reports the result back. It appears on Codeberg as the status `github/build-hosts` of the commit, next to
@@ -59,7 +59,7 @@ in its settings:
 
 | Secret | What it is |
 |---|---|
-| `GITEA_TOKEN` | Codeberg access token that can write the repository, and its issues and pull requests. Pushes the update branches, opens pull requests, creates releases and prunes branches. |
+| `GITEA_TOKEN` | Codeberg access token that can write the repository, and its issues and pull requests. Its account must be an admin of the repository. Pushes the update branches, opens pull requests, creates releases, prunes branches and syncs the mirror. |
 | `GITHUB_TOKEN` | GitHub token without any permissions. Only raises the rate limit while updating flake inputs. |
 | `GITHUB_ACTIONS_TOKEN` | Fine-grained GitHub token for the mirror only, with read and write access to **Actions** and nothing else. Starts the build. |
 | `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL` | Author of the update commits. |
@@ -122,8 +122,9 @@ has to be tagged by hand.
 
 - **`bump-flake` fails to push or open the pull request, or `release` fails:** usually an expired
   `GITEA_TOKEN`.
-- **`build` fails:** the mirror hasn't synced, or `GITHUB_ACTIONS_TOKEN` has expired. Its log shows GitHub's
-  error message.
+- **`build` fails:** the mirror couldn't sync, or `GITHUB_ACTIONS_TOKEN` has expired. Its log shows the error
+  message. For the sync, 403 means `GITEA_TOKEN` may not do it, and 500 usually that GitHub refused the push: the
+  mirror's settings on Codeberg show why.
 - **`github/build-hosts` stays pending:** look at the build it links to. If that has finished, its `report` job
   failed, usually because of an expired `FORGE_TOKEN`.
 - **`lint` passes locally but not in CI:** the hooks only ran on changed files. Use `--all-files`.
