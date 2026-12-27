@@ -42,6 +42,14 @@
 
         book-library.path = "/srv/library";
 
+        restic.client = {
+          server = "kusunoki";
+          # Kept out of sops: kusunoki's user can decrypt this host's secrets,
+          # and the backup is on the same disk as that key.
+          repositoryPasswordFile = "/var/lib/restic-client/repository-password";
+          serverPasswordHash = "$2b$08$/1rGn1QfJ06NtUUUIxgnseMmzYqlHStZetKt34N.qctIPLAKINC0y";
+        };
+
         harmonia.publicKey = "amanako-self:Wohj/CUvvZZbmUXYuFEeT+Sjnpk/1BolmF6Y3IgykyA=";
       };
 

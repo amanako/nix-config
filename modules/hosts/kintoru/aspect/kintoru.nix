@@ -26,6 +26,7 @@
       den.aspects.sys.prometheus
       den.aspects.sys.prometheus.node-exporter
       den.aspects.sys.cloudflared.forgejo
+      den.aspects.sys.restic.client.btrfs-snapshot
 
       den.aspects.sys.tailscale-exposure.anki-sync-server
       den.aspects.sys.tailscale-exposure.calibre-web
