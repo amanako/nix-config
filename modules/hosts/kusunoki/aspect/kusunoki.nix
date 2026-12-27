@@ -24,6 +24,7 @@
       den.aspects.security.tailscale.authkey-sops
 
       den.aspects.sys.prometheus.node-exporter
+      den.aspects.sys.tailscale-exposure.restic-server
     ];
 
     nixos.boot.loader.limine.style.wallpaperStyle = "centered";
