@@ -2,6 +2,14 @@
   inherit (den.lib.policy) pipe;
 in {
   den.policies = {
+    # Every host backing up, for the server it chose.
+    collect-restic-clients = {host, ...}: [
+      (pipe.from "resticClients" [
+        (pipe.collectAll ({host, ...}: true))
+        pipe.withProvenance
+      ])
+    ];
+
     # What aspects persist is what a backup needs, whether or not the host uses
     # impermanence. `pipe.as` leaves `persistHost` as it is for its own readers.
     backup-persisted-paths = {host, ...}: [
