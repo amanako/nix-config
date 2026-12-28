@@ -89,6 +89,7 @@
       den.aspects.dev.terminal.claude-code
 
       den.aspects.dev.editors.passenger
+      den.aspects.dev.editors.vscodium
 
       den.aspects.security.ssh
       den.aspects.security.gpg
@@ -104,6 +105,9 @@
         file
         ripgrep
       ];
+
+      # These saves don't format, only explicit ones (Ctrl+S) do.
+      programs.vscodium.profiles.default.userSettings."files.autoSave" = "afterDelay";
     };
   };
 }
