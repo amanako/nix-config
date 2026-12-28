@@ -6,15 +6,14 @@
   ...
 }: let
   mergeWithDefaults = settings:
-    settings
-    ++ [
-      {
-        enable = lib.mkDefault true;
-        autoEnable = true;
-        enableReleaseChecks = false;
-      }
-    ]
-    |> lib.mkMerge;
+    lib.mkMerge (settings
+      ++ [
+        {
+          enable = lib.mkDefault true;
+          autoEnable = true;
+          enableReleaseChecks = false;
+        }
+      ]);
 
   includesStylix = scope: amanako.lib.includesAspect scope den.aspects.extra.stylix;
 in {
@@ -46,7 +45,7 @@ in {
     }: {
       imports = [inputs.stylix.nixosModules.stylix];
 
-      stylix = stylixNixOSSettings |> mergeWithDefaults;
+      stylix = mergeWithDefaults stylixNixOSSettings;
 
       # Stylix's NixOS module themes every Home Manager user (`autoImport`,
       # `followSystem`). Turn it off for those who don't have the aspect, by
@@ -70,7 +69,7 @@ in {
       # On a host with stylix, its NixOS module already imports the Home Manager one.
       imports = lib.optional (!(includesStylix {inherit host;})) inputs.stylix.homeModules.stylix;
 
-      stylix = stylixHMSettings |> mergeWithDefaults;
+      stylix = mergeWithDefaults stylixHMSettings;
     };
   };
 }

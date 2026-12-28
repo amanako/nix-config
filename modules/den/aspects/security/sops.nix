@@ -135,7 +135,7 @@ in {
       cfg = host.settings.security.sops;
     in {
       files =
-        map toString cfg.sshKeyPaths
+        (cfg.sshKeyPaths |> map toString)
         ++ lib.optionals (cfg.ageKeyFile != null) [
           cfg.ageKeyFile
         ];
@@ -180,9 +180,8 @@ in {
 
       # Prefix the path for ephemeral hosts where necessary
       persistenceDir =
-        den.aspects.core.impermanence
-        |> amanako.lib.includesAspect {inherit host;}
-        |> lib.flip lib.optionalString host.settings.core.impermanence.persistenceDir;
+        lib.optionalString (amanako.lib.includesAspect {inherit host;} den.aspects.core.impermanence)
+        host.settings.core.impermanence.persistenceDir;
     in {
       imports = [
         inputs.sops-nix.nixosModules.sops
@@ -197,7 +196,7 @@ in {
         publicKeyCommand =
           if cfg.ageKeyFile != null
           then "sudo nix shell nixpkgs#age -c age-keygen -y ${cfg.ageKeyFile}"
-          else "nix run nixpkgs#ssh-to-age -- -i ${lib.concatMapStrings toString (lib.take 1 cfg.sshKeyPaths)}.pub";
+          else "nix run nixpkgs#ssh-to-age -- -i ${cfg.sshKeyPaths |> lib.take 1 |> lib.concatMapStrings toString}.pub";
         inherit (config.sops) secrets;
       };
 
@@ -209,7 +208,7 @@ in {
           sshKeyPaths =
             mkIf
             (cfg.sshKeyPaths != [])
-            (map (path: "${persistenceDir}${toString path}") cfg.sshKeyPaths);
+            (cfg.sshKeyPaths |> map (path: "${persistenceDir}${toString path}"));
 
           keyFile =
             mkIf

@@ -183,7 +183,7 @@ in {
 
           LoginAPI
 
-          ${concatStringsSep "\n" (map (payload: "addList ${escapeShellArg payload}") payloads)}
+          ${payloads |> map (payload: "addList ${escapeShellArg payload}") |> concatStringsSep "\n"}
 
           $pihole -g
           exit $any_failed

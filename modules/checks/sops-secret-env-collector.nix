@@ -40,7 +40,7 @@
               token = "<token>";
               other = "<other>";
             };
-            templates = lib.mapAttrs (name: _: {path = "/run/${name}";}) result.sops.templates;
+            templates = result.sops.templates |> lib.mapAttrs (name: _: {path = "/run/${name}";});
           };
           systemd.user.services = {
             agent.Service.ExecStart = "agent";
@@ -51,7 +51,7 @@
     in
       result;
 
-    failures = result: lib.filter (assertion: !assertion.assertion) result.assertions;
+    failures = result: result.assertions |> lib.filter (assertion: !assertion.assertion);
   in {
     checks.sops-secret-env-collector = mkEvalTests "sops-secret-env-collector" {
       testNothingWithoutContributions = {

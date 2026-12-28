@@ -16,7 +16,7 @@
     };
   };
 
-  nixpkgsInputs = lib.mapAttrs (_: channel: {inherit (channel) url;}) nixpkgsChannels;
+  nixpkgsInputs = nixpkgsChannels |> lib.mapAttrs (_: channel: {inherit (channel) url;});
 
   homeManagerInputs =
     lib.genAttrs (builtins.attrNames nixpkgsChannels) (nixpkgsInput: {

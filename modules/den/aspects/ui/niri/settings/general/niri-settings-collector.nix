@@ -34,17 +34,13 @@
       programs.niri.settings =
         merged.value
         |> lib.recursiveUpdate {
-          xwayland-satellite.path =
-            inputs'.niri.packages.xwayland-satellite-unstable
-            |> lib.getExe;
+          xwayland-satellite.path = lib.getExe inputs'.niri.packages.xwayland-satellite-unstable;
 
           animations.slowdown = 1.5;
           layout.focus-ring = {
             width = 4;
             # Get config from hm since there is stylix, needs attention
-            active.color =
-              config
-              |> lib.attrByPath ["lib" "stylix" "colors" "withHashtag" "base0D"] "#7fc8ff";
+            active.color = lib.attrByPath ["lib" "stylix" "colors" "withHashtag" "base0D"] "#7fc8ff" config;
           };
         };
 

@@ -54,7 +54,7 @@
   scoped = den.hosts.x86_64-linux.scope-host;
 
   # The settings of the test aspects only.
-  ofScope = settings: lib.filterAttrs (name: _: lib.hasPrefix "scope-" name) settings;
+  ofScope = settings: settings |> lib.filterAttrs (name: _: lib.hasPrefix "scope-" name);
 in {
   perSystem = {
     pkgs,

@@ -169,7 +169,7 @@
       };
     in {
       paths = result.environment.etc."restic-client/paths".text |> lib.trim |> lib.splitString "\n";
-      excludes = lib.drop 3 (lib.head (lib.attrValues result.services.restic.backups)).exclude;
+      excludes = (result.services.restic.backups |> lib.attrValues |> lib.head).exclude |> lib.drop 3;
       failures = failures result;
       warnings = lib.length result.warnings;
     };

@@ -10,7 +10,7 @@
         type = "Application";
         terminal = true;
         icon = "bluetooth";
-        exec = bluetui |> lib.getExe;
+        exec = lib.getExe bluetui;
         comment = "Bluetooth TUI utility";
         categories = ["Utility" "Network"];
       };

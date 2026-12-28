@@ -112,7 +112,7 @@
           variantEntries = variantsOf block;
         in
           [(mkEntry layout (descriptionOf block) "keyboard-${layout}")]
-          ++ map (variant: mkEntry "${layout}-${variant.slug}" variant.name "keyboard-${layout}-${variant.slug}") variantEntries)
+          ++ (variantEntries |> map (variant: mkEntry "${layout}-${variant.slug}" variant.name "keyboard-${layout}-${variant.slug}")))
         |> builtins.listToAttrs
         |> lib.recursiveUpdate {
           mozc = {
@@ -128,7 +128,7 @@
       groupType = lib.types.enum validGroups;
 
       validateGroups = groups: let
-        invalid = lib.filter (group: !(groupType.check group)) groups;
+        invalid = groups |> lib.filter (group: !(groupType.check group));
       in
         if invalid == []
         then groups

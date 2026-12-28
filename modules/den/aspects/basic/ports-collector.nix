@@ -24,20 +24,20 @@
       # these lists, so each opened port stands for a listener on every
       # address. Port ranges are left out.
       openedOn = where: rules:
-        map (port: {
-          inherit port where;
-          transport = "tcp";
-        })
-        rules.allowedTCPPorts
-        ++ map (port: {
-          inherit port where;
-          transport = "udp";
-        })
-        rules.allowedUDPPorts;
+        (rules.allowedTCPPorts
+          |> map (port: {
+            inherit port where;
+            transport = "tcp";
+          }))
+        ++ (rules.allowedUDPPorts
+          |> map (port: {
+            inherit port where;
+            transport = "udp";
+          }));
 
       firewallClaims = lib.optionals firewall.enable (
         openedOn "all interfaces" firewall
-        ++ lib.concatLists (lib.mapAttrsToList openedOn firewall.interfaces)
+        ++ (firewall.interfaces |> lib.mapAttrsToList openedOn |> lib.concatLists)
         |> builtins.groupBy keyOf
         |> lib.filterAttrs (key: _: !(lib.elem key explicitAny))
         |> lib.mapAttrsToList (_: opened: {
@@ -52,12 +52,13 @@
 
       # Claims on one port and transport that overlap at least one other claim.
       clashing = claims:
-        lib.imap0 (i: a: {inherit i a;}) claims
+        claims
+        |> lib.imap0 (i: a: {inherit i a;})
         |> lib.filter ({
           i,
           a,
         }:
-          lib.imap0 (j: b: i != j && overlap a b) claims |> lib.any lib.id)
+          claims |> lib.imap0 (j: b: i != j && overlap a b) |> lib.any lib.id)
         |> map ({a, ...}: a);
 
       formatClaim = claim: "${claim.owner} (${claim.scope}: ${claim.description})";

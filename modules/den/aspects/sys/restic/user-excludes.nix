@@ -27,8 +27,8 @@
       persisted =
         persistUser
         |> lib.concatMap (contribution:
-          map (entry: entry.directory or entry) contribution.directories
-          ++ map (entry: entry.file or entry) contribution.files);
+          (contribution.directories |> map (entry: entry.directory or entry))
+          ++ (contribution.files |> map (entry: entry.file or entry)));
       unknown = excludes |> lib.filter (path: !(amanako.lib.isWithin persisted path));
     in {
       assertions = [

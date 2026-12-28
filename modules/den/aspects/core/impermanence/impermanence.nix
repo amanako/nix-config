@@ -56,9 +56,9 @@ in {
         {
           "${cfg.persistenceDir}".mountpoint = cfg.persistenceDir;
         }
-        |> lib.flip lib.recursiveUpdate (lib.optionalAttrs cfg.mountHomeDir {
+        // lib.optionalAttrs cfg.mountHomeDir {
           "/home".mountpoint = "/home";
-        });
+        };
     };
 
     persistHost = {
@@ -110,9 +110,9 @@ in {
         lib.optionalAttrs hasBtrfsRoot {
           "${cfg.persistenceDir}".neededForBoot = true;
         }
-        |> lib.mergeAttrs (lib.optionalAttrs (hasBtrfsRoot && cfg.mountHomeDir) {
+        // lib.optionalAttrs (hasBtrfsRoot && cfg.mountHomeDir) {
           "/home".neededForBoot = true;
-        });
+        };
 
       environment.persistence.${cfg.persistenceDir}.hideMounts = true;
     };

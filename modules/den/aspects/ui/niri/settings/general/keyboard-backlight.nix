@@ -33,14 +33,14 @@ in {
       lib.optionalAttrs (cfg.device != null) {
         programs.niri.settings.binds = let
           keyboardLightScriptPath = let
-            brightnessCmd = pkgs.brightnessctl |> lib.getExe;
+            brightnessCmd = lib.getExe pkgs.brightnessctl;
           in
             pkgs.writeTextFile rec {
               name = "keyboard-light";
               executable = true;
               destination = "/bin/${name}";
               text = ''
-                #!${pkgs.nushell |> lib.getExe}
+                #!${lib.getExe pkgs.nushell}
                 def find_new_brightness [device: string, command: string, percent: int] {
                     let max_brightness = ^${brightnessCmd} --device $device max | into int
                     let step = [($max_brightness * $percent // 100), 1] | math max
@@ -65,8 +65,8 @@ in {
           sh = cmd: {action.spawn-sh = cmd;};
           inherit (cfg) device step;
         in {
-          "Alt+Up" = sh "${keyboardLightScriptPath |> lib.getExe} ${device} increase ${toString step}";
-          "Alt+Down" = sh "${keyboardLightScriptPath |> lib.getExe} ${device} decrease ${toString step}";
+          "Alt+Up" = sh "${lib.getExe keyboardLightScriptPath} ${device} increase ${toString step}";
+          "Alt+Down" = sh "${lib.getExe keyboardLightScriptPath} ${device} decrease ${toString step}";
         };
       };
   };

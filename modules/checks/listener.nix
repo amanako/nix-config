@@ -40,27 +40,27 @@
   in {
     checks.listener = mkEvalTests "listener" {
       testLoopbackIsLocal = {
-        expr = map scopeOf ["127.0.0.1" "127.0.0.53" "::1" "localhost"];
+        expr = ["127.0.0.1" "127.0.0.53" "::1" "localhost"] |> map scopeOf;
         expected = ["local" "local" "local" "local"];
       };
 
       testOtherAddressesAreAny = {
-        expr = map scopeOf ["0.0.0.0" "::" "192.168.1.10"];
+        expr = ["0.0.0.0" "::" "192.168.1.10"] |> map scopeOf;
         expected = ["any" "any" "any"];
       };
 
       testOnlyNonLoopbackIsOpened = {
-        expr = map opens ["127.0.0.1" "::1" "0.0.0.0" "192.168.1.10"];
+        expr = ["127.0.0.1" "::1" "0.0.0.0" "192.168.1.10"] |> map opens;
         expected = [false false true true];
       };
 
       testHostPortBracketsIpv6 = {
-        expr = map (address: listenHostPort (at address)) ["127.0.0.1" "::1"];
+        expr = ["127.0.0.1" "::1"] |> map (address: listenHostPort (at address));
         expected = ["127.0.0.1:80" "[::1]:80"];
       };
 
       testWildcardConnectsToLoopback = {
-        expr = map (address: (connectTo (at address)).address) ["0.0.0.0" "::" "192.168.1.10" "127.0.0.1"];
+        expr = ["0.0.0.0" "::" "192.168.1.10" "127.0.0.1"] |> map (address: (connectTo (at address)).address);
         expected = ["127.0.0.1" "::1" "192.168.1.10" "127.0.0.1"];
       };
 

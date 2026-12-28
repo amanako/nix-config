@@ -99,7 +99,7 @@ in {
             args =
               ["-q" "-Zs"]
               ++ cfg.lintFlags
-              ++ map (path: "-I${path}") cfg.includePaths
+              ++ (cfg.includePaths |> map (path: "-I${path}"))
               ++ [
                 # UASM always writes an error file, by default into the cwd.
                 {__raw = ''function() return "-Fw" .. vim.fn.tempname() end'';}

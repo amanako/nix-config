@@ -57,8 +57,8 @@ in {
       cfg = user.settings.nixvim.plugins.masm;
       inherit (cfg.debugger) breakpoints entryPoint interface;
 
-      includeFlags = map (path: "-I${path}") cfg.includePaths |> lib.escapeShellArgs;
-      breakpointNames = [entryPoint] ++ breakpoints |> lib.escapeShellArgs;
+      includeFlags = cfg.includePaths |> map (path: "-I${path}") |> lib.escapeShellArgs;
+      breakpointNames = lib.escapeShellArgs ([entryPoint] ++ breakpoints);
 
       # Seer rewrites its configuration, so this is only a starting point.
       seerConfig = pkgs.writeText "seergdb.conf" (lib.generators.toINI {} {

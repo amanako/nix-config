@@ -17,8 +17,8 @@
     hostKey = host: lib.attrByPath ["security" "sops" "publicKey"] null host.settings;
     isServer = host: lib.attrByPath ["core" "hardware" "deviceType"] null host.settings == "server";
 
-    usersOf = host: lib.attrValues host.users |> lib.filter (user: user.sops.agePublicKey != null);
-    users = lib.concatMap usersOf hosts;
+    usersOf = host: host.users |> lib.attrValues |> lib.filter (user: user.sops.agePublicKey != null);
+    users = hosts |> lib.concatMap usersOf;
 
     hostRecipient = host:
       lib.optional (hostKey host != null) {
@@ -31,7 +31,7 @@
       key = user.sops.agePublicKey;
     };
   in {
-    all = lib.unique (lib.concatMap hostRecipient hosts ++ map userRecipient users);
+    all = ((hosts |> lib.concatMap hostRecipient) ++ (users |> map userRecipient)) |> lib.unique;
 
     host = host:
       hostRecipient host

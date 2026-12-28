@@ -21,7 +21,7 @@
     }: let
       configDir = "${user.repoRoot}/modules/den/aspects/dev/editors/neovim/nvim";
     in {
-      xdg.configFile."nvim".source = configDir |> config.lib.file.mkOutOfStoreSymlink;
+      xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink configDir;
 
       nixpkgs.overlays = [
         inputs.neovim-nightly-overlay.overlays.default

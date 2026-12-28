@@ -12,7 +12,7 @@
         type = "Application";
         terminal = true;
         icon = "btop";
-        exec = btop |> lib.getExe;
+        exec = lib.getExe btop;
         comment = "System info TUI utility";
         categories = ["Utility" "System"];
       };

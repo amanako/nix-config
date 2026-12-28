@@ -34,7 +34,7 @@
         mode = "0400";
       };
 
-      variablesOf = service: lib.filterAttrs (_: variable: lib.elem service variable.services) variables;
+      variablesOf = service: variables |> lib.filterAttrs (_: variable: lib.elem service variable.services);
     in {
       sops = {
         secrets =
@@ -68,16 +68,16 @@
 
       assertions =
         merged.assertions
-        ++ map (service: {
-          # Attaching the file to a service nothing defines would create an
-          # empty unit instead.
-          assertion = config.systemd.user.services.${service}.Service ? ExecStart;
-          message = ''
-            userSecretEnv: ${variablesOf service |> lib.attrNames |> lib.concatStringsSep ", "} is meant for the user service `${service}`, which nothing defines.
-            Include the aspect that defines it, or remove it from `services`.
-          '';
-        })
-        services;
+        ++ (services
+          |> map (service: {
+            # Attaching the file to a service nothing defines would create an
+            # empty unit instead.
+            assertion = config.systemd.user.services.${service}.Service ? ExecStart;
+            message = ''
+              userSecretEnv: ${variablesOf service |> lib.attrNames |> lib.concatStringsSep ", "} is meant for the user service `${service}`, which nothing defines.
+              Include the aspect that defines it, or remove it from `services`.
+            '';
+          }));
     };
   };
 }

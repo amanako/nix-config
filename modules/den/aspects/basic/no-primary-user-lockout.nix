@@ -8,7 +8,7 @@
           assertion =
             host.users
             == {}
-            || lib.any (user: user.isPrimaryUser) (lib.attrValues host.users);
+            || (host.users |> lib.attrValues |> lib.any (user: user.isPrimaryUser));
           message = {
             target,
             subject,

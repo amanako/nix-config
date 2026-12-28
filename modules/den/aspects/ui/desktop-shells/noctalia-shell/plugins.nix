@@ -28,8 +28,7 @@
               "keybind-cheatsheet"
             ];
           in
-            officialPlugins
-            |> lib.flip lib.genAttrs (_: {
+            lib.genAttrs officialPlugins (_: {
               enabled = true;
               sourceUrl = noctaliaPluginURL;
             });

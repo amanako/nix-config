@@ -61,9 +61,7 @@ in {
       programs.kitty = {
         enable = true;
 
-        enableGitIntegration =
-          den.aspects.dev.tools.git
-          |> user.hasAspect;
+        enableGitIntegration = user.hasAspect den.aspects.dev.tools.git;
         shellIntegration.mode = "enabled";
 
         font = {

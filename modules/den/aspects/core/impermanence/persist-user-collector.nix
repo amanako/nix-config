@@ -34,9 +34,7 @@
       persistUser,
       ...
     }: let
-      isInHM =
-        user.classes
-        |> lib.elem "homeManager";
+      isInHM = lib.elem "homeManager" user.classes;
       cfg = host.settings.core.impermanence;
       merged = persist persistUser;
     in

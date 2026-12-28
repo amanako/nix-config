@@ -62,7 +62,7 @@
         (
           if asLeaf
           then rawValues
-          else map pushDown rawValues
+          else rawValues |> map pushDown
         )
         |> byPriority;
     in
@@ -75,7 +75,7 @@
       }
       else if !asLeaf && builtins.all builtins.isList values
       then {
-        value = values |> lib.foldl' (acc: list: acc ++ lib.filter (item: !lib.elem item acc) list) [];
+        value = values |> lib.foldl' (acc: list: acc ++ (list |> lib.filter (item: !lib.elem item acc))) [];
         conflicts = [];
       }
       else let

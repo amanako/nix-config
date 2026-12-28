@@ -10,7 +10,7 @@
   # the includes guard and the activeShells setting don't walk the tree twice.
   shellNames =
     den.aspects.dev.shells
-    |> lib.filterAttrs (n: v: (v |> builtins.isAttrs) && !(n |> lib.hasPrefix "_"))
+    |> lib.filterAttrs (n: v: builtins.isAttrs v && !(lib.hasPrefix "_" n))
     |> builtins.attrNames
     |> lib.remove "default-shell-setter";
 
@@ -55,11 +55,11 @@ in {
         default =
           if activeShells == []
           then fallbackShell
-          else activeShells |> lib.head;
+          else lib.head activeShells;
         example =
           if activeShells == []
           then fallbackShell
-          else activeShells |> lib.last;
+          else lib.last activeShells;
         type = lib.types.enum (lib.unique (activeShells ++ [fallbackShell]));
         description = ''
           Default login and user shell to use.

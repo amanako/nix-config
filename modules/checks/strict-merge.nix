@@ -12,7 +12,7 @@
 
     merge = strictMerge {name = "test";};
 
-    pathsOf = contributions: map (conflict: conflict.path) (merge contributions).conflicts;
+    pathsOf = contributions: (merge contributions).conflicts |> map (conflict: conflict.path);
   in {
     checks.strict-merge = mkEvalTests "strict-merge" {
       testNoContributionsIsEmpty = {

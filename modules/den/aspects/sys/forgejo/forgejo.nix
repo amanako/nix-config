@@ -26,7 +26,7 @@
           {
             target = ["sys.forgejo"];
             subject = ["multiple users"];
-            assertion = !(users |> lib.elem forgejoUser);
+            assertion = !(lib.elem forgejoUser users);
             message = {
               target,
               subject,

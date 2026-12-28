@@ -28,13 +28,13 @@ in {
   perSystem = {pkgs, ...}: {
     legacyPackages.diskoScripts =
       allHosts
-      |> lib.filterAttrs (hostname: _: (hostname |> getDiskoCfg) != {})
+      |> lib.filterAttrs (hostname: _: getDiskoCfg hostname != {})
       |> lib.mapAttrs' (hostname: _: let
-        devices = hostname |> getDiskoCfg;
+        devices = getDiskoCfg hostname;
 
         diskoScript =
           inputs.disko.lib._cliDestroyFormatMount {
-            disko.devices = devices |> stripInternals;
+            disko.devices = stripInternals devices;
           }
           pkgs;
       in {

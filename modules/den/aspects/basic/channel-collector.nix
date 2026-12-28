@@ -12,7 +12,7 @@
 
   channels = lib.attrNames channelInputs;
 
-  secondaryChannelsFor = entity: lib.filter (channel: channel != entity.defaultChannel) channels;
+  secondaryChannelsFor = entity: channels |> lib.filter (channel: channel != entity.defaultChannel);
 
   mkChannelSet = entity: channel: rawConfig: prev:
     if channel == entity.defaultChannel
@@ -25,7 +25,7 @@
 
   # Fold per-aspect quirk contributions into one attrset. Conflicting pins
   # are rejected by `conflictAssertions`, so the merge order never matters.
-  collect = packageChannels: packageChannels |> lib.mergeAttrsList;
+  collect = lib.mergeAttrsList;
 
   conflictAssertions = quirk: packageChannels:
     packageChannels
@@ -38,7 +38,7 @@
     });
 
   overlay = entity: packageChannels: rawConfig: _final: prev: let
-    declared = packageChannels |> collect;
+    declared = collect packageChannels;
 
     # Each secondary channel as a namespace: pkgs.<channel>.<pkg>.
     namespaces =

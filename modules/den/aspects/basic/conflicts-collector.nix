@@ -11,8 +11,8 @@
     conflicts,
     quirk,
   }: let
-    allWarnings = lib.concatMap (entry: entry.warnings or []) conflicts;
-    allAssertions = lib.concatMap (entry: entry.assertions or []) conflicts;
+    allWarnings = conflicts |> lib.concatMap (entry: entry.warnings or []);
+    allAssertions = conflicts |> lib.concatMap (entry: entry.assertions or []);
 
     resolve = conflict: let
       fn =
@@ -74,7 +74,7 @@
       };
     in
       if builtins.isFunction c.message
-      then args |> c.message
+      then c.message args
       else c.message;
 
     # Warnings are displayed after evaluation when placed in warnings list.
@@ -82,14 +82,14 @@
     warnAll = msgs:
       msgs |> map (msg: lib.warn msg msg);
   in {
-    config.warnings = warnAll (map formatConflict resolvedWarnings);
+    config.warnings = resolvedWarnings |> map formatConflict |> warnAll;
 
     config.assertions =
-      map (c: {
+      resolvedAssertions
+      |> map (c: {
         inherit (c) assertion;
         message = formatConflict c;
-      })
-      resolvedAssertions;
+      });
   };
 in {
   den.aspects.basic.conflicts-collector = {

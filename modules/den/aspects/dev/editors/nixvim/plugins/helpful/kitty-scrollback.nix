@@ -14,9 +14,7 @@
         kitty = {
           # Since both aspects configure same settings for kitty in different ways.
           # Let kitty-scrollback only use this recommended settings when user doesn't enable direnv.
-          settings = lib.mkIf (!
-              (den.aspects.dev.tools.direnv
-            |> user.hasAspect)) {
+          settings = lib.mkIf (!user.hasAspect den.aspects.dev.tools.direnv) {
             allow_remote_control = "socket-only";
             listen_on = "unix:/tmp/kitty";
           };

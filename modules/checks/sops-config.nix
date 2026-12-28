@@ -25,7 +25,7 @@
 
     mkHost = name: deviceType: users: {
       inherit name;
-      users = lib.listToAttrs (map (user: lib.nameValuePair user.userName user) users);
+      users = users |> map (user: lib.nameValuePair user.userName user) |> lib.listToAttrs;
       settings = {
         core.hardware = {inherit deviceType;};
         security.sops.publicKey = "age1${name}";
@@ -38,7 +38,7 @@
       |> lib.splitString "- path_regex: ^assets/"
       |> lib.tail
       |> map (rule:
-        lib.nameValuePair (lib.head (lib.splitString "/secrets/" rule)) (
+        lib.nameValuePair (rule |> lib.splitString "/secrets/" |> lib.head) (
           lib.splitString "\n" rule
           |> map (builtins.match " *- (age1[a-z0-9]+) # .*")
           |> lib.filter (match: match != null)

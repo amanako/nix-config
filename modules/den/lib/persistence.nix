@@ -64,7 +64,7 @@
 
   # The entries of `list` ("directories"), naming their path under `kind`.
   collect = name: contributions: list: kind: let
-    entries = lib.concatMap (contribution: contribution.${list}) contributions;
+    entries = contributions |> lib.concatMap (contribution: contribution.${list});
 
     pathOf = entry:
       if builtins.isAttrs entry
@@ -74,7 +74,7 @@
     # What the entry sets besides its path; unset attributes are null.
     attrsOf = entry:
       if builtins.isAttrs entry
-      then removeAttrs (lib.filterAttrs (_: value: value != null) entry) [kind]
+      then removeAttrs (entry |> lib.filterAttrs (_: value: value != null)) [kind]
       else {};
 
     merged =

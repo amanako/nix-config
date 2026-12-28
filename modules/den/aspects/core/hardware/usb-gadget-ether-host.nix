@@ -72,7 +72,7 @@ in {
       candidates =
         if cfg.device == null
         then offered
-        else lib.filter (tether: tether.device == cfg.device) offered;
+        else offered |> lib.filter (tether: tether.device == cfg.device);
       devices = offered |> map (tether: tether.device) |> lib.concatStringsSep ", ";
 
       tether = lib.head candidates;

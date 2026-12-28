@@ -86,7 +86,7 @@
             {assertions = [(entry {assertion = true;})];}
             {assertions = [(_: [(entry {assertion = false;})])];}
           ]
-          |> (c: map (a: a.assertion) c.assertions);
+          |> (c: c.assertions |> map (a: a.assertion));
         expected = [true false];
       };
 

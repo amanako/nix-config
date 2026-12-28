@@ -53,7 +53,8 @@ in {
     holdsAspects = path: path == [] || (lib.length path == 1 && namespaces ? ${lib.head path});
 
     childAspects = path: node:
-      lib.filterAttrs (
+      node
+      |> lib.filterAttrs (
         name: child:
           !(isStructuralKey name)
           && builtins.isAttrs child
@@ -67,12 +68,11 @@ in {
                 so it is read as content of `${show path}`. Rename the aspect.
               '')
           )
-      )
-      node;
+      );
 
     hasSettingsDeep = path: node:
       declaresSettings node
-      || lib.any (name: hasSettingsDeep (path ++ [name]) node.${name}) (lib.attrNames (childAspects path node));
+      || (childAspects path node |> lib.attrNames |> lib.any (name: hasSettingsDeep (path ++ [name]) node.${name}));
 
     settingsChildren = path: node:
       childAspects path node
@@ -109,18 +109,18 @@ in {
             `${show path}` declares the ${key} `${lib.concatStringsSep "`, `" shadowed}`, but also has a sub-aspect of the same name with its own settings.
             Both would be `settings.${show (path ++ [(lib.head shadowed)])}`. Rename one of them.
           '' (own.options
-            // lib.mapAttrs (
-              name: child:
-                mkOption {
-                  type = types.submodule (nodeModule (path ++ [name]) child);
-                  default = {};
-                  description = "Settings under ${name}.";
-                }
-            )
-            children);
+            // (children
+              |> lib.mapAttrs (
+                name: child:
+                  mkOption {
+                    type = types.submodule (nodeModule (path ++ [name]) child);
+                    default = {};
+                    description = "Settings under ${name}.";
+                  }
+              )));
       };
 
-      includedSet = lib.genAttrs (map (node: node.identity or "") included) (_: true);
+      includedSet = lib.genAttrs (included |> map (node: node.identity or "")) (_: true);
 
       # Keep only the aspects the entity includes and the branches leading to them,
       # so that a setting of any other aspect is an unknown option.

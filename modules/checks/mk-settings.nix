@@ -31,7 +31,7 @@
       };
       settings = generator.forEntity {
         context = {host.name = "probe";};
-        included = map (identity: {inherit identity;}) included;
+        included = included |> map (identity: {inherit identity;});
       };
     in {
       inherit (generator) reservedKeys;

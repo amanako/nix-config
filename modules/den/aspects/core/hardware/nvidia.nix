@@ -31,7 +31,7 @@ in {
           target = [
             "core.hardware.nvidia.prime"
           ];
-          assertion = manufacturers == (manufacturers |> lib.unique);
+          assertion = manufacturers == lib.unique manufacturers;
           message = ''
             core.hardware.gpus: each manufacturer may appear at most once.
             `hardware.nvidia.prime` has a single `<manufacturer>BusId` per
@@ -112,7 +112,7 @@ in {
             desc = "a preview driver for the latest Vulkan graphics features. Mainly for developers and testers.";
           }
         ];
-        names = map (p: p.name) channels;
+        names = channels |> map (p: p.name);
       in
         mkOption rec {
           type = types.enum names;

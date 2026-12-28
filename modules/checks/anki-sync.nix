@@ -61,11 +61,11 @@
         };
         config.sops.secrets = lib.genAttrs ["anki-sync-ana" "anki-sync-bo"] (name: {path = "/run/secrets/${name}";});
         ankiSyncUsers =
-          map (username: {
-            inherit username;
-            server = "test";
-          })
-          users
+          (users
+            |> map (username: {
+              inherit username;
+              server = "test";
+            }))
           ++ [
             {
               username = "cy";

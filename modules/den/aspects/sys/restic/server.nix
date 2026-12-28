@@ -129,7 +129,7 @@ in {
       prune = pkgs.writeShellScriptBin "restic-prune" ''
         set -euo pipefail
         PATH=${lib.makeBinPath [pkgs.coreutils pkgs.util-linux pkgs.restic]}
-        clients=(${lib.escapeShellArgs (map (client: client.name) clients)})
+        clients=(${clients |> map (client: client.name) |> lib.escapeShellArgs})
 
         if [[ $EUID -ne 0 ]]; then
           echo "Run this as root." >&2
@@ -224,7 +224,7 @@ in {
             script = ''
               # One line for each host whose newest backup is too old.
               report=
-              for client in ${lib.escapeShellArgs (map (client: client.name) clients)}; do
+              for client in ${clients |> map (client: client.name) |> lib.escapeShellArgs}; do
                 newest=$(find ${lib.escapeShellArg cfg.dataDir}/"$client"/snapshots -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -n 1)
                 if [[ -z $newest ]]; then
                   report+="$client has never backed up."$'\n'

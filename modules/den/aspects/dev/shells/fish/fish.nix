@@ -17,15 +17,15 @@
         interactiveShellInit = ''
           set -U fish_greeting
           # Shell remains same when running "nix run" or "nix-shell"
-          ${pkgs.nix-your-shell |> lib.getExe} fish | source
+          ${lib.getExe pkgs.nix-your-shell} fish | source
         '';
         shellAliases = {
           bios = "systemctl reboot --firmware-setup";
           # Literally replace cat with bat to keep bat config active
           cat = "bat";
 
-          ls = "${config.programs.eza.package |> lib.getExe} --icons -a --group-directories-first";
-          man = "${pkgs.bat-extras.batman |> lib.getExe}";
+          ls = "${lib.getExe config.programs.eza.package} --icons -a --group-directories-first";
+          man = "${lib.getExe pkgs.bat-extras.batman}";
           rm = "rm -I";
         };
         plugins = [

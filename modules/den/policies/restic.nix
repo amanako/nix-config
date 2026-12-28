@@ -25,8 +25,8 @@ in {
         (pipe.transform (contribution: {
           persisted = true;
           paths =
-            map (entry: entry.directory or entry) contribution.directories
-            ++ map (entry: entry.file or entry) contribution.files;
+            (contribution.directories |> map (entry: entry.directory or entry))
+            ++ (contribution.files |> map (entry: entry.file or entry));
         }))
         (pipe.as "backupPaths")
       ])

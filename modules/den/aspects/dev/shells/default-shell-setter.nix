@@ -23,9 +23,7 @@
       lib,
       ...
     }: {
-      programs =
-        user.settings.dev.shells.activeShells
-        |> lib.flip lib.genAttrs (_: {enable = true;});
+      programs = lib.genAttrs user.settings.dev.shells.activeShells (_: {enable = true;});
     };
 
     hm.programs.nix-your-shell = {

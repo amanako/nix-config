@@ -27,7 +27,7 @@ in {
         |> builtins.attrNames
         |> lib.filter (name: lib.hasPrefix "nixpkgs" name);
       # If flake has a root nixpkgs input, set option default to it.
-      hasRoot = channelList |> lib.elem "nixpkgs";
+      hasRoot = lib.elem "nixpkgs" channelList;
     in
       mkOption {
         type = types.enum channelList;

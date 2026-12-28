@@ -19,11 +19,11 @@ in {
       label = "[a-z0-9]([a-z0-9-]*[a-z0-9])?";
     in {
       exitNode = let
-        isServer = host: (host |> lib.attrByPath ["settings" "core" "hardware" "deviceType"] "") == "server";
+        isServer = host: lib.attrByPath ["settings" "core" "hardware" "deviceType"] "" host == "server";
         serverHosts =
           den.hosts
           |> lib.concatMapAttrs (_: hosts: hosts)
-          |> lib.filterAttrs (_: host: host |> isServer)
+          |> lib.filterAttrs (_: isServer)
           |> lib.mapAttrsToList (name: value: value.hostName)
           |> lib.unique
           |> lib.remove host.hostName;

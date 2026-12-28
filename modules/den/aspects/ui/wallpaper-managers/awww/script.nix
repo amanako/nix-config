@@ -48,11 +48,11 @@
       wallpapersPath = inputs.wallpapers.outPath;
 
       # Since systemd services run in minimal environment many core linux utilities are not available
-      awwwExe = "awww" |> lib.getExe' pkgs.awww;
-      find = "find" |> lib.getExe' pkgs.findutils;
-      shuf = "shuf" |> lib.getExe' pkgs.coreutils;
+      awwwExe = lib.getExe' pkgs.awww "awww";
+      find = lib.getExe' pkgs.findutils "find";
+      shuf = lib.getExe' pkgs.coreutils "shuf";
 
-      joinedScriptArgs = cfg.args |> lib.join " ";
+      joinedScriptArgs = lib.join " " cfg.args;
 
       scriptPkg = pkgs.writeShellScriptBin "${cfg.label}" ''
         DIR="${wallpapersPath}"
@@ -76,10 +76,10 @@
         };
       };
 
-      home.packages =
-        [pkgs.awww]
-        ++ [scriptPkg]
-        |> lib.optionals cfg.exposePackage;
+      home.packages = lib.optionals cfg.exposePackage [
+        pkgs.awww
+        scriptPkg
+      ];
     };
   };
 }

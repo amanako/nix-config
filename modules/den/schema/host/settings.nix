@@ -110,7 +110,7 @@ in {
             aspect,
             value,
           }:
-            lib.mapAttrsToList (setting: secret: secret // {inherit aspect setting;}) value);
+            value |> lib.mapAttrsToList (setting: secret: secret // {inherit aspect setting;}));
         readOnly = true;
         internal = true;
         description = "Secrets the host's aspects need, from their `hostSecrets`.";

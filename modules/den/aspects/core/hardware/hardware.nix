@@ -23,7 +23,7 @@
   # can't read: fail with the way out instead of guessing a bus ID.
   toBusId = manufacturer: sysfsBusId: let
     parts = builtins.match "([0-9a-f]+):([0-9a-f]{2}):([0-9a-f]{2})[.]([0-7])" sysfsBusId;
-    field = n: parts |> (p: lib.elemAt p n) |> lib.fromHexString |> toString;
+    field = n: lib.elemAt parts n |> lib.fromHexString |> toString;
   in
     if parts == null
     then

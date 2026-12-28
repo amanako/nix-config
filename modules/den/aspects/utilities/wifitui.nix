@@ -10,7 +10,7 @@
         type = "Application";
         terminal = true;
         icon = "network-wireless";
-        exec = wifitui |> lib.getExe;
+        exec = lib.getExe wifitui;
         comment = "Wi-Fi TUI utility";
         categories = ["Utility" "Network"];
       };

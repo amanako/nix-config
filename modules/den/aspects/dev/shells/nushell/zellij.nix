@@ -12,13 +12,13 @@
           den.aspects.dev.shells.nushell
         ];
       in
-        dependencies |> builtins.all (d: d |> user.hasAspect)) {
+        dependencies |> builtins.all user.hasAspect) {
         hm = {user, ...}: let
           cfg = user.settings.dev.terminal.zellij;
         in {
           programs.nushell.extraConfig = ''
-            $env.ZELLIJ_AUTO_ATTACH = ${cfg.autoAttach |> lib.boolToString}
-            $env.ZELLIJ_AUTO_EXIT = ${cfg.autoExit |> lib.boolToString}
+            $env.ZELLIJ_AUTO_ATTACH = ${lib.boolToString cfg.autoAttach}
+            $env.ZELLIJ_AUTO_EXIT = ${lib.boolToString cfg.autoExit}
 
             if $env.ZELLIJ_AUTO_ATTACH {
               def start_zellij [] {

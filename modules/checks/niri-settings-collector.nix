@@ -22,7 +22,7 @@
 
     settingsOf = contributions: (collect contributions).programs.niri.settings;
 
-    messagesOf = contributions: map (assertion: assertion.message) (collect contributions).assertions;
+    messagesOf = contributions: (collect contributions).assertions |> map (assertion: assertion.message);
 
     bind = action: {action.${action} = [];};
   in {

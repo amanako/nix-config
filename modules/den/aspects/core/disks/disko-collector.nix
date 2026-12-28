@@ -52,7 +52,7 @@ in {
       merge = type: defaults: let
         merged =
           [defaults]
-          ++ map (item: item.${type}) diskoConfig
+          ++ (diskoConfig |> map (item: item.${type}))
           |> amanako.lib.strictMerge {
             name = "diskoConfig.${type}";
             isLeaf = _path: builtins.isList;
@@ -60,7 +60,7 @@ in {
       in
         if merged.conflicts == []
         then merged.value
-        else throw (lib.concatMapStringsSep "\n" (conflict: conflict.message) merged.assertions);
+        else throw (merged.assertions |> lib.concatMapStringsSep "\n" (conflict: conflict.message));
 
       allParts = merge "partitions" {};
       luksContributions =
@@ -87,11 +87,7 @@ in {
         "noatime"
       ];
 
-      applyDefaults = subvol:
-        subvol
-        |> lib.mergeAttrs (lib.optionalAttrs (!(subvol ? mountOptions)) {
-          mountOptions = defaultMountOptions;
-        });
+      applyDefaults = subvol: {mountOptions = defaultMountOptions;} // subvol;
 
       # `mkDefault` allows another aspect change mountpoint if needed.
       subvolumes =

@@ -27,9 +27,7 @@
 
         programs.direnv-instant = {
           enable = true;
-          enableKittyIntegration =
-            den.aspects.dev.terminal.kitty
-            |> user.hasAspect;
+          enableKittyIntegration = user.hasAspect den.aspects.dev.terminal.kitty;
         };
       } {
         # The cached environment is replayed on every prompt, which overwrites

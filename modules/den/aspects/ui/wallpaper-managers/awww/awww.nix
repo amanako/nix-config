@@ -14,8 +14,8 @@
       lib,
       ...
     }: let
-      awwwDaemon = "awww-daemon" |> lib.getExe' pkgs.awww;
-      systemctl = "systemctl" |> lib.getExe' pkgs.systemdMinimal;
+      awwwDaemon = lib.getExe' pkgs.awww "awww-daemon";
+      systemctl = lib.getExe' pkgs.systemdMinimal "systemctl";
 
       cfg = user.settings.ui.wallpaper-managers.awww.service;
     in {

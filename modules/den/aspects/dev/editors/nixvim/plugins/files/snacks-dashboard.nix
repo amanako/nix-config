@@ -21,7 +21,7 @@ in {
       cfg = user.settings.nixvim.plugins.snacks-dashboard;
 
       pickProject = let
-        luaStringList = items: "{ ${lib.concatMapStringsSep ", " (item: ''"${item}"'') items} }";
+        luaStringList = items: "{ ${items |> lib.concatMapStringsSep ", " (item: ''"${item}"'')} }";
       in ''
         function()
           Snacks.picker.projects({

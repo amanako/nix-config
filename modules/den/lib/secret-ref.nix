@@ -87,14 +87,15 @@ in {
       };
 
     toSopsSecret = secret:
-      lib.filterAttrs (_: value: value != null) {
+      {
         inherit
           (secret)
           sopsFile
           key
           format
           ;
-      };
+      }
+      |> lib.filterAttrs (_: value: value != null);
 
     hostSecretOptions = host:
       lib.concatMapAttrs (setting: secret:

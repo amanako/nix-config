@@ -210,10 +210,12 @@
   # probed aspects (disko, impermanence) can define the root themselves.
   probeBase = {
     nixos = {
-      fileSystems."/" = lib.mapAttrs (_: lib.mkDefault) {
-        device = "tmpfs";
-        fsType = "tmpfs";
-      };
+      fileSystems."/" =
+        {
+          device = "tmpfs";
+          fsType = "tmpfs";
+        }
+        |> lib.mapAttrs (_: lib.mkDefault);
       boot.loader.grub.enable = false;
     };
   };
@@ -262,7 +264,7 @@
   resolvedBy = hosts:
     hosts
     |> lib.concatMap (host: [host] ++ lib.attrValues host.users)
-    |> lib.concatMap (entity: map (aspect: aspect.identity or "") entity.aspects);
+    |> lib.concatMap (entity: entity.aspects |> map (aspect: aspect.identity or ""));
 
   # Every aspect with content of its own, as `group/name` identities. Groups
   # (e.g. `core`) and `provides` targets are not aspects.
@@ -292,7 +294,7 @@
     |> lib.mapAttrsToList (key: walk [key])
     |> lib.concatLists;
 
-  realHosts = lib.concatMap lib.attrValues (lib.attrValues config.den.hosts);
+  realHosts = config.den.hosts |> lib.attrValues |> lib.concatMap lib.attrValues;
 in {
   perSystem = {
     pkgs,
@@ -338,12 +340,12 @@ in {
         aspect-coverage = mkEvalTests "aspect-coverage" {
           # A new aspect nothing includes must get a probe or an `ignored` reason.
           testEveryAspectIsCovered = {
-            expr = lib.filter (aspect: !(covered ? ${aspect})) allAspects;
+            expr = allAspects |> lib.filter (aspect: !(covered ? ${aspect}));
             expected = [];
           };
 
           testIgnoredAspectsExist = {
-            expr = lib.filter (aspect: !(lib.elem aspect allAspects)) (lib.attrNames ignored);
+            expr = ignored |> lib.attrNames |> lib.filter (aspect: !(lib.elem aspect allAspects));
             expected = [];
           };
         };

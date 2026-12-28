@@ -53,7 +53,7 @@
         };
 
         Service = {
-          ExecStart = "vixd" |> lib.getExe' vixPkg;
+          ExecStart = lib.getExe' vixPkg "vixd";
           Restart = "on-failure";
           RestartSec = 2;
           Environment = "VIX_NO_MISSION_CONTROL=1"; # Don't open web UI

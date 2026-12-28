@@ -103,7 +103,7 @@
               "ipc"
               "call"
             ]
-            ++ (args |> lib.splitString " ");
+            ++ lib.splitString " " args;
         };
         binds = {
           "Super+Alt+L" = "lock lock";

@@ -55,7 +55,7 @@ in {
         aspect,
         kinds,
         ...
-      }: "set `entityKinds = [${lib.concatMapStringsSep " " (kind: ''"${kind}"'') kinds}];` on `den.aspects.${aspect}`";
+      }: "set `entityKinds = [${kinds |> lib.concatMapStringsSep " " (kind: ''"${kind}"'')}];` on `den.aspects.${aspect}`";
     in {
       assertions =
         result.misplaced

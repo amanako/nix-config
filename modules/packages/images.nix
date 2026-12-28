@@ -28,7 +28,7 @@
     else
       pkgs.runCommand "${hostname}-image" {} ''
         mkdir -p $out
-        ${lib.concatMapStrings (image: "ln -s ${config.system.build.diskoImages}/${image} $out/${image}\n") images}
+        ${images |> lib.concatMapStrings (image: "ln -s ${config.system.build.diskoImages}/${image} $out/${image}\n")}
       '';
 
   # Prefer disko and only fallback to sd-image since they are incompatible.

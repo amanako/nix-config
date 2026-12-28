@@ -72,13 +72,13 @@
           {
             inherit (cfg) allowDiscards;
           }
-          |> lib.mergeAttrs (lib.optionalAttrs (cfg.keyFile != null) {
+          // lib.optionalAttrs (cfg.keyFile != null) {
             inherit
               (cfg)
               keyFile
               keyFileSize
               ;
-          });
+          };
       };
     };
 

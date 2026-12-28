@@ -58,11 +58,11 @@
       inherit (user.preferences.effective) term;
       termCmd = cmd: "${term} -e ${cmd}";
 
-      hasBtop = den.aspects.utilities.btop |> user.hasAspect;
-      hasBluetui = den.aspects.utilities.bluetui |> user.hasAspect;
-      hasWifitui = den.aspects.utilities.wifitui |> user.hasAspect;
+      hasBtop = user.hasAspect den.aspects.utilities.btop;
+      hasBluetui = user.hasAspect den.aspects.utilities.bluetui;
+      hasWifitui = user.hasAspect den.aspects.utilities.wifitui;
     in {
-      services.playerctld.enable = !(noctalia.entry |> user.hasAspect);
+      services.playerctld.enable = !user.hasAspect noctalia.entry;
 
       programs.waybar = {
         enable = true;
@@ -140,7 +140,7 @@
                 format = "{}°";
                 tooltip = true;
                 interval = 3600;
-                exec = "${pkgs.wttrbar |> lib.getExe} --nerd --location '${cfg.location}' || echo '{\"text\":\"\",\"tooltip\":\"weather unavailable\"}'";
+                exec = "${lib.getExe pkgs.wttrbar} --nerd --location '${cfg.location}' || echo '{\"text\":\"\",\"tooltip\":\"weather unavailable\"}'";
                 return-type = "json";
               };
 
@@ -178,7 +178,7 @@
                   };
                 }
                 // lib.optionalAttrs hasBtop {
-                  on-click = termCmd (pkgs.btop |> lib.getExe);
+                  on-click = termCmd (lib.getExe pkgs.btop);
                 };
 
               "memory" =
@@ -189,7 +189,7 @@
                   tooltip-format = "{used:0.1f}GB/{total:0.1f}GB\n{swapState}:{swapUsed:0.1f}/{swapTotal:0.1f}";
                 }
                 // lib.optionalAttrs hasBtop {
-                  on-click = termCmd (pkgs.btop |> lib.getExe);
+                  on-click = termCmd (lib.getExe pkgs.btop);
                 };
 
               "backlight" = {
@@ -200,8 +200,8 @@
                 format-alt = "{percent}% {icon}";
                 format-alt-click = "click-right";
                 format-icons = ["󰃜" "󰃝" "󰃞" "󰃟" "󰃠"];
-                on-scroll-down = "${pkgs.brightnessctl |> lib.getExe} s 5%-";
-                on-scroll-up = "${pkgs.brightnessctl |> lib.getExe} s +5%";
+                on-scroll-down = "${lib.getExe pkgs.brightnessctl} s 5%-";
+                on-scroll-up = "${lib.getExe pkgs.brightnessctl} s +5%";
               };
 
               "battery" = {
@@ -239,8 +239,8 @@
                 tooltip-format = "{desc}\nVolume: {volume}%";
                 scroll-step = 5;
                 max-volume = 100;
-                on-click = termCmd (pkgs.ncpamixer |> lib.getExe);
-                on-click-right = "${"wpctl" |> lib.getExe' pkgs.wireplumber} set-mute @DEFAULT_AUDIO_SINK@ toggle";
+                on-click = termCmd (lib.getExe pkgs.ncpamixer);
+                on-click-right = "${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SINK@ toggle";
               };
 
               "bluetooth" =
@@ -251,7 +251,7 @@
                   tooltip-format = "Devices connected: {num_connections}";
                 }
                 // lib.optionalAttrs hasBluetui {
-                  on-click = termCmd (pkgs.bluetui |> lib.getExe);
+                  on-click = termCmd (lib.getExe pkgs.bluetui);
                 };
 
               "network" =
@@ -275,7 +275,7 @@
                   justify = "center";
                 }
                 // lib.optionalAttrs hasWifitui {
-                  on-click = termCmd (pkgs.wifitui |> lib.getExe);
+                  on-click = termCmd (lib.getExe pkgs.wifitui);
                 };
 
               "idle_inhibitor" = {

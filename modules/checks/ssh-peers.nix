@@ -50,7 +50,7 @@
     evalPeers = records:
       peers {
         host.name = "laptop";
-        sshPeers = map record records;
+        sshPeers = records |> map record;
       };
 
     failures = result: result.assertions |> lib.filter (assertion: !assertion.assertion) |> lib.length;
@@ -124,10 +124,11 @@
       };
 
       testRepeatedAliasFails = {
-        expr = failures (evalPeers (map (address: {
-          alias = "forge";
-          inherit address;
-        }) ["192.0.2.1" "192.0.2.2"]));
+        expr = failures (evalPeers (["192.0.2.1" "192.0.2.2"]
+          |> map (address: {
+            alias = "forge";
+            inherit address;
+          })));
         expected = 1;
       };
 

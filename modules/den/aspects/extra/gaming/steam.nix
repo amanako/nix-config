@@ -19,8 +19,7 @@
 
     # Steam downloads these again. Saves of Windows games are in `compatdata`.
     backupExcludeUser.paths =
-      map (directory: ".local/share/Steam/steamapps/${directory}")
-      ["common" "downloading" "shadercache" "temp"];
+      ["common" "downloading" "shadercache" "temp"] |> map (directory: ".local/share/Steam/steamapps/${directory}");
 
     provides.to-hosts.nixos = {
       user,

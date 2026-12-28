@@ -14,8 +14,7 @@
 
     # Downloaded again from the declared packages. Their data is in `.var/app`.
     backupExcludeUser.paths =
-      map (directory: ".local/share/flatpak/${directory}")
-      ["app" "repo" "runtime"];
+      ["app" "repo" "runtime"] |> map (directory: ".local/share/flatpak/${directory}");
 
     hm = {pkgs, ...}: {
       imports = [

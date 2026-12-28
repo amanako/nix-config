@@ -24,7 +24,7 @@
               "noctalia"
               "msg"
             ]
-            ++ (args |> lib.splitString " ");
+            ++ lib.splitString " " args;
         };
 
         commands = {

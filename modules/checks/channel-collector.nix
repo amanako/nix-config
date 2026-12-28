@@ -24,7 +24,7 @@
         config.nixpkgs.config = {};
       };
 
-    messagesOf = result: map (assertion: assertion.message) result.assertions;
+    messagesOf = result: result.assertions |> map (assertion: assertion.message);
 
     # Attribute names the overlay adds. Names are known without importing any
     # channel, so this stays cheap.

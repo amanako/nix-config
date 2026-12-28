@@ -47,7 +47,7 @@
       |> builtins.unsafeDiscardStringContext
       |> lib.removePrefix "${builtins.unsafeDiscardStringContext (toString inputs.self)}/";
 
-    readers = content: lib.filter (recipient: lib.hasInfix recipient.key content) everyone;
+    readers = content: everyone |> lib.filter (recipient: lib.hasInfix recipient.key content);
 
     checkSecret = name: secret: let
       path = relative secret.sopsFile;
@@ -55,7 +55,7 @@
       isBinary = secret.format == "binary";
       # Only names are readable in an encrypted file; nested keys are left to
       # sops-nix, which validates them at build time.
-      topKey = lib.head (lib.splitString "/" secret.key);
+      topKey = secret.key |> lib.splitString "/" |> lib.head;
       hasKey = lib.elem topKey (config.amanako.lib.sopsYamlKeys secret.sopsFile);
     in
       if !(builtins.pathExists secret.sopsFile)

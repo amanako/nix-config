@@ -94,7 +94,7 @@
         in {
           inherit (root) type name;
           inner = root.content.type;
-          subvolumes = root.content.subvolumes |> lib.attrNames;
+          subvolumes = lib.attrNames root.content.subvolumes;
         };
         expected = {
           type = "luks";

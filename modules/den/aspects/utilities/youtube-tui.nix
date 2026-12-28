@@ -18,7 +18,7 @@
         type = "Application";
         icon = "video-mp4";
         terminal = true;
-        exec = pkgs.youtube-tui |> lib.getExe;
+        exec = lib.getExe pkgs.youtube-tui;
         comment = "Youtube content viewer in terminal";
         genericName = "Aesthetically pleasing YouTube TUI written in Rust";
       };

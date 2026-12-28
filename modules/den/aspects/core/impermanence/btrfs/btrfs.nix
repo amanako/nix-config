@@ -38,7 +38,7 @@
 
       subvolOf = mountPoint: let
         options = config.fileSystems.${mountPoint}.options or [];
-        declared = lib.filter (option: lib.hasPrefix "subvol=" option) options;
+        declared = options |> lib.filter (option: lib.hasPrefix "subvol=" option);
       in
         lib.removePrefix "/" (
           if declared == []
@@ -206,9 +206,8 @@
               btrfs = pkgs.btrfs-progs;
             };
           in
-            coreutilsBinNames
-            |> lib.flip lib.genAttrs (name: lib.getExe' pkgs.coreutils name)
-            |> lib.flip lib.mergeAttrs (lib.mapAttrs (n: p: lib.getExe' p n) other)
+            lib.genAttrs coreutilsBinNames (lib.getExe' pkgs.coreutils)
+            // (other |> lib.mapAttrs (n: p: lib.getExe' p n))
         );
       };
     };

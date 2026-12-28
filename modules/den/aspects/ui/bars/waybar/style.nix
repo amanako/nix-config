@@ -7,9 +7,9 @@
       ...
     }: let
       colors =
-        config
-        |> lib.attrByPath ["lib" "stylix" "colors" "withHashtag"]
-        den.aspects.ui.bars.waybar.fallbackPalette;
+        lib.attrByPath ["lib" "stylix" "colors" "withHashtag"]
+        den.aspects.ui.bars.waybar.fallbackPalette
+        config;
     in {
       programs.waybar.style = ''
         @define-color bg ${colors.base00};

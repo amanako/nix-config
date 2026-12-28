@@ -225,7 +225,7 @@ in {
             includer
             != path
             && node != null
-            && lib.elem path (map pathOf (node.includes or [])));
+            && lib.elem path (node.includes or [] |> map pathOf));
 
         dotted = lib.replaceStrings ["/"] ["."];
 
@@ -258,8 +258,8 @@ in {
           parent = entity.parent.name or null;
           inherit keys;
           aspect = dotted path;
-          through = map dotted (includers entity path);
-          kinds = lib.naturalSort (lib.unique (node.entityKinds or (inferKinds node) ++ [entity.kind]));
+          through = includers entity path |> map dotted;
+          kinds = (node.entityKinds or (inferKinds node) ++ [entity.kind]) |> lib.unique |> lib.naturalSort;
         };
 
         # Reports the inclusions for which `keysOf` finds any.

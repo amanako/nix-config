@@ -39,7 +39,7 @@
     ];
 
     niriSettings = let
-      stripOfficial = preferredBrowser |> lib.removePrefix "-official";
+      stripOfficial = lib.removePrefix "-official" preferredBrowser;
     in
       lib.optionalAttrs isZenPreferred {
         spawn-at-startup = [

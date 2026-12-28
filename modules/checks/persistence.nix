@@ -25,7 +25,7 @@
       files = [];
     };
 
-    failures = result: lib.filter (assertion: !assertion.assertion) result.assertions;
+    failures = result: result.assertions |> lib.filter (assertion: !assertion.assertion);
   in {
     checks.persistence = mkEvalTests "persistence" {
       testNothing = {

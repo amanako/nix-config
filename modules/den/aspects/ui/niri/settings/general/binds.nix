@@ -13,14 +13,12 @@
       binds = let
         sh = cmd: {action.spawn-sh = cmd;};
         # Generate list with numbers from 1 to 9
-        workspaceNumsList =
-          9
-          |> lib.genList (i: i + 1);
+        workspaceNumsList = lib.range 1 9;
 
         generatedFocusWorkspace =
           workspaceNumsList
           |> map (val: {
-            name = "Mod+${val |> toString}";
+            name = "Mod+${toString val}";
             value = {
               action.focus-workspace = val;
             };

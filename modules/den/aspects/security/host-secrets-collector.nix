@@ -50,7 +50,7 @@
             // lib.optionalAttrs (secret.restartUnits != []) {inherit (secret) restartUnits;};
         };
     in {
-      imports = lib.concatMap provide host.secrets;
+      imports = host.secrets |> lib.concatMap provide;
     };
   };
 }
