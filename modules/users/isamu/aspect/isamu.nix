@@ -90,6 +90,8 @@
 
       den.aspects.dev.editors.passenger
       den.aspects.dev.editors.vscodium
+      den.aspects.dev.editors.vscodium.cpp
+      den.aspects.dev.editors.vscodium.cpp.toolchain
 
       den.aspects.security.ssh
       den.aspects.security.gpg
