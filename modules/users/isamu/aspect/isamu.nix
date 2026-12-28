@@ -92,6 +92,8 @@
       den.aspects.dev.editors.vscodium
       den.aspects.dev.editors.vscodium.cpp
       den.aspects.dev.editors.vscodium.cpp.toolchain
+      den.aspects.dev.editors.vscodium.dart.flutter
+      den.aspects.dev.editors.vscodium.dart.flutter.toolchain
 
       den.aspects.security.ssh
       den.aspects.security.gpg
