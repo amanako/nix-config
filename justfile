@@ -110,8 +110,8 @@ _nh-os action host builder diff:
 
 # Copy persisted state into the persistent dir for a host, defaults to current host
 [group('config')]
-migrate host=hostname *args:
-    nix --accept-flake-config run .#persist-migrate -- {{ host }} {{ args }}
+migrate *args:
+    nix --accept-flake-config run .#persist-migrate -- {{ args }}
 
 # Run disko configuration for a host, defaults to current host
 [group('packages')]

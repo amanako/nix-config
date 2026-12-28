@@ -1,6 +1,6 @@
 usage() {
   cat <<'USAGE'
-Usage: persist-migrate <host> [--target-host <hostname>] [--dry-run] [--user USER] [--stop-service UNIT]... [--no-bootstrap]
+Usage: persist-migrate [<host>] [--target-host <hostname>] [--dry-run] [--user USER] [--stop-service UNIT]... [--no-bootstrap]
 
 Copy every path declared under environment.persistence or home.persistence
 into its persistent-storage destination. Missing destinations are created
@@ -12,6 +12,8 @@ with what the running system has there, such as all of /home. The old files are
 kept: in the old root, or as <name>.persist-migrate-old next to the subvolume.
 /nix is not copied, as installing the system recreates it.
 The one holding the persistent storage is also mounted, and stays so.
+
+The host defaults to the current one, except with --target-host.
 
 Options:
   --target-host        machine reachable over SSH to run the script for
@@ -74,6 +76,10 @@ while (($#)); do
       exit 0
       ;;
 
+    -*)
+      echo "persist-migrate: unknown option: $1 (see --help)" >&2
+      exit 1
+      ;;
     *)
       [[ -z "$host" ]] || {
         echo "persist-migrate: unexpected argument: $1" >&2
@@ -85,10 +91,11 @@ while (($#)); do
   shift
 done
 
-[[ -n "$host" ]] || {
-  usage >&2
+if [[ -z "$host" && -n "$ssh_dest" ]]; then
+  echo "persist-migrate: name the host whose configuration to use for $ssh_dest" >&2
   exit 1
-}
+fi
+host="${host:-$(uname -n)}"
 
 # Local copies need root. In remote mode all mutations happen via ssh,
 # so no local privilege is required.
@@ -319,7 +326,9 @@ declare -A path_exists_cache=() path_isdir_cache=() path_inode_cache=()
 if [[ -n "$ssh_dest" ]]; then
   check_paths=$(
     printf '%s' "$combined" | jq -r '
-      [.roots[], (.dirs[] | .src, .dst), (.files[] | .src, .dst)]
+      # With all parent directories, which ensure_dir asks about.
+      def with_parents: split("/") as $parts | range(2; ($parts | length) + 1) | $parts[:.] | join("/");
+      [(.roots[], (.dirs[] | .src, .dst), (.files[] | .src, .dst)) | with_parents]
       | unique
       | .[]
     '
@@ -374,9 +383,10 @@ same_inode() {
   [[ -n "$a" && -n "$b" && "$a" == "$b" ]]
 }
 
-# Create a destination and all its ancestors. Ancestors use the
-# entry's defaultPerms; the leaf uses its own user/group/mode. This
-# mirrors impermanence's own activation-time directory creation.
+# Create a destination and its missing ancestors. Existing directories are left as
+# they are. New ones get the owner and mode of the directory they stand for in the
+# running system. If there is none, the leaf gets its entry's own permissions, and
+# ancestors its defaultPerms.
 declare -A seen_dir_msgs=()
 
 ensure_dir() {
@@ -388,14 +398,16 @@ ensure_dir() {
   local -a parts=()
   IFS='/' read -r -a parts <<<"$rel"
 
-  local cur="$root" part owner og pm
+  local cur="$root" live="" part owner og pm perms
 
-  # In remote mode, batch all mutations into one ssh call.
+  # Batched, so that remote mode needs only one ssh call.
   local -a ops=()
 
   for part in "${parts[@]}"; do
     [[ -n "$part" ]] || continue
     cur="$cur/$part"
+    live="$live/$part"
+    if path_is_dir "$cur"; then continue; fi
     owner="$defUser"
     og="$defGroup"
     pm="$defMode"
@@ -414,28 +426,39 @@ ensure_dir() {
     [[ -n "$og" ]] || og="$(id -gn "$owner" 2>/dev/null || echo root)"
     [[ -n "$pm" ]] || pm="0755"
 
+    if path_is_dir "$live"; then
+      perms="like $live"
+    else
+      perms="$owner:$og $pm"
+    fi
+
     if ((dry == 1)); then
       if [[ -z ${seen_dir_msgs[$cur]+x} ]]; then
         seen_dir_msgs[$cur]=1
-        printf 'would create dir %s%s (%s:%s %s)\n' "$rsync_dest" "$cur" "$owner" "$og" "$pm"
+        printf 'would create dir %s%s (%s)\n' "$rsync_dest" "$cur" "$perms"
       fi
       continue
     fi
 
-    if [[ -n "$ssh_dest" ]]; then
-      # Quote carefully: use printf '%q' to safely embed paths.
-      ops+=("mkdir -p -- $(printf '%q' "$cur")")
-      ops+=("chown -- $(printf '%q' "$owner:$og") $(printf '%q' "$cur")")
-      ops+=("chmod -- $(printf '%q' "$pm") $(printf '%q' "$cur")")
+    # An earlier entry may have created it since the paths were looked up. Private
+    # until it has its final permissions.
+    ops+=("if [ ! -d $(printf '%q' "$cur") ]; then")
+    ops+=("mkdir -m 0700 -- $(printf '%q' "$cur")")
+    if [[ "$perms" == like\ * ]]; then
+      ops+=("chown --reference=$(printf '%q %q' "$live" "$cur")")
+      ops+=("chmod --reference=$(printf '%q %q' "$live" "$cur")")
     else
-      mkdir -p -- "$cur"
-      chown -- "$owner:$og" "$cur"
-      chmod -- "$pm" "$cur"
+      ops+=("chown -- $(printf '%q %q' "$owner:$og" "$cur")")
+      ops+=("chmod -- $(printf '%q %q' "$pm" "$cur")")
     fi
+    ops+=("fi")
   done
 
-  if ((dry == 0)) && [[ -n "$ssh_dest" ]] && ((${#ops[@]} > 0)); then
-    ssh_run "$(printf '%s\n' "${ops[@]}")"
+  ((${#ops[@]} > 0)) || return 0
+  if [[ -n "$ssh_dest" ]]; then
+    ssh_run "$(printf '%s\n' "set -e" "${ops[@]}")"
+  else
+    bash -c "$(printf '%s\n' "set -e" "${ops[@]}")"
   fi
 }
 
