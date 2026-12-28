@@ -153,8 +153,26 @@ module system's "defined multiple times". See [networking.md](networking.md).
 ### Specific Practices
 
 - Declare **[flake-file]** inputs, **[custom classes][custom-classes]**, lambda parameters etc., **as close to the point of use** as possible
-- Prefer using [pipe-operators] for clearer intentions and similarities with other functional languages
 - This makes removal or refactoring straightforward
+- **Use [pipe-operators] where data is processed**, for clearer intentions and similarities with other functional
+  languages: when it goes through two or more steps, or through one that applies a function to a collection (`map`,
+  `filter`, `concatMap`, `mapAttrs`, ...).
+
+  ```nix
+  users |> lib.attrValues |> map (user: user.userName)
+  names |> map (name: "${name}.service")
+  ```
+
+  Use a plain call for:
+  - conditions, so that they are read first: `lib.optional (file != null) package`
+  - yes/no questions: `lib.elem name names`
+  - looking something up: `lib.getExe pkgs.hello`
+  - merges, where a pipe changes which side wins (see below). Only overrides on top of a long literal of defaults read
+    better piped: `overrides |> lib.recursiveUpdate {...}`
+  - functions that don't take the data last: `lib.genAttrs names (name: ...)`
+
+  `|>` binds more loosely than `++`, `//`, `==` and `&&`, so put parentheses around a pipe inside a larger expression:
+  `["x"] ++ (names |> map f)`. Without them, `f` is applied to `"x"` too.
 - **`lib.mergeAttrs` is curried and right-biased toward the piped value:**
   `x |> lib.mergeAttrs y` is `y // x`, so the piped operand wins. Use
   `lib.mergeAttrsList` when folding a list (later wins). Wrap non-piped

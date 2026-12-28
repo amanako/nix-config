@@ -433,8 +433,12 @@ These are enforced by code review and matter for consistency:
   `lib.getExe' pkgs.<pkg> "<bin>"` for a non-main binary; fall back to
   `${pkgs.<pkg>}/bin/<name>` only when interpolating into a larger command
   string. This keeps binaries tracked in the closure and avoids PATH assumptions.
-- **Pipe operators** (`|>`, `<|`) are used extensively (an experimental Nix
-  feature enabled repo-wide). Use them for data flow instead of nested `let`.
+- **Pipe operators** (`|>`, an experimental Nix feature enabled repo-wide): use
+  them when data goes through two or more steps, or through one that applies a
+  function to a collection (`map`, `filter`, `concatMap`, `mapAttrs`). Use a
+  plain call for conditions (`lib.optional`), yes/no questions (`lib.elem`),
+  lookups (`lib.getExe`), merges, and functions that don't take the data last
+  (`lib.genAttrs`).
 - Declare flake-file inputs, custom class definitions, and lambda parameters
   **as close to the point of use** as possible; this keeps removal/refactor local.
 - Keep aspects **static** (plain attrsets) and configure via the shorter-scope
