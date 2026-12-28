@@ -202,7 +202,6 @@
 
   # Aspects deliberately left unprobed, with the reason.
   ignored = {
-    default-shell = "Resolved at flake-system scope for dev shells, not by hosts or users.";
     wsl-host-aspect = "den's WSL battery; needs NixOS-WSL, which this flake doesn't use.";
   };
 
