@@ -208,10 +208,9 @@ raw device.
 
 ## Migrating existing state (`just migrate`)
 
-When enabling impermanence on an already-running host, the repo provides
-`.#persist-migrate` (wrapped as `just migrate`) and `.#persist-migrate-btrfs` to
-copy every path declared in `environment.persistence` and `home.persistence`
-into `<persistenceDir>` before rebooting into a rolled root:
+When enabling impermanence on an already-running host, `just migrate`
+(`.#persist-migrate`) copies every path declared in `environment.persistence` and
+`home.persistence` into `<persistenceDir>` before rebooting into a rolled root:
 
 ```bash
 # Preview what would be created/copied on the current host
@@ -220,9 +219,30 @@ sudo just migrate <host> --dry-run
 # Copy declared paths into persistent storage (stopping services if needed)
 sudo just migrate <host> --stop-service syncthing --stop-service grafana
 
-# Or target a remote host over SSH (or ensure btrfs subvolumes first):
-nix --accept-flake-config run .#persist-migrate-btrfs -- <host> --target-host root@<ip>
+# Or target a remote host over SSH
+just migrate <host> --target-host root@<ip>
 ```
+
+It first creates the btrfs subvolumes the host mounts, if any are missing, and
+copies into them what the running system has there. With `mountHomeDir = true`,
+that is all of `/home`. The old files are kept, either in the old root or as
+`<name>.persist-migrate-old`, but what changes in them after the copy isn't carried
+over, so reboot soon.
+
+The subvolume of `<persistenceDir>` is also mounted until you reboot, so that the
+copies end up in it. Pass `--no-bootstrap` to skip all of this.
+
+`/nix` isn't copied, since installing the system recreates it. If the host had no
+`/nix` subvolume yet, the script creates an empty one and tells you. Fill it before
+you reboot into the new configuration, which wouldn't boot otherwise:
+
+1. Boot a live USB and mount the host's file systems below `/mnt`, with the `subvol=`
+   options from its configuration.
+2. Run `nixos-install` as in [new-machine.md](new-machine.md#7-install).
+
+If `/nix` is a plain directory in the top level of the disk, the script leaves it
+alone. Rename it from the live USB and create the subvolume in its place first. Move
+`persist` into it as well if `<persistenceDir>` is below `/nix`.
 
 Pass `--user <name>` (comma-separated) to restrict Home Manager persistence to
 specific users. Nothing is deleted by the script; verify the copied state and

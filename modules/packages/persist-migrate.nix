@@ -1,30 +1,33 @@
-{inputs, ...}: {
+# `just migrate`: copies declared persistence paths into place, first creating
+# the btrfs subvolumes the host declares, if any.
+{
+  inputs,
+  lib,
+  ...
+}: {
   perSystem = {pkgs, ...}: let
-    mkApp = name: backend:
-      pkgs.writeShellApplication {
-        inherit name;
-        runtimeInputs = with pkgs; [bash coreutils rsync nix jq systemd];
-        text = import ./_persist-migrate-script.nix {
-          inherit name backend;
-          inherit (inputs) self;
-        };
-      };
-  in {
-    # Generic copier: only moves declared persistence paths into place.
-    apps.persist-migrate = {
-      type = "app";
-      program = "${mkApp "persist-migrate" {}}/bin/persist-migrate";
+    createSubvolume = pkgs.writeShellApplication {
+      name = "create-subvolume";
+      text = builtins.readFile ../../scripts/persist-migrate/create-subvolume.sh;
     };
 
-    # btrfs variant: also ensures subvolumes declared in fileSystems exist.
-    apps.persist-migrate-btrfs = {
+    persistMigrate = pkgs.writeShellApplication {
+      name = "persist-migrate";
+      runtimeInputs = with pkgs; [bash coreutils rsync nix jq systemd];
+      runtimeEnv = {
+        FLAKE = "${inputs.self}";
+        CREATE_SUBVOLUME = lib.getExe createSubvolume;
+      };
+      text = builtins.readFile ../../scripts/persist-migrate/persist-migrate.sh;
+    };
+  in {
+    apps.persist-migrate = {
       type = "app";
-      program = "${mkApp "persist-migrate-btrfs" (
-        import ./_persist-migrate-btrfs-backend.nix {
-          inherit (inputs) self;
-          name = "persist-migrate-btrfs";
-        }
-      )}/bin/persist-migrate-btrfs";
+      program = lib.getExe persistMigrate;
+      meta.description = ''
+        Copy persisted state of a host into its persistent storage,
+        aimed at hosts willing to move to impermanence without the need to reformat filesystem.
+      '';
     };
   };
 }
