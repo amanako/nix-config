@@ -31,6 +31,7 @@
         };
 
         display-managers.ly.batteryID = "BAT1";
+        power-management.tlp.powerSavingProfile = "quiet";
 
         boot.limine.branding = "Paranoia";
         boot.limine.wallpapers = [
