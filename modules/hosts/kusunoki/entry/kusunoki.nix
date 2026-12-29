@@ -10,7 +10,7 @@
       extra.performance.cachyos-kernel = {
         variant = "bore";
         lto = true;
-        uarch = "zen4";
+        uarch = "x86_64-v3";
       };
 
       core = {
