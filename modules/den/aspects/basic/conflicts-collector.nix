@@ -94,7 +94,7 @@
 in {
   den.aspects.basic.conflicts-collector = {
     description = ''
-      Aspect collecting and assembling all conflicts - warnings and assertions united.
+      Collects the conflicts aspects declare and turns them into warnings and assertions.
       Include in both schemas: the `nixos` lambda folds host-scope conflicts
       (from the `hostConflicts` quirk) into NixOS config, the `hm` lambda folds
       user-scope conflicts (from the `userConflicts` quirk) into Home Manager config.

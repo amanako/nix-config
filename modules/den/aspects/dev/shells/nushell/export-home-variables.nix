@@ -1,7 +1,7 @@
 {
   den.aspects.dev.shells.nushell.export-home-variables = {
     description = ''
-      Aspect to export variables from `home.sessionVariables` to `programs.nushell.extraEnv`.
+      Exports variables from `home.sessionVariables` to `programs.nushell.extraEnv`.
       Fix for nushell not reading variables from .profile path resulting in them not being sourced.
       Particularly made for users using nushell as their default/login shell.
     '';

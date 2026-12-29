@@ -3,7 +3,7 @@
   # Therefore this aspect is supposed to represent universal solution to the shell problem.
   den.aspects.dev.shells.default-shell-setter = {
     description = ''
-      Aspect to wire in default shell for the user, based on user.settings.dev.shells.defaultShell option.
+      Sets the user's login shell to the one chosen in `settings.dev.shells.defaultShell`.
     '';
 
     # Sets the login shell of users without Home Manager too.

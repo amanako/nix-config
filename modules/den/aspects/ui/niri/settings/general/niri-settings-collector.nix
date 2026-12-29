@@ -1,7 +1,7 @@
 {amanako, ...}: {
   niri.niriSettingsCollector = {
     description = ''
-      Aspect assembling all of settings emitted by niriSettings quirk.
+      Merges all settings contributed through the `niriSettings` quirk.
       Contributions are merged with `amanako.lib.strictMerge`: attribute sets deep-merged,
       lists concatenated, and anything else (scalars, and a keybind's whole
       `action`) must agree across contributors. Disagreements are reported as
