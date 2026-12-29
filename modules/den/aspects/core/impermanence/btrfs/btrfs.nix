@@ -26,6 +26,11 @@
       den.aspects.core.impermanence
     ];
 
+    rootReset = {
+      by = "core.impermanence.btrfs";
+      resets = true;
+    };
+
     nixos = {
       config,
       host,

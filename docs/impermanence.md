@@ -36,9 +36,8 @@ The aspect also seeds a small set of paths that must survive reboots even on an
 otherwise ephemeral system (`/var/lib/nixos`, sudo lecture timestamps, systemd
 timer state, and `/etc/machine-id`).
 
-The aspect is btrfs-only and asserts that
-`den.aspects.core.disks.root-btrfs` is included. See
-[disks.md](disks.md) for the disk layout itself.
+The aspect needs a root that is reset at every boot, and asks the host's
+aspects whether it is, through the `rootReset` quirk.
 
 `mountHomeDir` changes how user state is handled:
 
@@ -129,7 +128,7 @@ includes = [
   den.aspects.core.disks.esp
   den.aspects.core.disks.root-btrfs
   den.aspects.core.disks.swap
-  den.aspects.core.impermanence
+  den.aspects.core.impermanence.btrfs
 ];
 ```
 
@@ -143,6 +142,7 @@ den.hosts.x86_64-linux.<host> = {
     core.impermanence = {
       persistenceDir = "/persist";
       mountHomeDir = false;
+      btrfs.disk-partition = "/dev/disk/by-partlabel/disk-<host>-root";
     };
   };
 };
@@ -154,9 +154,9 @@ true) as btrfs subvolumes through the `diskoConfig` quirk. If you change
 
 ## Rolling root (`core.impermanence.btrfs`)
 
-Including `den.aspects.core.impermanence` alone gives you persistence but **not**
-a rolling root. Add the btrfs subaspect to archive the old root and create a
-fresh one at every boot:
+Including `den.aspects.core.impermanence` alone fails the build, as nothing
+would reset the root. Include the btrfs subaspect instead, which includes it
+and archives the old root and creates a fresh one at every boot:
 
 ```nix
 includes = [

@@ -1,5 +1,4 @@
 {
-  amanako,
   den,
   lib,
   inputs,
@@ -14,7 +13,7 @@ in {
   flake-file.inputs.impermanence.url = "github:nix-community/impermanence";
 
   den.aspects.core.impermanence = {
-    description = "Filesystem state management for NixOS: a fresh btrfs root subvolume on every boot (rolling-root) with selective persistence.";
+    description = "Filesystem state management for NixOS: selective persistence on a root that a backend (`core.impermanence.<filesystem>`) resets at every boot.";
 
     hostSettings = {host, ...}: {
       persistenceDir = mkOption {
@@ -83,34 +82,56 @@ in {
     nixos = {
       host,
       lib,
+      rootReset,
       ...
     }: let
       cfg = host.settings.core.impermanence;
 
-      # The rolling-root initrd service and the persist subvolume layout both
-      # assume a btrfs root; gate the neededForBoot markers on it so a non-btrfs
-      # layout fails the assertion below instead of nixpkgs' fileSystems check.
-      hasBtrfsRoot = amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.root-btrfs;
+      resetting = rootReset |> lib.filter (entry: entry.resets);
+      blocking = rootReset |> lib.filter (entry: !entry.resets);
+      named = entries: entries |> map (entry: "`${entry.by}`") |> lib.concatStringsSep ", ";
+
+      # Gate the neededForBoot markers on a usable root, so a host without
+      # one fails the assertions below instead of nixpkgs' fileSystems check.
+      rootResets = blocking == [] && lib.length resetting == 1;
     in {
-      assertions = [
-        {
-          assertion = hasBtrfsRoot;
-          message = ''
-            core.impermanence: the btrfs rolling-root and the persist subvolume
-            layout assume a btrfs root. Include the btrfs root layout aspect
-            (`den.aspects.core.disks.root-btrfs`) alongside this aspect.
-          '';
-        }
-      ];
+      assertions =
+        (blocking
+          |> map (entry: {
+            assertion = false;
+            message = ''
+              core.impermanence: ${entry.by} can't reset the root at boot${
+                lib.optionalString (entry.reason != null) ": ${entry.reason}"
+              }.
+              Either include a compatible system or remove core.impermanence from included aspects.
+            '';
+          }))
+        ++ [
+          {
+            assertion = blocking != [] || resetting != [];
+            message = ''
+              core.impermanence: nothing resets the root at boot, so nothing
+              would be impermanent. Include a backend for the root's filesystem
+              (`den.aspects.core.impermanence.<filesystem>`).
+            '';
+          }
+          {
+            assertion = lib.length resetting <= 1;
+            message = ''
+              core.impermanence: ${named resetting} each reset the root at
+              boot. Include only one.
+            '';
+          }
+        ];
 
       imports = [
         inputs.impermanence.nixosModules.impermanence
       ];
       fileSystems =
-        lib.optionalAttrs hasBtrfsRoot {
+        lib.optionalAttrs rootResets {
           "${cfg.persistenceDir}".neededForBoot = true;
         }
-        // lib.optionalAttrs (hasBtrfsRoot && cfg.mountHomeDir) {
+        // lib.optionalAttrs (rootResets && cfg.mountHomeDir) {
           "/home".neededForBoot = true;
         };
 
