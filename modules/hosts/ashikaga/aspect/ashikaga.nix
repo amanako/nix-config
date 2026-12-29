@@ -16,7 +16,6 @@
       den.aspects.core.boot.limine
       den.aspects.core.nix.common
 
-      den.aspects.core.power-management.thermald
       den.aspects.core.nix.nh
 
       den.aspects.extra.stylix

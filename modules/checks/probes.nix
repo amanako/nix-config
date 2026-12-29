@@ -39,6 +39,7 @@
       den.aspects.core.hardware
       den.aspects.core.hardware.wireless-iwd
       den.aspects.core.nix.gc
+      den.aspects.core.power-management.thermald
       den.aspects.extra.performance.auto-cpufreq
     ];
 
