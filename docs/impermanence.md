@@ -37,7 +37,11 @@ otherwise ephemeral system (`/var/lib/nixos`, sudo lecture timestamps, systemd
 timer state, and `/etc/machine-id`).
 
 The aspect needs a root that is reset at every boot, and asks the host's
-aspects whether it is, through the `rootReset` quirk.
+aspects whether it is, through the `rootReset` quirk. A backend resetting it
+(`core.impermanence.btrfs`, see [Rolling root](#rolling-root-coreimpermanencebtrfs))
+reports so, and a layout that can't be reset (`core.disks.root-ext4`) reports
+why. The build fails with that reason, when no aspect resets the root, or when
+two do. See [disks.md](disks.md) for the disk layout itself.
 
 `mountHomeDir` changes how user state is handled:
 

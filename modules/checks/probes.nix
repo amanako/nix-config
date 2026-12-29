@@ -57,6 +57,15 @@
       hostSettings.core.disks.disko-collector.devicePath = "/dev/probe";
     };
 
+    ext4 = {
+      host = [
+        den.aspects.core.disks.disko
+        den.aspects.core.disks.esp
+        den.aspects.core.disks.root-ext4
+      ];
+      hostSettings.core.disks.disko-collector.devicePath = "/dev/probe";
+    };
+
     tailscale-forgejo = {
       host = [
         den.aspects.sys.tailscale-exposure.forgejo

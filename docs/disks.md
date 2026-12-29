@@ -105,6 +105,7 @@ to the old ones (from another machine if needed) and pick an older generation.
 | `disko`           | Imports the disko NixOS module; includes the collector and `image-builder` |
 | `esp`             | Boot partition (vfat, mounted `/boot`, type `EF00`)        |
 | `root-btrfs`      | btrfs root partition filling the rest of the disk          |
+| `root-ext4`       | ext4 root partition filling the rest of the disk; can't be used with impermanence |
 | `swap`            | swap subvolume (`/swap`) with a `nodatacow` swapfile       |
 | `zram`            | compressed RAM swap (`zramSwap.enable = true`)             |
 | `luks`            | opt-in: encrypts the partition named by `target`           |
