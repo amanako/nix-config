@@ -187,6 +187,10 @@
                   format = " {percentage}%";
                   tooltip = true;
                   tooltip-format = "{used:0.1f}GB/{total:0.1f}GB\n{swapState}:{swapUsed:0.1f}/{swapTotal:0.1f}";
+                  states = {
+                    warning = 75;
+                    critical = 90;
+                  };
                 }
                 // lib.optionalAttrs hasBtop {
                   on-click = termCmd (lib.getExe pkgs.btop);
