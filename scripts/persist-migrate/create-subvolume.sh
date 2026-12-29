@@ -62,6 +62,20 @@ mount_subvolume() {
   echo "mounted $mount_point (subvol=/$rel)"
 }
 
+# The root starts empty, as impermanence wants it, so nothing is copied into it.
+if [[ "$mount_point" == / ]]; then
+  if btrfs subvolume show "$target" >/dev/null 2>&1; then
+    echo "subvolume ok: / (subvol=/$rel)"
+  elif [[ -e "$target" ]]; then
+    fail "/$rel is a plain directory. If the system runs from the top level of the disk, it is root's home, and moving the system into subvolumes needs a live USB"
+  elif [[ "$dry" == 1 ]]; then
+    echo "would create subvolume / (subvol=/$rel), left empty"
+  else
+    btrfs subvolume create "$target"
+  fi
+  exit 0
+fi
+
 if btrfs subvolume show "$target" >/dev/null 2>&1; then
   echo "subvolume ok: $mount_point (subvol=/$rel)"
   mount_subvolume

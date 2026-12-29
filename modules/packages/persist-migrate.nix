@@ -1,5 +1,5 @@
-# `just migrate`: copies declared persistence paths into place, first creating
-# the btrfs subvolumes the host declares, if any.
+# `just migrate`: copies declared persistence paths into place, first checking
+# the disks and creating the btrfs subvolumes the host declares, if any.
 {
   inputs,
   lib,
@@ -11,11 +11,17 @@
       text = builtins.readFile ../../scripts/persist-migrate/create-subvolume.sh;
     };
 
+    checkDisks = pkgs.writeShellApplication {
+      name = "check-disks";
+      text = builtins.readFile ../../scripts/persist-migrate/check-disks.sh;
+    };
+
     persistMigrate = pkgs.writeShellApplication {
       name = "persist-migrate";
       runtimeInputs = with pkgs; [bash coreutils rsync nix jq systemd];
       runtimeEnv = {
         FLAKE = "${inputs.self}";
+        CHECK_DISKS = lib.getExe checkDisks;
         CREATE_SUBVOLUME = lib.getExe createSubvolume;
       };
       text = builtins.readFile ../../scripts/persist-migrate/persist-migrate.sh;

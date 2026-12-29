@@ -1,17 +1,22 @@
 usage() {
   cat <<'USAGE'
-Usage: persist-migrate [<host>] [--target-host <hostname>] [--dry-run] [--user USER] [--stop-service UNIT]... [--no-bootstrap]
+Usage: persist-migrate [<host>] [--target-host <hostname>] [--dry-run] [--user USER] [--stop-service UNIT]... [--relabel] [--no-bootstrap]
 
 Copy every path declared under environment.persistence or home.persistence
 into its persistent-storage destination. Missing destinations are created
 with the ownership/mode from the evaluated config. Nothing is deleted;
 copying is the default.
 
-Subvolumes the host's btrfs mounts need are created first, if missing, and filled
-with what the running system has there, such as all of /home. The old files are
-kept: in the old root, or as <name>.persist-migrate-old next to the subvolume.
-/nix is not copied, as installing the system recreates it.
-The one holding the persistent storage is also mounted, and stays so.
+First, it checks that the new configuration finds its disks, and changes nothing
+if not. Partitions it finds by a label they don't have yet can be named with
+--relabel.
+
+Then the subvolumes the host's btrfs mounts need are created, if missing, and
+filled with what the running system has there, such as all of /home. The root
+subvolume starts empty. The old files are kept: in the old root, or as
+<name>.persist-migrate-old next to the subvolume. /nix is not copied, as
+installing the system recreates it. The subvolume holding the persistent storage
+is also mounted, and stays so.
 
 The host defaults to the current one, except with --target-host.
 
@@ -20,6 +25,7 @@ Options:
   --dry-run            Only print what would be created/copied.
   --user USER          Restrict Home Manager persistence to USER (comma-separated).
   --stop-service UNIT  Stop UNIT before copying; repeatable.
+  --relabel            Give partitions the labels the configuration finds them by.
   --no-bootstrap       Do not create or mount btrfs subvolumes.
   -h, --help           Show this help.
 
@@ -37,6 +43,7 @@ only_users=""
 stop_services=()
 unfilled_nix=0
 bootstrap=1
+relabel=0
 
 while (($#)); do
   case "$1" in
@@ -68,6 +75,9 @@ while (($#)); do
       }
       stop_services+=("$1")
       ;;
+    --relabel)
+      relabel=1
+      ;;
     --no-bootstrap)
       bootstrap=0
       ;;
@@ -96,6 +106,9 @@ if [[ -z "$host" && -n "$ssh_dest" ]]; then
   exit 1
 fi
 host="${host:-$(uname -n)}"
+if [[ -z "$ssh_dest" && "$host" != "$(uname -n)" ]]; then
+  echo "persist-migrate: comparing this machine, $(uname -n), with the configuration of $host" >&2
+fi
 
 # Local copies need root. In remote mode all mutations happen via ssh,
 # so no local privilege is required.
@@ -247,6 +260,58 @@ if ((dirs_count + files_count == 0)); then
   exit 1
 fi
 
+# Runs a helper script on the machine being migrated. On stdin, so that it also
+# runs where its store path doesn't exist.
+run_helper() {
+  local script=$1
+  shift
+  if [[ -n "$ssh_dest" ]]; then
+    ssh -o BatchMode=yes "$ssh_dest" "bash -s -- $(printf '%q ' "$@")" <"$script"
+  else
+    bash -s -- "$@" <"$script"
+  fi
+}
+
+# The disks of the new configuration: `<mount point>|<device>|<fs type>|<subvolume>`.
+# Encrypted devices have the mount point `-`.
+disks=$(
+  nix --accept-flake-config eval --json "$FLAKE#nixosConfigurations.$host.config" --apply 'c: let
+    subvolOf = m: let
+      subvols = builtins.filter (o: builtins.substring 0 7 o == "subvol=") m.options;
+    in
+      if subvols == [] then "" else builtins.substring 7 (-1) (builtins.head subvols);
+  in
+    builtins.map (m: [m.mountPoint m.device m.fsType (subvolOf m)]) (builtins.attrValues c.fileSystems)
+    ++ builtins.map (d: ["-" d.device "luks" ""]) (builtins.attrValues c.boot.initrd.luks.devices)' |
+    jq -r '.[] | map(. // "") | join("|")'
+)
+
+# Before changing anything: whether the new configuration finds its disks here.
+# Partitions about to be named are used by their current device meanwhile.
+declare -A device_of=()
+check_disks() {
+  local mapping status=0 line
+  local -a entries=()
+  mapfile -t entries <<<"$disks"
+  mapping=$(run_helper "$CHECK_DISKS" "$relabel" "$dry" "${entries[@]}") || status=$?
+  while IFS= read -r line; do
+    if [[ "$line" == /dev/*'|'* ]]; then
+      device_of[${line%%|*}]=${line#*|}
+    elif [[ -n "$line" ]]; then
+      echo "$line"
+    fi
+  done <<<"$mapping"
+
+  ((status != 0)) || return 0
+  if ((dry == 1)); then
+    echo "persist-migrate: the disks need the changes above before a migration" >&2
+  else
+    echo "persist-migrate: the disks need the changes above, so nothing was changed" >&2
+    exit 1
+  fi
+}
+check_disks
+
 if ((dry == 0 && ${#stop_services[@]} > 0)); then
   printf 'Stopping services: %s\n' "${stop_services[*]}" >&2
   if [[ -n "$ssh_dest" ]]; then
@@ -264,17 +329,14 @@ ensure_subvolumes() {
     return 0
   fi
 
-  local mounts mount_point device subvol root longest status
-  local -a args
+  local mounts mount_point device fs_type subvol root longest status
   local -A holds_root=()
   mounts=$(
-    nix --accept-flake-config eval --json "$FLAKE#nixosConfigurations.$host.config.fileSystems" \
-      --apply 'fs: let
-        subvols = m: builtins.filter (o: builtins.substring 0 7 o == "subvol=") m.options;
-      in
-        builtins.map (m: [m.mountPoint m.device (builtins.substring 7 (-1) (builtins.head (subvols m)))])
-        (builtins.filter (m: m.fsType == "btrfs" && m.mountPoint != "/" && subvols m != []) (builtins.attrValues fs))' \
-      | jq -r '.[] | join("|")'
+    while IFS='|' read -r mount_point device fs_type subvol; do
+      if [[ "$fs_type" == btrfs && -n "$subvol" ]]; then
+        echo "$mount_point|${device_of[$device]:-$device}|$subvol"
+      fi
+    done <<<"$disks"
   )
 
   # A persistence root is on the subvolume with the longest matching path.
@@ -290,14 +352,8 @@ ensure_subvolumes() {
 
   while IFS='|' read -r mount_point device subvol; do
     [[ -n "$mount_point" ]] || continue
-    args=("$device" "$subvol" "$mount_point" "${holds_root[$mount_point]:-0}" "$dry")
-    # On stdin, so that it also runs where its store path doesn't exist.
     status=0
-    if [[ -n "$ssh_dest" ]]; then
-      ssh -o BatchMode=yes "$ssh_dest" "bash -s -- $(printf '%q ' "${args[@]}")" <"$CREATE_SUBVOLUME" || status=$?
-    else
-      bash -s -- "${args[@]}" <"$CREATE_SUBVOLUME" || status=$?
-    fi
+    run_helper "$CREATE_SUBVOLUME" "$device" "$subvol" "$mount_point" "${holds_root[$mount_point]:-0}" "$dry" || status=$?
     case $status in
       0) ;;
       3) unfilled_nix=1 ;;

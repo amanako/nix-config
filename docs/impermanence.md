@@ -214,17 +214,31 @@ When enabling impermanence on an already-running host, `just migrate`
 
 ```bash
 # Preview what would be created/copied on the current host
-sudo just migrate <host> --dry-run
+sudo just migrate --dry-run
 
 # Copy declared paths into persistent storage (stopping services if needed)
-sudo just migrate <host> --stop-service syncthing --stop-service grafana
+sudo just migrate --stop-service syncthing --stop-service grafana
+
+# Also give partitions the labels the new configuration finds them by
+sudo just migrate --relabel
 
 # Or target a remote host over SSH
 just migrate <host> --target-host root@<ip>
 ```
 
-It first creates the btrfs subvolumes the host mounts, if any are missing, and
-copies into them what the running system has there. With `mountHomeDir = true`,
+Before changing anything, it checks that the new configuration finds its disks on
+this machine, and stops if not. A partition it finds by a label the partition
+doesn't have yet, such as disko's `disk-<diskName>-root`, can be named with
+`--relabel`, which only changes the name in the partition table. That is refused
+when the running system boots by the partition's current name, since its older
+generations would then stop booting: rename it as in
+[Renaming labels without reinstalling](disks.md#renaming-labels-without-reinstalling)
+instead. Encrypted partitions, and ones with another file system than the
+configuration says, are only reported.
+
+Then it creates the btrfs subvolumes the host mounts, if any are missing, and
+copies into them what the running system has there. The root subvolume is the
+exception: it is created empty, as impermanence wants it. With `mountHomeDir = true`,
 that is all of `/home`. The old files are kept, either in the old root or as
 `<name>.persist-migrate-old`, but what changes in them after the copy isn't carried
 over, so reboot soon.
