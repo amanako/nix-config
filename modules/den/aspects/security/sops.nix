@@ -145,15 +145,17 @@ in {
       };
     };
 
+    # Quirks are also read for a user including sops on a host without it.
     persistHost = {host, ...}: let
       cfg = host.settings.security.sops;
-    in {
-      files =
-        (cfg.sshKeyPaths |> map toString)
-        ++ lib.optionals (cfg.ageKeyFile != null) [
-          cfg.ageKeyFile
-        ];
-    };
+    in
+      lib.optionalAttrs (amanako.lib.includesAspect {inherit host;} den.aspects.security.sops) {
+        files =
+          (cfg.sshKeyPaths |> map toString)
+          ++ lib.optionals (cfg.ageKeyFile != null) [
+            cfg.ageKeyFile
+          ];
+      };
 
     persistUser = {user, ...}: {
       files = [
@@ -167,22 +169,23 @@ in {
     hostConflicts.assertions = [
       ({host, ...}: let
         cfg = host.settings.security.sops;
-      in [
-        {
-          subject = [
-            "security.sops"
-          ];
-          target = [
-            "sops-nix"
-          ];
-          assertion =
-            cfg.sshKeyPaths != [] || cfg.ageKeyFile != null;
-          message = ''
-            security.sops: set either `${host.name}.settings.security.sops.sshKeyPaths`
-            or `${host.name}.settings.security.sops.ageKeyFile` so the host can decrypt its secrets.
-          '';
-        }
-      ])
+      in
+        lib.optionals (amanako.lib.includesAspect {inherit host;} den.aspects.security.sops) [
+          {
+            subject = [
+              "security.sops"
+            ];
+            target = [
+              "sops-nix"
+            ];
+            assertion =
+              cfg.sshKeyPaths != [] || cfg.ageKeyFile != null;
+            message = ''
+              security.sops: set either `${host.name}.settings.security.sops.sshKeyPaths`
+              or `${host.name}.settings.security.sops.ageKeyFile` so the host can decrypt its secrets.
+            '';
+          }
+        ])
     ];
 
     nixos = {
