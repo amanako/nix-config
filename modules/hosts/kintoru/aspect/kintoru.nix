@@ -21,7 +21,7 @@
       den.aspects.security.tailscale
       den.aspects.security.tailscale.with-authkey
       den.aspects.core.hardware.static-ipv4
-      den.aspects.security.pi-hole-dhcp
+      den.aspects.sys.pi-hole.with-dhcp
 
       den.aspects.sys.prometheus
       den.aspects.sys.prometheus.node-exporter
@@ -33,7 +33,7 @@
       den.aspects.sys.tailscale-exposure.forgejo-ssh
       den.aspects.sys.tailscale-exposure.grafana
       den.aspects.sys.tailscale-exposure.harmonia
-      den.aspects.security.pi-hole.with-password
+      den.aspects.sys.pi-hole.with-password
       den.aspects.sys.tailscale-exposure.pi-hole
       den.aspects.sys.tailscale-exposure.syncthing
     ];

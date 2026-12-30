@@ -4,12 +4,12 @@ These aspects provide the DNS filtering stack on a server host:
 
 | Aspect | Purpose |
 |---|---|
-| `den.aspects.security.pi-hole` | Pi-hole FTL + web UI, upstreams, blocklists, persistence. |
-| `den.aspects.security.pi-hole-dhcp` | Turns on Pi-hole's DHCP server (includes the base aspect and `core.hardware.static-ipv4`). |
-| `den.aspects.security.pi-hole.with-password` | Optional: sets a [password](first-logins.md#pi-hole) for the web UI (includes the base aspect). |
+| `den.aspects.sys.pi-hole` | Pi-hole FTL + web UI, upstreams, blocklists, persistence. |
+| `den.aspects.sys.pi-hole.with-dhcp` | Turns on Pi-hole's DHCP server (includes the base aspect and `core.hardware.static-ipv4`). |
+| `den.aspects.sys.pi-hole.with-password` | Optional: sets a [password](first-logins.md#pi-hole) for the web UI (includes the base aspect). |
 | `den.aspects.sys.tailscale-exposure.pi-hole` | Optional: serves the web UI over the tailnet (includes the base aspect). |
 
-Include `pi-hole-dhcp` for DNS and DHCP, or the base aspect for DNS only
+Include `sys.pi-hole.with-dhcp` for DNS and DHCP, or the base aspect for DNS only
 ([how](using-aspects.md)). Any always-on machine on the LAN can host it.
 
 <!-- toc -->
@@ -35,7 +35,7 @@ resolver rather than a Pi-hole setting.
 
 ## DHCP
 
-`security.pi-hole-dhcp` makes this host the LAN DHCP server and hands clients
+`sys.pi-hole.with-dhcp` makes this host the LAN DHCP server and hands clients
 Pi-hole as their DNS resolver. The host needs a static address for that, which
 `core.hardware.static-ipv4` configures and Pi-hole reads:
 
@@ -48,7 +48,7 @@ settings = {
     nameservers = ["127.0.0.1"];  # the host itself uses Pi-hole
   };
 
-  security.pi-hole-dhcp = {
+  sys.pi-hole.with-dhcp = {
     dhcpStart = "192.0.2.100";
     dhcpEnd = "192.0.2.200";
   };
@@ -71,7 +71,7 @@ clear of the host's own address and of other static ones.
 By default it is only reachable on the host itself, and it has no password. Before exposing
 it, [set one](first-logins.md#pi-hole). Then pick one:
 
-- **Directly on the LAN:** `settings.security.pi-hole.webAddress = "0.0.0.0";`,
+- **Directly on the LAN:** `settings.sys.pi-hole.webAddress = "0.0.0.0";`,
   then `http://<host>:<webPort>`. It is plain HTTP.
 - **Over the tailnet:** include `den.aspects.sys.tailscale-exposure.pi-hole`, which
   serves it on port `8443`, and set `settings.security.tailscale.tailnet`. See
@@ -92,7 +92,7 @@ settings = {
     nameservers = ["127.0.0.1"];
   };
 
-  security.pi-hole = {
+  sys.pi-hole = {
     listeningMode = "LOCAL"; # "ALL" with routed or VPN clients
     webAddress = "0.0.0.0";
     blocklists = [
@@ -101,7 +101,7 @@ settings = {
     ];
   };
 
-  security.pi-hole-dhcp = {
+  sys.pi-hole.with-dhcp = {
     dhcpStart = "192.0.2.100";
     dhcpEnd = "192.0.2.200";
   };

@@ -105,15 +105,15 @@ or on the hidden display.
 ## Cursor
 
 ```nix
-settings.niri.other = {
-  cursorName = "catppuccin-mocha-blue-cursors";
-  cursorPackage = "catppuccin-cursors.mochaBlue";
+settings.niri.cursor = {
+  name = "catppuccin-mocha-blue-cursors";
+  package = "catppuccin-cursors.mochaBlue";
 };
 ```
 
-`cursorPackage` is a nixpkgs attribute path (resolved with `attrByPath`), not a
+`package` is a nixpkgs attribute path (resolved with `attrByPath`), not a
 derivation, because entries do not have `pkgs` in scope. When both are set, the
-package is installed and `cursor.theme` is applied; when `cursorName` is `null`,
+package is installed and `cursor.theme` is applied; when `name` is `null`,
 niri keeps its default cursor and no package is added. Setting only one of them
 fails the build.
 

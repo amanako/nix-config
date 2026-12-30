@@ -19,7 +19,7 @@
       den.aspects.utilities.wifitui
       den.aspects.utilities.bluetui
       den.aspects.utilities.btop
-      den.aspects.sys.syncthing-client
+      den.aspects.sys.syncthing.client
 
       den.aspects.ui.wallpaper-managers.awww
 

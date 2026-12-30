@@ -9,7 +9,7 @@
     types
     ;
 in {
-  den.aspects.security.pi-hole-dhcp = {
+  den.aspects.sys.pi-hole.with-dhcp = {
     description = ''
       Run Pi-hole's DHCP server so LAN clients are handed Pi-hole as their DNS
       resolver. The host's static address and the router handed to clients come
@@ -18,7 +18,7 @@ in {
     '';
 
     includes = [
-      den.aspects.security.pi-hole
+      den.aspects.sys.pi-hole
       den.aspects.core.hardware.static-ipv4
     ];
 
@@ -34,7 +34,7 @@ in {
     };
 
     nixos = {host, ...}: let
-      cfg = host.settings.security.pi-hole-dhcp;
+      cfg = host.settings.sys.pi-hole.with-dhcp;
       inherit (host.settings.core.hardware.static-ipv4) address router;
     in {
       services.pihole-ftl = {

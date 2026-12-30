@@ -51,21 +51,21 @@
         };
 
         harmonia.publicKey = "amanako-self:Wohj/CUvvZZbmUXYuFEeT+Sjnpk/1BolmF6Y3IgykyA=";
-      };
 
-      security = {
         pi-hole = {
           listeningMode = "ALL";
           blocklists = [
             "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.plus.txt"
             "https://big.oisd.nl"
           ];
+          with-dhcp = {
+            dhcpStart = "192.168.100.100";
+            dhcpEnd = "192.168.100.200";
+          };
         };
-        pi-hole-dhcp = {
-          dhcpStart = "192.168.100.100";
-          dhcpEnd = "192.168.100.200";
-        };
+      };
 
+      security = {
         tailscale = {
           tailnet = "tail729600.ts.net";
           advertiseRoutes = ["192.168.100.0/24"];

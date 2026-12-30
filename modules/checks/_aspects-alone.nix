@@ -78,12 +78,12 @@ in
     # Users follow the host's theme. This one's host has none.
     "extra.stylix".userSettings.extra.stylix.base-settings.theme = "catppuccin-mocha";
 
-    "security.pi-hole-dhcp".hostSettings.security.pi-hole-dhcp = {
+    "sys.pi-hole.with-dhcp".hostSettings.sys.pi-hole.with-dhcp = {
       dhcpStart = "192.0.2.100";
       dhcpEnd = "192.0.2.200";
     };
 
-    "security.pi-hole.with-password".hostSettings.security.pi-hole.with-password.passwordFile = "/probe/password";
+    "sys.pi-hole.with-password".hostSettings.sys.pi-hole.with-password.passwordFile = "/probe/password";
 
     "security.sops" = {
       hostSettings.security.sops = {

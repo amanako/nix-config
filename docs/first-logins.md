@@ -36,7 +36,7 @@ ssh -L 9999:127.0.0.1:<port> <host>
 ```
 
 Leave it running and open `http://127.0.0.1:9999` in your browser. `9999` can be any port that is free
-on your own machine. The service's own port often isn't: with `sys.syncthing-client`, your
+on your own machine. The service's own port often isn't: with `sys.syncthing.client`, your
 machine's Syncthing already uses `8384`.
 
 ## Your users
@@ -94,9 +94,9 @@ just secret assets/hosts/<host>/secrets/pi-hole.yaml
 password: <password>
 ```
 
-Then include `den.aspects.security.pi-hole.with-password` on the host and rebuild.
+Then include `den.aspects.sys.pi-hole.with-password` on the host and rebuild.
 
-Without sops, set `settings.security.pi-hole.with-password.passwordFile` to a file on the host that contains only the password. After
+Without sops, set `settings.sys.pi-hole.with-password.passwordFile` to a file on the host that contains only the password. After
 changing that file, restart `pihole-ftl` yourself.
 
 ## Grafana

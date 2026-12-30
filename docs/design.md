@@ -174,7 +174,7 @@ how-to; see [settings.md](settings.md).
 
 ### A service owns its listener
 
-A service's base aspect (`sys.forgejo`, `sys.grafana`, `security.pi-hole`, ...)
+A service's base aspect (`sys.forgejo`, `sys.grafana`, `sys.pi-hole`, ...)
 decides where the service listens: a `listenAddress` and `listenPort` setting
 (`amanako.lib.listenOptions`), defaulting to loopback. It claims that port in
 the `ports` quirk, `local` on loopback and `any` otherwise, and opens it in the

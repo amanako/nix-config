@@ -277,7 +277,7 @@ the file itself, `format = "binary"` when the whole file is the secret, `restart
 services that only read it when starting. `nixos` also receives `host`, e.g. for its settings.
 
 A secret is required wherever its aspect is included. If a service also works without it,
-declare it in an aspect of its own, like `security.pi-hole.with-password` or `security.tailscale.with-authkey`.
+declare it in an aspect of its own, like `sys.pi-hole.with-password` or `security.tailscale.with-authkey`.
 
 When every user of a service needs a secret of their own, `hostSecrets` can't declare them. Collect the
 users in a quirk and declare one secret each, like `sys.anki-sync-server`

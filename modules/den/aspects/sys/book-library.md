@@ -10,8 +10,8 @@ directions:
 |---|---|---|
 | `den.aspects.sys.book-library` | host | The shared root, the `books` group, and persistence. |
 | `den.aspects.sys.calibre-web` | host | Calibre-Web on top of the shared root. |
-| `den.aspects.sys.syncthing.book-serve` | host | Always-on Syncthing hub for the shared root. |
-| `den.aspects.sys.syncthing-client` | user | Per-user Syncthing client with a persisted sync path. |
+| `den.aspects.sys.syncthing.server` | host | Always-on Syncthing hub for the shared root. |
+| `den.aspects.sys.syncthing.client` | user | Per-user Syncthing client with a persisted sync path. |
 | `den.aspects.sys.tailscale-exposure.calibre-web` | host | Optional: serves Calibre-Web over the tailnet. |
 | `den.aspects.sys.tailscale-exposure.syncthing` | host | Optional: serves the Syncthing web UI over the tailnet. |
 
@@ -73,7 +73,7 @@ devices on every activation.
 
 ## Syncthing clients
 
-The client, `sys.syncthing-client`, is a **user** aspect.
+The client, `sys.syncthing.client`, is a **user** aspect.
 
 `syncPath` is relative to the home directory and is where the shared library
 should land (`~/Books` by default). The aspect enables the Home Manager
@@ -117,7 +117,7 @@ Both listen on `127.0.0.1` by default:
 | Web UI | Settings | Default port |
 |---|---|---|
 | Calibre-Web | `settings.sys.calibre-web.{listenAddress,listenPort}` | `8083` |
-| Syncthing | `settings.sys.syncthing.book-serve.{listenAddress,listenPort}` | `8384` |
+| Syncthing | `settings.sys.syncthing.server.{listenAddress,listenPort}` | `8384` |
 
 Pick one for each:
 

@@ -10,7 +10,7 @@ in {
       Give one interface a static IPv4 address through dhcpcd, and publish it
       as this host's `<host>-lan` SSH alias for users including
       `security.ssh.with-peers`. Aspects that need the host's address (e.g.
-      `security.pi-hole-dhcp`) read it from here.
+      `sys.pi-hole.with-dhcp`) read it from here.
     '';
 
     hostSettings = {

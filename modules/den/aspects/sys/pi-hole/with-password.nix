@@ -3,12 +3,12 @@
   lib,
   ...
 }: {
-  den.aspects.security.pi-hole.with-password = {
+  den.aspects.sys.pi-hole.with-password = {
     description = ''
       Pi-hole with a password on its web interface, which has none otherwise.
     '';
 
-    includes = [den.aspects.security.pi-hole];
+    includes = [den.aspects.sys.pi-hole];
 
     hostSecrets.password = {
       name = "pi-hole-password";

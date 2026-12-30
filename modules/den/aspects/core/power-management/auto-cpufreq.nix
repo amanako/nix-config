@@ -1,5 +1,5 @@
 {
-  den.aspects.extra.performance.auto-cpufreq = {
+  den.aspects.core.power-management.auto-cpufreq = {
     description = "Automatic CPU speed and power optimization for Linux.";
 
     nixos.services.auto-cpufreq = {

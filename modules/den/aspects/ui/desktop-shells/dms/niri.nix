@@ -18,7 +18,7 @@
       lib,
       ...
     }: let
-      cursorSettings = lib.attrByPath ["niri" "other"] {} user.settings;
+      cursorSettings = lib.attrByPath ["niri" "cursor"] {} user.settings;
 
       colors =
         if
@@ -72,8 +72,8 @@
           hide-when-typing = true;
           hide-after-inactive-ms = 4004;
         }
-        // lib.optionalAttrs ((cursorSettings.cursorName or null) != null) {
-          theme = cursorSettings.cursorName;
+        // lib.optionalAttrs ((cursorSettings.name or null) != null) {
+          theme = cursorSettings.name;
         };
 
       window-rules = [

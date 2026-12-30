@@ -20,9 +20,9 @@
 
         mirror.targetOutput = "HDMI-A-1";
 
-        other = {
-          cursorName = "catppuccin-mocha-blue-cursors";
-          cursorPackage = "catppuccin-cursors.mochaBlue";
+        cursor = {
+          name = "catppuccin-mocha-blue-cursors";
+          package = "catppuccin-cursors.mochaBlue";
         };
       };
 

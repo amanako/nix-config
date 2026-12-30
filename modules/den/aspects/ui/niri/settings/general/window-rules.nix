@@ -1,5 +1,5 @@
 {niri, ...}: {
-  niri.windowRules = {
+  niri.window-rules = {
     includes = [niri.entry];
 
     niriSettings.window-rules = [

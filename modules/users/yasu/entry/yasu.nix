@@ -25,9 +25,9 @@
 
         mirror.targetOutput = "HDMI-A-1";
 
-        other = {
-          cursorName = "Capitaine Cursors (Gruvbox) - White";
-          cursorPackage = "capitaine-cursors-themed";
+        cursor = {
+          name = "Capitaine Cursors (Gruvbox) - White";
+          package = "capitaine-cursors-themed";
         };
       };
 

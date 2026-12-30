@@ -40,7 +40,7 @@
       den.aspects.core.hardware.wireless-iwd
       den.aspects.core.nix.gc
       den.aspects.core.power-management.thermald
-      den.aspects.extra.performance.auto-cpufreq
+      den.aspects.core.power-management.auto-cpufreq
     ];
 
     facter-modules = {
@@ -99,13 +99,13 @@
         den.aspects.sys.cloudflared
         den.aspects.sys.grafana
         den.aspects.sys.harmonia
-        den.aspects.security.pi-hole.with-password
+        den.aspects.sys.pi-hole.with-password
         den.aspects.security.tailscale.with-authkey
       ];
       hostSettings = {
         security.tailscale.with-authkey.authKeyFile = "/probe/authkey";
-        security.pi-hole.with-password.passwordFile = "/probe/password";
         sys = {
+          pi-hole.with-password.passwordFile = "/probe/password";
           cloudflared = {
             tunnelID = "probe";
             credentialsFile = "/probe/tunnel.json";

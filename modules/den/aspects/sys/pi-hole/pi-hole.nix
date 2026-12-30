@@ -9,7 +9,7 @@
     types
     ;
 in {
-  den.aspects.security.pi-hole = {
+  den.aspects.sys.pi-hole = {
     hostSettings =
       amanako.lib.listenOptions {
         name = "the Pi-hole web interface";
@@ -46,8 +46,8 @@ in {
 
     ports = {host, ...}: [
       (amanako.lib.listenClaim {
-        listener = amanako.lib.listenerOf' "web" host.settings.security.pi-hole;
-        owner = "security.pi-hole";
+        listener = amanako.lib.listenerOf' "web" host.settings.sys.pi-hole;
+        owner = "sys.pi-hole";
         name = "the Pi-hole web interface";
       })
     ];
@@ -90,7 +90,7 @@ in {
         escapeShellArg
         ;
 
-      cfg = host.settings.security.pi-hole;
+      cfg = host.settings.sys.pi-hole;
       web = amanako.lib.listenerOf' "web" cfg;
       piholeCfg = config.services.pihole-ftl;
       piholePkg = piholeCfg.piholePackage;

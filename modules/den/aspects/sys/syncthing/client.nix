@@ -1,5 +1,5 @@
 {lib, ...}: {
-  den.aspects.sys.syncthing-client = {
+  den.aspects.sys.syncthing.client = {
     description = "Per-user Syncthing client for syncing the shared book library.";
 
     userSettings = {
@@ -19,7 +19,7 @@
       directories = [
         ".local/state/syncthing"
         ".config/syncthing"
-        user.settings.sys.syncthing-client.syncPath
+        user.settings.sys.syncthing.client.syncPath
       ];
     };
 

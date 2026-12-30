@@ -3,7 +3,7 @@
   den,
   ...
 }: {
-  den.aspects.sys.syncthing.book-serve = {
+  den.aspects.sys.syncthing.server = {
     description = "Always-on Syncthing hub for syncing the shared book library to other devices.";
 
     includes = [
@@ -21,14 +21,14 @@
 
     ports = {host, ...}: [
       (amanako.lib.listenClaim {
-        listener = amanako.lib.listenerOf host.settings.sys.syncthing.book-serve;
-        owner = "sys.syncthing.book-serve";
+        listener = amanako.lib.listenerOf host.settings.sys.syncthing.server;
+        owner = "sys.syncthing.server";
         name = "the Syncthing web GUI";
       })
     ];
 
     nixos = {host, ...}: let
-      listener = amanako.lib.listenerOf host.settings.sys.syncthing.book-serve;
+      listener = amanako.lib.listenerOf host.settings.sys.syncthing.server;
     in {
       networking.firewall = amanako.lib.listenFirewall listener;
 
