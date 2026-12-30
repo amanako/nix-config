@@ -1,4 +1,8 @@
-{den, ...}: {
+{
+  amanako,
+  den,
+  ...
+}: {
   dms.niri = {
     includes = [
       den.aspects.ui.launchers.conflict-manager
@@ -6,6 +10,7 @@
     launcherProvider = "dms";
 
     niriSettings = {
+      host,
       user,
       config,
       lib,
@@ -14,13 +19,19 @@
       cursorSettings = lib.attrByPath ["niri" "other"] {} user.settings;
 
       colors =
-        lib.attrByPath ["lib" "stylix" "colors" "withHashtag"] {
+        if
+          amanako.lib.includesAspect {
+            inherit host;
+            entity = user;
+          }
+          den.aspects.extra.stylix
+        then config.lib.stylix.colors.withHashtag
+        else {
           base03 = "#948f99";
           base08 = "#f2b8b5";
           base0D = "#d0bcff";
           base0E = "#4f378b";
-        }
-        config;
+        };
     in {
       recent-windows.highlight = {
         corner-radius = 12;

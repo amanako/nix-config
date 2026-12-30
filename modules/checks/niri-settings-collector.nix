@@ -3,6 +3,7 @@
 {
   lib,
   amanako,
+  den,
   ...
 }: {
   perSystem = {
@@ -12,12 +13,15 @@
   }: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
-    collector = (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix {inherit amanako;}).niri.niriSettingsCollector.hm;
+    collector = (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix {inherit amanako den;}).niri.niriSettingsCollector.hm;
 
     collect = niriSettings:
       collector {
         inherit niriSettings lib inputs';
         config = {};
+        # A user including nothing, so without stylix's colours.
+        host.__pathSetByScope = {};
+        user.id_hash = "user";
       };
 
     settingsOf = contributions: (collect contributions).programs.niri.settings;

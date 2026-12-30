@@ -1,4 +1,8 @@
-{amanako, ...}: {
+{
+  amanako,
+  den,
+  ...
+}: {
   niri.niriSettingsCollector = {
     description = ''
       Merges all settings contributed through the `niriSettings` quirk.
@@ -12,6 +16,8 @@
       niriSettings,
       lib,
       config,
+      host,
+      user,
       inputs',
       ...
     }: let
@@ -39,8 +45,15 @@
           animations.slowdown = 1.5;
           layout.focus-ring = {
             width = 4;
-            # Get config from hm since there is stylix, needs attention
-            active.color = lib.attrByPath ["lib" "stylix" "colors" "withHashtag" "base0D"] "#7fc8ff" config;
+            active.color =
+              if
+                amanako.lib.includesAspect {
+                  inherit host;
+                  entity = user;
+                }
+                den.aspects.extra.stylix
+              then config.lib.stylix.colors.withHashtag.base0D
+              else "#7fc8ff";
           };
         };
 

@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   noctalia,
@@ -49,6 +50,7 @@
 
     hm = {
       config,
+      host,
       lib,
       user,
       pkgs,
@@ -146,9 +148,14 @@
 
               "clock" = let
                 colors =
-                  lib.attrByPath ["lib" "stylix" "colors" "withHashtag"]
-                  den.aspects.ui.bars.waybar.fallbackPalette.withHashtag
-                  config;
+                  if
+                    amanako.lib.includesAspect {
+                      inherit host;
+                      entity = user;
+                    }
+                    den.aspects.extra.stylix
+                  then config.lib.stylix.colors.withHashtag
+                  else den.aspects.ui.bars.waybar.fallbackPalette.withHashtag;
               in {
                 format = "{:%H:%M}";
                 tooltip-format = "{:%A, %d-%m-%Y}\n{calendar}";

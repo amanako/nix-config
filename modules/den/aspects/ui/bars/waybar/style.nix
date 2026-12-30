@@ -1,15 +1,24 @@
-{den, ...}: {
+{
+  amanako,
+  den,
+  ...
+}: {
   den.aspects.ui.bars.waybar.style = {
     hm = {
       config,
-      lib,
+      host,
       user,
       ...
     }: let
       colors =
-        lib.attrByPath ["lib" "stylix" "colors" "withHashtag"]
-        den.aspects.ui.bars.waybar.fallbackPalette.withHashtag
-        config;
+        if
+          amanako.lib.includesAspect {
+            inherit host;
+            entity = user;
+          }
+          den.aspects.extra.stylix
+        then config.lib.stylix.colors.withHashtag
+        else den.aspects.ui.bars.waybar.fallbackPalette.withHashtag;
     in {
       programs.waybar.style = ''
         @define-color bg ${colors.base00};

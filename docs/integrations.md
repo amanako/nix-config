@@ -55,15 +55,38 @@ Some aspects exclude each other instead, and the build says so: two bars or two 
 
 ## Adding one
 
-In order of preference:
+1. If the other aspect collects a quirk, like `niriSettings`, contribute to it. Nothing happens
+   if nobody reads it.
+2. Otherwise ask whether the other aspect is included, then use what it brings without a
+   fallback on the way:
 
-1. Contribute to a quirk the other aspect collects, like `niriSettings`. Nothing happens if nobody
-   reads it.
-2. Read what the other aspect produces, with a fallback: `lib.attrByPath [...] fallback config`,
-   as waybar does for stylix.
-3. Set an option only if the other aspect declares it: `lib.optionalAttrs (options.<path> ? <name>)`,
-   as steam does. `lib.mkIf` isn't enough, since the option has to exist either way.
-4. Ask whether the aspect is included (see `amanako.lib.includesAspect` in [AGENTS.md](../AGENTS.md)).
+   ```nix
+   colors =
+     if
+       amanako.lib.includesAspect {
+         inherit host;
+         entity = user;
+       }
+       den.aspects.extra.stylix
+     then config.lib.stylix.colors.withHashtag
+     else fallbackPalette;
+   ```
+
+   Leave out `entity` to ask about the host. If the other aspect also declares the
+   option you set, use `lib.optionalAttrs`, as `extra.gaming.steam` does: it leaves the option out
+   entirely, while `lib.mkIf false` still mentions it and fails with "option does not exist". Namespace aspects aren't supported by `includesAspect` yet, so use
+   `user.hasAspect` for those.
+
+Don't infer the aspect from what it leaves behind:
+
+- `lib.attrByPath [...] fallback config` (or `.settings`) can't tell "not included" from a wrong
+  path. When a path changes, everyone silently gets the fallback; plain access fails instead.
+- `config.programs.<name>.enable`, `config.lib ? stylix` and the like need another expression for
+  every aspect. They would also cover software set up without its aspect, which this configuration
+  doesn't aim for: what is here is decided by `includes`.
+
+`lib.attrByPath` is fine where a missing value is an answer of its own, such as looking up a package
+by a name from the settings.
 
 Then add a row above. To make sure the aspect still works alone, add it to the
 `without-integrations` probe in `modules/checks/probes.nix`.

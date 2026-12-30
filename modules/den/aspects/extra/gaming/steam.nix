@@ -1,4 +1,8 @@
-{den, ...}: {
+{
+  amanako,
+  den,
+  ...
+}: {
   den.aspects.extra.gaming.steam = {
     description = ''
       Steam is a digital distribution proprietary platform
@@ -22,11 +26,11 @@
       ["common" "downloading" "shadercache" "temp"] |> map (directory: ".local/share/Steam/steamapps/${directory}");
 
     provides.to-hosts.nixos = {
+      host,
       user,
       pkgs,
       lib,
       config,
-      options,
       ...
     }: {
       programs = {
@@ -64,8 +68,13 @@
               pkg
             ];
           }
-          # An option of nix-gaming, which `extra.gaming.optimizations` imports.
-          // lib.optionalAttrs (options.programs.steam ? platformOptimizations) {
+          # `optimizations` also declares this option. Without it, even a
+          # `lib.mkIf false` here fails with "option does not exist".
+          // lib.optionalAttrs (amanako.lib.includesAspect {
+              inherit host;
+              entity = user;
+            }
+            den.aspects.extra.gaming.optimizations) {
             platformOptimizations.enable = true;
           };
       };
