@@ -27,6 +27,17 @@ in {
       zen-browser.profileSettingsCollector
     ];
 
+    # Although zen allow for multiple profiles multiple container features supersede that.
+    # Therefore, one profile is made supposing multiple containers will be used in case there is a need for separation of context.
+    userSettings = {user, ...}: {
+      profileName = lib.mkOption {
+        type = lib.types.str;
+        default = user.userName;
+        example = "warrior";
+        description = "Name to use for profile in zen-browser.";
+      };
+    };
+
     niriSettings = {user, ...}:
       lib.optionalAttrs (prefersZen user) {
         spawn-at-startup = [
@@ -43,7 +54,7 @@ in {
     };
 
     stylixHMSettings = {user, ...}: {
-      targets."zen-browser".profileNames = [user.settings.zen-browser.profileSettingsCollector.profileName];
+      targets."zen-browser".profileNames = [user.settings.zen-browser.entry.profileName];
     };
 
     hm = {user, ...}: let

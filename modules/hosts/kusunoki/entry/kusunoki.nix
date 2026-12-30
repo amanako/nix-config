@@ -14,7 +14,7 @@
 
       core = {
         disks = {
-          disko-collector = {
+          disko = {
             devicePath = "/dev/disk/by-id/nvme-SAMSUNG_MZVLQ512HBLU-00B00_S6F5NS0T325504";
             # Installed before labels had the host's name in them.
             diskName = "main";

@@ -30,7 +30,27 @@ in {
       den.aspects.core.disks.image-builder
     ];
 
-    hostSettings = {
+    hostSettings = {host, ...}: {
+      devicePath = mkOption {
+        type = types.str;
+        example = "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001";
+        description = "Path to disk device to be formatted.";
+      };
+
+      diskName = mkOption {
+        type = types.str;
+        default = host.name;
+        defaultText = lib.literalExpression "host.name";
+        example = "main";
+        description = ''
+          Name of the disk in its partition labels (`disk-<diskName>-<partition>`).
+          disko finds partitions by label, both when installing and in the
+          running system, so it must differ from the disks of the machine you
+          install from. Changing it on an installed host leaves that host
+          unable to boot until its partitions are relabelled.
+        '';
+      };
+
       imageName = mkOption {
         type = types.str;
         default = "main";

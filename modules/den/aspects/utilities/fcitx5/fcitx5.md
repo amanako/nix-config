@@ -57,7 +57,7 @@ To find layouts and variants:
 
 ## `defaultLayout`
 
-`settings.utilities.fcitx5.settings-collector.defaultLayout` is a typed
+`settings.utilities.fcitx5.defaultLayout` is a typed
 user setting (default `"us"`). It is used as the group's `"Default Layout"`
 and as the fallback group when no `groups` are contributed.
 

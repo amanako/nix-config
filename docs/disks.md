@@ -55,15 +55,14 @@ final config:
 4. `injectSubvolumes` threads the collected subvolumes into **btrfs** content,
    seeing through the luks layer; non-btrfs content is left untouched.
 
-The only host setting the collector needs is
-`settings.core.disks.disko-collector.devicePath`.
+The only host setting this needs is `settings.core.disks.disko.devicePath`.
 
 ### Partition labels
 
 disko finds partitions by label (`/dev/disk/by-partlabel/disk-<diskName>-<partition>`),
 also while installing. If the machine you install from has a disk with the same
 labels, the script can mount, and then install onto, the wrong one. So
-`settings.core.disks.disko-collector.diskName` defaults to the host's name. Hosts
+`settings.core.disks.disko.diskName` defaults to the host's name. Hosts
 installed before that set it to `"main"`. The running system mounts by label too,
 so don't change it (or a partition's name) without renaming the labels on the disk.
 

@@ -55,7 +55,7 @@
         den.aspects.core.disks.root-btrfs
         den.aspects.core.disks.luks
       ];
-      hostSettings.core.disks.disko-collector.devicePath = "/dev/probe";
+      hostSettings.core.disks.disko.devicePath = "/dev/probe";
     };
 
     ext4 = {
@@ -64,7 +64,7 @@
         den.aspects.core.disks.esp
         den.aspects.core.disks.root-ext4
       ];
-      hostSettings.core.disks.disko-collector.devicePath = "/dev/probe";
+      hostSettings.core.disks.disko.devicePath = "/dev/probe";
     };
 
     tailscale-forgejo = {
@@ -339,6 +339,14 @@
       lib.any (definition: builtins.isFunction (definition.value or definition)) (node.__contentValues or [])
       || lib.any (include: include ? __ownBody) (node.includes or []));
 
+  # Internal parts of an aspect (`partOf`) with settings of their own.
+  partsWithSettings = let
+    settingsKeys = config.amanako.entityKinds |> lib.attrValues |> lib.concatMap (kind: kind.settingsKeys);
+  in
+    config.den.aspects
+    // config.den.ful
+    |> aspectsWhere (node: node ? partOf && lib.any (key: node ? ${key}) settingsKeys);
+
   realHosts = config.den.hosts |> lib.attrValues |> lib.concatMap lib.attrValues;
 in {
   perSystem = {
@@ -393,6 +401,13 @@ in {
           # "Static aspects" in docs/design.md.
           testNoParametricAspects = {
             expr = lib.subtractLists (lib.attrNames ignored) parametricAspects;
+            expected = [];
+          };
+
+          # Declare them on the aspect named by `partOf` instead: users never
+          # include a part by name, so its path in `settings` is odd to them.
+          testPartsHaveNoSettings = {
+            expr = partsWithSettings;
             expected = [];
           };
 

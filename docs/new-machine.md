@@ -71,7 +71,7 @@ Then create four files. [using-aspects.md](using-aspects.md) explains how they w
 
       core = {
         disks = {
-          disko-collector.devicePath = "/dev/disk/by-id/<disk>"; # step 5 erases it
+          disko.devicePath = "/dev/disk/by-id/<disk>"; # step 5 erases it
           swap.size = "16G"; # above the RAM size if you want to hibernate
         };
         impermanence.btrfs.disk-partition = "/dev/disk/by-id/<disk>-part2";

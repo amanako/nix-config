@@ -142,8 +142,12 @@ A collector is an internal part of the aspect that includes it: mark it with
 `partOf = den.aspects.<path>;` (or a namespace aspect, `partOf = niri.entry;`).
 Including it without that aspect then fails the build and names the aspect to
 include. Do the same for any other subaspect that only makes sense inside its
-parent (`core.disks.image-builder`). Collectors every host has, in `basic`, need
-no mark.
+parent (`core.disks.image-builder`). Leave it unmarked when several aspects
+include it (`ui.bars.conflict-manager`) or when every host has it (`basic`).
+
+Such a part has no settings of its own (`aspect-coverage` checks): nobody
+includes it by name, so declare them on the aspect it is part of and read them
+there, as `core.disks.disko-collector` does with `settings.core.disks.disko`.
 
 Prefer quirks over guard-logic custom classes whenever multiple aspects feed one
 output. See `docs/design.md` "Quirks as Top Priority".

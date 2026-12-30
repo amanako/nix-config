@@ -7,23 +7,6 @@
   den.aspects.utilities.fcitx5.settings-collector = {
     partOf = den.aspects.utilities.fcitx5;
 
-    userSettings = {lib, ...}: {
-      defaultLayout = lib.mkOption {
-        type = lib.types.str;
-        default = "us";
-        example = "de";
-        description = ''
-          XKB layout used as a group's "Default Layout" when its catalog entry
-          doesn't override it. On Niri this must match the compositor layout:
-          fcitx5's keyboard engine only does its own keycode→keysym translation
-          when the current IM's layout differs from the group's Default Layout,
-          otherwise it "uses system one" and passes Niri's keysyms through.
-          Validated against xkeyboard-config's layouts during evaluation, and
-          used as the fallback group when no `groups` are contributed.
-        '';
-      };
-    };
-
     description = ''
       Assembles the `fcitx5Settings` quirk into `i18n.inputMethod.fcitx5`.
       The group catalog - and therefore the enum - is read from
@@ -43,7 +26,7 @@
       pkgs,
       ...
     }: let
-      cfg = user.settings.utilities.fcitx5.settings-collector;
+      cfg = user.settings.utilities.fcitx5;
 
       # `builtins.split` has no capture groups here, so the separator slots are
       # empty lists and the content lives at even indices.
@@ -80,7 +63,7 @@
         then layout
         else
           throw ''
-            settings.utilities.fcitx5.settings-collector.defaultLayout must be an
+            settings.utilities.fcitx5.defaultLayout must be an
             XKB layout from xkeyboard-config (e.g. us, de, nz).
             Got: ${builtins.toJSON layout}
           '';

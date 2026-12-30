@@ -140,7 +140,7 @@ includes = [
 # modules/hosts/<host>/entry/<host>.nix
 den.hosts.x86_64-linux.<host> = {
   settings = {
-    core.disks.disko-collector.devicePath = "/dev/disk/by-id/<disk>";
+    core.disks.disko.devicePath = "/dev/disk/by-id/<disk>";
     core.disks.swap.size = "16G";
 
     core.impermanence = {

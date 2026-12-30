@@ -7,19 +7,7 @@
   zen-browser.profileSettingsCollector = {
     partOf = zen-browser.entry;
 
-    # Reference for settings: https://zen-browser-flake.nshard.com
-
-    # Although zen allow for multiple profiles multiple container features supersede that.
-    # Therefore, one profile is made supposing multiple containers will be used in case there is a need for separation of context.
-    userSettings = {user, ...}: {
-      profileName = lib.mkOption {
-        type = lib.types.str;
-        default = user.userName;
-        example = "warrior";
-        description = "Name to use for profile in zen-browser.";
-      };
-    };
-
+    # Reference for profile settings: https://zen-browser-flake.nshard.com
     hm = {
       zenProfileSettings,
       zenSearchEngines,
@@ -29,7 +17,7 @@
       config,
       ...
     }: let
-      cfg = user.settings.zen-browser.profileSettingsCollector;
+      cfg = user.settings.zen-browser.entry;
 
       # Contributions must agree on every setting; lists are concatenated.
       merged = zenProfileSettings |> amanako.lib.strictMerge {name = "zenProfileSettings";};

@@ -29,7 +29,7 @@
 
     diskOf = contributions:
       (collector {
-        host.settings.core.disks.disko-collector = {
+        host.settings.core.disks.disko = {
           devicePath = "/dev/test";
           diskName = "probe";
         };

@@ -44,7 +44,7 @@ board model and disk settings:
 # modules/hosts/<pi-host>/entry/<pi-host>.nix
 settings.core = {
   disks = {
-    disko-collector.devicePath = "/dev/disk/by-id/<card-or-reader>";
+    disko.devicePath = "/dev/disk/by-id/<card-or-reader>";
     esp.size = "1G"; # boot partition, default "4G"
   };
 
