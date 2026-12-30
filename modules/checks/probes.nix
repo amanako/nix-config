@@ -210,7 +210,7 @@
   # Turns on `niri.mirror`, which does nothing without an output.
   niriSettings.niri.mirror.targetOutput = "HDMI-A-1";
 
-  # Aspects deliberately left unprobed, with the reason.
+  # Aspects `aspect-coverage` leaves alone, with the reason.
   ignored = {
     wsl-host-aspect = "den's WSL battery; needs NixOS-WSL, which this flake doesn't use.";
   };
@@ -275,33 +275,51 @@
     |> lib.concatMap (host: [host] ++ lib.attrValues host.users)
     |> lib.concatMap (entity: entity.aspects |> map (aspect: aspect.identity or ""));
 
-  # Every aspect with content of its own, as `group/name` identities. Groups
-  # (e.g. `core`) and `provides` targets are not aspects.
-  allAspects = let
-    contentKeys = lib.attrNames config.den.classes ++ lib.attrNames config.den.quirks ++ config.den.reservedKeys;
+  # Entity aspects (`den.aspects.<host>`) are the entities' own.
+  entityNames = realHosts |> lib.concatMap (host: [host.name] ++ lib.attrNames host.users);
+
+  # Identities (`group/name`) of the nodes in the aspect tree `aspects` that
+  # match `predicate`. `provides` targets are not aspects.
+  aspectsWhere = predicate: aspects: let
     structuralKeys = ["_" "provides" "meta" "includes" "excludes" "description" "name" "classes" "admits" "policies" "policyEnforcement"];
-    hasContent = node:
-      lib.any (key: node ? ${key}) contentKeys
-      || (node.includes or []) != []
-      # Content a user's aspect delivers to its host.
-      || (node.provides or {}) ? to-hosts;
     isChild = node: key: value:
       builtins.isAttrs value
       && value ? meta
       && !(lib.hasPrefix "__" key)
       && !(lib.elem key (contentKeys ++ structuralKeys ++ node.__providesForwarded or []));
     walk = path: node:
-      lib.optional (hasContent node) (lib.concatStringsSep "/" path)
+      lib.optional (predicate node) (lib.concatStringsSep "/" path)
       ++ (node
         |> lib.filterAttrs (isChild node)
         |> lib.mapAttrsToList (key: walk (path ++ [key]))
         |> lib.concatLists);
-    # Host and user aspects (`den.aspects.<host>`) are entities' own.
-    entityNames = realHosts |> lib.concatMap (host: [host.name] ++ lib.attrNames host.users);
   in
-    (removeAttrs config.den.aspects entityNames // config.den.ful)
+    aspects
     |> lib.mapAttrsToList (key: walk [key])
     |> lib.concatLists;
+
+  contentKeys = lib.attrNames config.den.classes ++ lib.attrNames config.den.quirks ++ config.den.reservedKeys;
+
+  # Every aspect with content of its own. Groups (e.g. `core`) have none.
+  allAspects =
+    removeAttrs config.den.aspects entityNames
+    // config.den.ful
+    |> aspectsWhere (node:
+      lib.any (key: node ? ${key}) contentKeys
+      || (node.includes or []) != []
+      # Content a user's aspect delivers to its host.
+      || (node.provides or {}) ? to-hosts);
+
+  # Aspects written as a function (`aspect = {user, ...}: {...}`). Their content
+  # can't be read without calling them, so `allAspects` misses them.
+  # Den keeps the function of a nested aspect among its `__contentValues`, and
+  # turns that of a top-level one into an include marked `__ownBody`.
+  parametricAspects =
+    config.den.aspects
+    // config.den.ful
+    |> aspectsWhere (node:
+      lib.any (definition: builtins.isFunction (definition.value or definition)) (node.__contentValues or [])
+      || lib.any (include: include ? __ownBody) (node.includes or []));
 
   realHosts = config.den.hosts |> lib.attrValues |> lib.concatMap lib.attrValues;
 in {
@@ -350,6 +368,13 @@ in {
           # A new aspect nothing includes must get a probe or an `ignored` reason.
           testEveryAspectIsCovered = {
             expr = allAspects |> lib.filter (aspect: !(covered ? ${aspect}));
+            expected = [];
+          };
+
+          # Take `host` or `user` in a class, quirk or settings instead: see
+          # "Static aspects" in docs/design.md.
+          testNoParametricAspects = {
+            expr = lib.subtractLists (lib.attrNames ignored) parametricAspects;
             expected = [];
           };
 

@@ -1,5 +1,5 @@
 {
-  nixvim.plugins.lazygit = {user, ...}: {
+  nixvim.plugins.lazygit = {
     hm.programs.nixvim.plugins.lazygit = {
       enable = true;
       settings = {

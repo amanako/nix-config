@@ -1,5 +1,5 @@
 {
-  nixvim.plugins.telescope = {user, ...}: {
+  nixvim.plugins.telescope = {
     hm.programs.nixvim.plugins.telescope = {
       enable = true;
       keymaps = {

@@ -3,7 +3,9 @@
   inputs,
   lib,
   ...
-}: {
+}: let
+  prefersZen = user: user.preferences.browser != null && lib.hasPrefix "zen" user.preferences.browser;
+in {
   # Add a namespace accessible under zen-browser, false meaning it's not exposed as flake output
   imports = [(inputs.den.namespace "zen-browser" false)];
 
@@ -18,53 +20,45 @@
     ];
   };
 
-  zen-browser.entry = {user, ...}: let
-    cfg = user.settings.zen-browser.profileSettingsCollector;
-    preferredBrowser = user.preferences.browser;
-    isZenPreferred = preferredBrowser != null && lib.hasPrefix "zen" preferredBrowser;
-
-    # Since binary name remains "zen-twilight" for both twilight and twilight-official
-    # variants, strip the "zen-" prefix to get the flake/home-module variant name.
-    stripZen =
-      if isZenPreferred
-      then
-        (lib.removePrefix "zen-"
-          preferredBrowser)
-      else "";
-  in {
+  zen-browser.entry = {
     description = "Zen Browser — a Firefox-based browser focused on privacy and customization.";
 
     includes = [
       zen-browser.profileSettingsCollector
     ];
 
-    niriSettings = let
-      stripOfficial = lib.removePrefix "-official" preferredBrowser;
-    in
-      lib.optionalAttrs isZenPreferred {
+    niriSettings = {user, ...}:
+      lib.optionalAttrs (prefersZen user) {
         spawn-at-startup = [
           {
-            command = [stripOfficial];
+            command = [(lib.removeSuffix "-official" user.preferences.browser)];
           }
         ];
       };
 
-    persistUser.directories = [
-      ".config/zen/${user.userName}"
-    ];
+    persistUser = {user, ...}: {
+      directories = [
+        ".config/zen/${user.userName}"
+      ];
+    };
 
-    stylixHMSettings.targets."zen-browser".profileNames = ["${cfg.profileName}"];
+    stylixHMSettings = {user, ...}: {
+      targets."zen-browser".profileNames = [user.settings.zen-browser.profileSettingsCollector.profileName];
+    };
 
-    hm = let
-      # The Zen variant whose package we deploy (mirrors the home module below).
-      zenVariant =
+    hm = {user, ...}: let
+      inherit (user.preferences) browser;
+      isZenPreferred = prefersZen user;
+
+      # The binary is named `zen-twilight` for both the `twilight` and the
+      # `twilight-official` variant, so the module is picked by the preference.
+      variant =
         if isZenPreferred
-        then stripZen
+        then lib.removePrefix "zen-" browser
         else "beta";
     in {
       imports = [
-        # Defaults to recommended beta version
-        inputs.zen-browser.homeModules.${zenVariant}
+        inputs.zen-browser.homeModules.${variant}
       ];
 
       programs.zen-browser = {
@@ -83,7 +77,7 @@
         };
       };
 
-      home.sessionVariables.BROWSER = lib.mkIf isZenPreferred preferredBrowser;
+      home.sessionVariables.BROWSER = lib.mkIf isZenPreferred browser;
     };
   };
 }

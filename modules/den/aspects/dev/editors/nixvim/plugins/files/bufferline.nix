@@ -1,5 +1,5 @@
 {
-  nixvim.plugins.bufferline = {user, ...}: {
+  nixvim.plugins.bufferline = {
     hm.programs.nixvim.plugins.bufferline = {
       enable = true;
       settings.options = {

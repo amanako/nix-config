@@ -441,8 +441,10 @@ These are enforced by code review and matter for consistency:
   (`lib.genAttrs`).
 - Declare flake-file inputs, custom class definitions, and lambda parameters
   **as close to the point of use** as possible; this keeps removal/refactor local.
-- Keep aspects **static** (plain attrsets) and configure via the shorter-scope
-  class lambda (`nixos`/`hm`). `lib` may be used at file scope only if the module
+- Keep aspects **static** (plain attrsets), never `aspect = {user, ...}: {...}`:
+  let the class (`nixos`/`hm`), quirk or settings inside take `host`/`user`. The
+  settings generator and checks can't see into a parametric aspect, and
+  `aspect-coverage` fails on one. See "Static aspects" in `docs/design.md`. `lib` may be used at file scope only if the module
   takes `{lib, ...}` at file level; otherwise redeclare it in the inner lambda.
 - **Derive related values; don't expose redundant options.** Prefer computing
   dependent values from a single option over separate settings that must be kept

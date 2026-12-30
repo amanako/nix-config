@@ -10,6 +10,7 @@ Outline some decisions and choices made during development for anyone willing to
   * [Quirks as Top Priority](#quirks-as-top-priority)
   * [Sharing values between hosts](#sharing-values-between-hosts)
   * [Scope-paired quirks and the conflicts pattern](#scope-paired-quirks-and-the-conflicts-pattern)
+  * [Static aspects](#static-aspects)
   * [Settings namespace](#settings-namespace)
   * [A service owns its listener](#a-service-owns-its-listener)
   * [Documentation](#documentation)
@@ -101,6 +102,42 @@ Conflict entries follow a fixed contract:
   `amanako.lib.includesAspect {inherit host;} den.aspects.<path>`, not
   `host.hasAspect` / `user.hasAspect`, which are scope-projected, or probing
   the settings tree (see `AGENTS.md`).
+
+### Static aspects
+
+An aspect is always a plain attrset. Where it needs the `host` or `user`, the
+class, quirk or settings inside it takes them, not the aspect:
+
+```nix
+# Don't
+den.aspects.example = {user, ...}: {
+  persistUser.directories = [".config/${user.userName}"];
+  hm.programs.example.name = user.userName;
+};
+
+# Do
+den.aspects.example = {
+  persistUser = {user, ...}: {
+    directories = [".config/${user.userName}"];
+  };
+
+  hm = {user, ...}: {
+    programs.example.name = user.userName;
+  };
+};
+```
+
+What a parametric aspect contains is only known once den calls it for an entity,
+so nothing that walks the aspect tree can see it: its `userSettings` /
+`hostSettings` never become options, and the checks skip it. The
+`aspect-coverage` check fails on them.
+
+When several of these functions need the same value, put a helper taking the
+entity in a file-level `let`, like `prefersZen` in `zen-browser.entry`.
+
+Including something only for some hosts or users is a different matter: keep the
+aspect static and wrap the entry of `includes` in `den.lib.policy.when`, as
+`dev.shells` does for its fallback shell.
 
 ### Settings namespace
 
@@ -196,7 +233,8 @@ module system's "defined multiple times". See [networking.md](networking.md).
   5. (readOnly)
 - Leave out default to signal the user an option should be set
 - Write `description` as a proper sentence ending with a period (`.`). Use `''...''` for multi‑line text and `"..."` for a single line
-- **Make aspects themselves static(plain attrset)** and configure **lambda in shorter scope**, for `nixos` or `hm` classes.<br>
+- **Make aspects themselves static(plain attrset)** and configure **lambda in shorter scope**, for `nixos` or `hm` classes
+  (see [Static aspects](#static-aspects)).<br>
   One exception to this "shorter scope" is `lib` which can be used in file scope if den needs it (that is module taking in lambda `{ lib, ...}` at file level).
   If this is the case, redeclartion of `{lib, ...}` within shorter scopes is redundant.
 
