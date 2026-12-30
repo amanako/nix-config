@@ -162,6 +162,25 @@ This opens an editor. Clear the example contents, type `<key>: <secret>` and sav
 The file is encrypted on save and `git add`ed, since Nix can't see untracked files.
 The same command edits an existing secret.
 
+Once something [declares the secret](#consuming-the-secret-in-nix), its name is enough, and a
+new file opens with the keys it needs, ready to fill in:
+
+```sh
+just secret                               # list yours, starting with those to create
+just secret --all                         # also those your key can't decrypt
+just secret openrouter-api-key
+just secret grafanaAdminPassword kintoru  # or <user>@<host>
+```
+
+The list gives the command for every missing secret; a few have their own, which generates
+them (`just restic-secret`, `just anki-sync-secret`). Login passwords are listed as optional.
+
+Without a host, this host's secret is meant, or else the only one with that name. The list ends
+with encrypted files and keys that no host or user reads. Those aren't always leftovers:
+`just anki-sync-secret` keeps the password next to the sync key for you to look up.
+
+A secret whose aspect isn't included yet needs the path.
+
 > It is easiest to name the file and the key after the secret, as below. Otherwise
 > set `sopsFile` and `key` where the secret is used.
 

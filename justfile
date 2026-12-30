@@ -25,18 +25,11 @@ fcheck:
 files:
     nix --accept-flake-config run .#write-files
 
-# Create or edit an encrypted secret, e.g. assets/users/<user>/secrets/<name>.yaml
+# Create or edit an encrypted secret, by name (with [user@]host if it doesn't belong to this host) or by path. Without one, list yours (`--all`: everyone's)
 [group('secrets')]
-secret path *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    mkdir -p "$(dirname "{{ path }}")"
-    # sops exits with 200 when the file was left unchanged.
-    nix run nixpkgs#sops -- edit {{ args }} "{{ path }}" || [ $? -eq 200 ]
-    # Nix only sees tracked files. Nothing to add if a new file wasn't saved.
-    if [ -e "{{ path }}" ]; then
-      git add "{{ path }}";
-    fi
+[positional-arguments]
+secret name_or_path="" *args:
+    ./scripts/secret.sh "$@"
 
 # Create a user's account on their Anki sync server: a generated password, encrypted for both sides
 [group('secrets')]

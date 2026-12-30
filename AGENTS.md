@@ -296,7 +296,7 @@ that the generated flake is unchanged.
 | `disko host=hostname`              | `d`   | Run disko partitioning for host                       |
 | `vm host=hostname`                 |       | Build/run host VM                                     |
 | `files`                            |       | Write generated files (`.sops.yaml`)                  |
-| `secret path`                      |       | Create or edit an encrypted secret                    |
+| `secret name_or_path`              |       | Create or edit an encrypted secret; without one, list them |
 | `anki-sync-secret user@host`       |       | Create a user's account secrets for the Anki sync server |
 | `restic-secret host`               |       | Create the password a host logs in to its restic server with |
 | `secrets-sync`                     |       | `files` + update who can decrypt existing secrets     |
