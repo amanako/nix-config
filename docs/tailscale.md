@@ -8,7 +8,7 @@ build on it:
 | Aspect | Purpose |
 |---|---|
 | `den.aspects.security.tailscale` | Base Tailscale service, exit node, subnet routes. |
-| `den.aspects.security.tailscale.authkey-sops` | Non-interactive login with a sops-encrypted auth key. |
+| `den.aspects.security.tailscale.with-authkey` | Logs in by itself with an auth key. |
 | `den.aspects.sys.tailscale-exposure.*` | Serve/Funnel a local service (see [tailscale-exposure.md](tailscale-exposure.md)). |
 
 Include one of them ([how](using-aspects.md)); all others pull in `security.tailscale`.
@@ -22,7 +22,7 @@ stored there is no longer accepted, you must log in again.
 - [Before including it](#before-including-it)
 - [Authentication](#authentication)
   * [Manual login](#manual-login)
-  * [Auth key via sops](#auth-key-via-sops)
+  * [Auth key](#auth-key)
 - [After the first login](#after-the-first-login)
 - [Roles and automatic flags](#roles-and-automatic-flags)
 - [Exit node](#exit-node)
@@ -61,7 +61,7 @@ These happen once per tailnet, in the [admin console](https://login.tailscale.co
 
 ### Manual login
 
-Without `authkey-sops`, bring the node up by hand once after the first rebuild:
+Without `with-authkey`, bring the node up by hand once after the first rebuild:
 
 ```bash
 sudo tailscale up
@@ -74,23 +74,24 @@ impermanent, that directory is persisted by the base aspect.
 Manual login is fine for a one-off machine, but it makes rebuilds that replace
 the node's state require a human. Prefer the auth key for servers.
 
-### Auth key via sops
+### Auth key
 
-`authkey-sops` reads the host secret file `tailscale-authkey.yaml` and sets
-`services.tailscale.authKeyFile`:
+`with-authkey` hands Tailscale an auth key to log in with:
 
 ```nix
 includes = [
-  den.aspects.security.tailscale.authkey-sops
+  den.aspects.security.tailscale.with-authkey
 ];
-
-settings.security.sops = { /* host must be able to decrypt secrets */ };
 ```
+
+On hosts including [`security.sops`](sops-secrets.md), the key comes from
+`tailscale-authkey.yaml` among their secrets. Without sops, put it into a file on the host
+and set `settings.security.tailscale.with-authkey.authKeyFile` to its path.
 
 Create the auth key in the admin console (**Settings → Keys**). Leave *Ephemeral* off,
 or the machine is removed from the tailnet whenever it goes offline. *Reusable* isn't needed, as
 each host has its own key. With a tag, the machine belongs to the tag instead of you, and its
-login doesn't expire (see [below](#after-the-first-login)). Store it under the key `key`:
+login doesn't expire (see [below](#after-the-first-login)). With sops, store it under the key `key`:
 
 ```bash
 just secret assets/hosts/<host>/secrets/tailscale-authkey.yaml

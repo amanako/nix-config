@@ -506,8 +506,9 @@ environment variable of a user service, contribute to the `userSecretEnv` quirk.
 For a file a user program reads, copy `utilities.anki.web-sync`: a `<secret>File`
 setting, plus `amanako.lib.mkSecretOption` and `toSopsSecret` only for users
 including `security.sops`.
-Only an aspect whose purpose is wiring a sops secret may include sops: name it
-`*-sops` (`security.tailscale.authkey-sops`). See `docs/sops-secrets.md`.
+A secret that isn't always needed goes into a `with-<extra>` aspect named after what
+it brings (`security.tailscale.with-authkey`), never after sops. See
+`docs/sops-secrets.md`.
 
 **New generated file:** set `perSystem.files.file."<path>".text` and write it with
 `just files`; a flake check fails while the committed copy is stale. `.sops.yaml`

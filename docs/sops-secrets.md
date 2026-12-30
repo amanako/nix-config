@@ -236,8 +236,7 @@ Sops is opt-in. A service aspect such as `sys.harmonia` needs a secret, but not 
   settings.sys.harmonia.signingKeyFile = "/var/lib/secrets/harmonia-key";
   ```
 
-Evaluation fails with both options spelled out when neither applies. Aspects named
-`*-sops` exist only to wire a sops secret, so including one opts in too.
+Evaluation fails with both options spelled out when neither applies.
 
 To keep all secrets in one file, set `defaultSopsFile` in the host's or user's
 `security.sops` settings. Aspects then look there, each under the name of its secret
@@ -278,7 +277,7 @@ the file itself, `format = "binary"` when the whole file is the secret, `restart
 services that only read it when starting. `nixos` also receives `host`, e.g. for its settings.
 
 A secret is required wherever its aspect is included. If a service also works without it,
-declare it in an aspect of its own, like `security.pi-hole.with-password`.
+declare it in an aspect of its own, like `security.pi-hole.with-password` or `security.tailscale.with-authkey`.
 
 When every user of a service needs a secret of their own, `hostSecrets` can't declare them. Collect the
 users in a quirk and declare one secret each, like `sys.anki-sync-server`

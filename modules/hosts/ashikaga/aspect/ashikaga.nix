@@ -10,7 +10,7 @@
       den.aspects.security.sops
       den.aspects.security.sops.user-passwords
       den.aspects.security.tailscale
-      den.aspects.security.tailscale.authkey-sops
+      den.aspects.security.tailscale.with-authkey
 
       den.aspects.core.display-managers.ly
       den.aspects.core.boot.limine

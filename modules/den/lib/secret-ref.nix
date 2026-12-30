@@ -6,8 +6,7 @@
 #   including `security.sops`; until then they see only a `<secret>File`
 #   setting, for a file they provide themselves.
 # - `amanako.lib.mkSecretOption`: one sops reference, for a user's secret
-#   (`utilities.anki.web-sync`) or an aspect whose purpose is wiring a sops
-#   secret (`security.tailscale.authkey-sops`).
+#   (`utilities.anki.web-sync`).
 # - `amanako.lib.toSopsSecret`: turns a reference into a `sops.secrets.<name>`
 #   declaration. Add `owner`, `mode`, ... with `//`.
 {

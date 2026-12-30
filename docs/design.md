@@ -156,7 +156,10 @@ that line of `includes` what they get. To pick one, finish the sentence
   choice. Merge it into the parent, or mark it `partOf`.
 
 When in doubt, use `with-`: at worst it is wordy, while a plain name can hide the
-parent. Names with a convention of their own keep it, such as `*-sops`.
+parent.
+
+Name what the aspect brings, not how: `tailscale.with-authkey`, not `authkey-sops`,
+since the key can also come from a file of your own.
 
 ### Settings namespace
 

@@ -100,8 +100,10 @@
         den.aspects.sys.grafana
         den.aspects.sys.harmonia
         den.aspects.security.pi-hole.with-password
+        den.aspects.security.tailscale.with-authkey
       ];
       hostSettings = {
+        security.tailscale.with-authkey.authKeyFile = "/probe/authkey";
         security.pi-hole.with-password.passwordFile = "/probe/password";
         sys = {
           cloudflared = {

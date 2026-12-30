@@ -9,13 +9,6 @@
 # Same keys as a probe (probes.nix), and `system` for one that isn't
 # x86_64-linux and `den` for more of the fleet, such as another host.
 {den, ...}: let
-  # A secret only has to look encrypted for the entity's key.
-  secret = name: key:
-    builtins.toFile name ''
-      ${key}: probe
-      sops: age1probe
-    '';
-
   tailnet = "tail000000.ts.net";
 
   resticServer = {
@@ -101,7 +94,7 @@ in
       userEntry.sops.agePublicKey = "age1probe";
     };
 
-    "security.tailscale.authkey-sops".hostSettings.security.tailscale.authkey-sops.authKey.sopsFile = secret "authkey.yaml" "key";
+    "security.tailscale.with-authkey".hostSettings.security.tailscale.with-authkey.authKeyFile = "/probe/authkey";
 
     # A user syncing with it, and the server for that user.
     "sys.anki-sync-server" = {
