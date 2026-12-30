@@ -14,6 +14,8 @@ in {
   zen-browser.full = {
     description = "Full aggregator for the Zen Browser aspects, including all sub-aspects.";
 
+    entityKinds = ["user"];
+
     includes = [
       zen-browser._
       zen-browser.search._

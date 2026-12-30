@@ -1,6 +1,6 @@
-# Start the build of every host on GitHub (.github/workflows/build-and-push-to-cache.yml)
-# once a commit passes the checks. GitHub reports the result back as a status
-# of the commit. Never runs for pull requests, since it uses secrets.
+# Start the build of every host and the check of every aspect alone on GitHub
+# (.github/workflows/build-and-push-to-cache.yml) once a commit passes the
+# checks. GitHub reports both results back as statuses of the commit. Never runs for pull requests, since it uses secrets.
 when:
   - event: push
     branch: [dev, main, "flake-lock-update/*"]
@@ -11,6 +11,7 @@ when:
       - flake.lock
       - .github/workflows/*
       - .woodpecker/build.yml
+      - scripts/check-aspects.sh
 
 depends_on:
   - check
@@ -72,9 +73,14 @@ steps:
           | github --fail-with-body -X POST "$$api/actions/workflows/build-and-push-to-cache.yml/dispatches" -d @-
 
         # Shown as running until GitHub replaces it with the result.
-        jq -n --arg url "https://github.com/${CI_REPO}/actions/workflows/build-and-push-to-cache.yml" \
-          '{context: "github/build-hosts", state: "pending", description: "Building every host", target_url: $$url}' \
-          | curl -fsS -o /dev/null -X POST "$$forge/statuses/${CI_COMMIT_SHA}" \
-            -H "Authorization: token $${GITEA_TOKEN}" \
-            -H "Content-Type: application/json" -d @-
+        pending() {
+          jq -n --arg context "$$1" --arg description "$$2" \
+            --arg url "https://github.com/${CI_REPO}/actions/workflows/build-and-push-to-cache.yml" \
+            '{context: $$context, state: "pending", description: $$description, target_url: $$url}' \
+            | curl -fsS -o /dev/null -X POST "$$forge/statuses/${CI_COMMIT_SHA}" \
+              -H "Authorization: token $${GITEA_TOKEN}" \
+              -H "Content-Type: application/json" -d @-
+        }
+        pending github/build-hosts "Building every host"
+        pending github/check-aspects "Evaluating every aspect alone"
         echo "Started the build of ${CI_COMMIT_SHA}."

@@ -313,6 +313,7 @@ that the generated flake is unchanged.
 | `secret name_or_path`              |       | Create or edit an encrypted secret; without one, list them |
 | `anki-sync-secret user@host`       |       | Create a user's account secrets for the Anki sync server |
 | `restic-secret host`               |       | Create the password a host logs in to its restic server with |
+| `check-aspects path`               |       | Check that every aspect (or those under `path`) works alone |
 | `secrets-sync`                     |       | `files` + update who can decrypt existing secrets     |
 | `repl`                             | `r`   | `nix repl` on this flake                              |
 | `fwrite`                           | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |
@@ -367,7 +368,15 @@ Besides evaluating every host, `flake check` runs the checks in
   by a probe, or be listed in `ignored` with a reason. When an aspect becomes
   unused, add it to a probe (with any settings it requires) or delete it.
 
-Once the checks pass on a push, Woodpecker starts the GitHub Action, which builds
+`just check-aspects [path]` evaluates every aspect as the only one of a host or user, so
+one that needs another aspect without including it fails. It takes about 20
+minutes for all of them, so it isn't part of `flake check`: run it for the aspects you add or
+change (`just check-aspects nixvim.plugins`). Fix a failure with an include. Only what
+the entity itself has to provide (a required setting, a filesystem) goes into
+`modules/checks/_aspects-alone.nix`. An aspect that evaluates but does nothing passes.
+
+Once the checks pass on a push, Woodpecker starts the GitHub Action, which runs
+`check-aspects` and builds
 `.#hosts` (every host's toplevel for the runner's architecture) on x86 and ARM64 runners and pushes the results to the `amanako`
 cachix cache (`modules/packages/hosts.nix`).
 

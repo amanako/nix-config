@@ -45,26 +45,64 @@ jobs:
           nix run nixpkgs#cachix -- push amanako \
             $(cat /tmp/out-paths.txt)
 
-  # A job of its own, so that no third-party action runs next to the token.
+  # Every aspect as the only one of a host or user (`just check-aspects`). Here
+  # rather than in Woodpecker, as it takes over an hour of CPU time.
+  check-aspects:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    # Only the latest push of a branch matters.
+    concurrency:
+      group: check-aspects-${{ github.ref }}-${{ matrix.shard }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.COMMIT }}
+      - uses: samueldr/lix-gha-installer-action@a0fee77b2a98bb7c5c0ed7ae6d6ad4903dbdad0d
+
+      - name: Evaluate every aspect alone
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: ./scripts/check-aspects.sh
+
+  # Jobs of their own, so that no third-party action runs next to the token.
   report:
     needs: build-hosts
     if: always()
     runs-on: ubuntu-26.04
-    steps:
+    env:
+      CONTEXT: github/build-hosts
+      RESULT: ${{ needs.build-hosts.result }}
+      SUCCESS: Every host builds
+      FAILURE: A host fails to build
+    steps: &report
       - name: Report the result to the forge
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
           FORGE_REPO_API: ${{ vars.FORGE_REPO_API }}
-          RESULT: ${{ needs.build-hosts.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           case "$RESULT" in
-            success) state=success description="Every host builds" ;;
-            failure) state=failure description="A host fails to build" ;;
-            *) state=error description="The build was $RESULT" ;;
+            success) state=success description="$SUCCESS" ;;
+            failure) state=failure description="$FAILURE" ;;
+            *) state=error description="The run was $RESULT" ;;
           esac
-          jq -n --arg state "$state" --arg description "$description" --arg url "$RUN_URL" \
-            '{context: "github/build-hosts", state: $state, description: $description, target_url: $url}' \
+          jq -n --arg context "$CONTEXT" --arg state "$state" --arg description "$description" --arg url "$RUN_URL" \
+            '{context: $context, state: $state, description: $description, target_url: $url}' \
             | curl -fsS -o /dev/null -X POST "$FORGE_REPO_API/statuses/$COMMIT" \
               -H "Authorization: token $FORGE_TOKEN" \
               -H "Content-Type: application/json" -d @-
+
+  report-aspects:
+    needs: check-aspects
+    if: always()
+    runs-on: ubuntu-26.04
+    env:
+      CONTEXT: github/check-aspects
+      RESULT: ${{ needs.check-aspects.result }}
+      SUCCESS: Every aspect works alone
+      FAILURE: An aspect needs another one without including it
+    steps: *report

@@ -135,14 +135,8 @@
       };
     };
 
-    # AnkiWeb. The secret only has to look encrypted for the user's key.
+    # AnkiWeb, on a host without sops. The secret only has to look encrypted for the user's key.
     anki-web = {
-      # `security.sops` on a user still reads the host's settings for it.
-      host = [den.aspects.security.sops];
-      hostSettings.security.sops = {
-        publicKey = "age1probe";
-        ageKeyFile = "/probe/key.txt";
-      };
       user = [
         den.aspects.security.sops
         den.aspects.utilities.anki.web-sync
@@ -256,36 +250,133 @@
 
   probeNames = lib.attrNames probesOutline;
 
-  # Module adding probe `name` as host `probe-<name>`. `probes` reads den and
-  # the namespaces from the module arguments in `config._module.args`.
-  probeModule = name: {config, ...}: let
-    probe = (probes config._module.args).${name};
+  # Module adding a probe as host `probe-<name>`. `probeOf` gets den and the
+  # namespaces from the module arguments in `config._module.args`.
+  probeModule = name: probeOf: {config, ...}: let
+    probe = probeOf config._module.args;
     host = "probe-${name}";
   in {
-    den = {
-      hosts.${probeSystem}.${host} = {
-        # Some aspects link files from the repository checkout.
-        repoRoot = "/probe";
-        settings = probe.hostSettings or {};
-        users.probe =
-          {
-            isPrimaryUser = true;
-            settings = probe.userSettings or {};
-          }
-          // probe.userEntry or {};
-      };
-      aspects.${host}.includes = [probeBase] ++ probe.host or [];
-      aspects."probe@${host}".includes = probe.user or [];
-    };
+    den = lib.mkMerge [
+      (probe.den or {})
+      {
+        hosts.${probe.system or probeSystem}.${host} = {
+          # Some aspects link files from the repository checkout.
+          repoRoot = "/probe";
+          settings = probe.hostSettings or {};
+          users.probe =
+            {
+              isPrimaryUser = true;
+              settings = probe.userSettings or {};
+            }
+            // probe.userEntry or {};
+        };
+        aspects.${host}.includes = [probeBase] ++ probe.host or [];
+        aspects."probe@${host}".includes = probe.user or [];
+      }
+    ];
   };
 
   # One evaluation of the whole flake per probe. Hosts share flake outputs, so
   # in a single evaluation one broken probe would fail every other one too.
-  probeHosts = lib.genAttrs probeNames (name:
+  evalProbe = name: probeOf:
     (inputs.flake-parts.lib.evalFlakeModule {inherit inputs;} {
-      imports = [(inputs.import-tree ../.) (probeModule name)];
+      imports = [(inputs.import-tree ../.) (probeModule name probeOf)];
     })
-    .config);
+    .config;
+
+  probeHosts = lib.genAttrs probeNames (name: evalProbe name (args: (probes args).${name}));
+
+  # Without its string context, using it doesn't build the probed system: only
+  # the evaluation counts.
+  probeDrvPath = name: probed:
+    builtins.unsafeDiscardStringContext
+    probed.flake.nixosConfigurations."probe-${name}".config.system.build.toplevel.drvPath;
+
+  # Every aspect as the only one a host or user includes, for each kind of
+  # entity it is meant for: `{host.<aspect> = <drvPath>; user.<aspect> = ...;}`.
+  # Takes far too long for a check, so `just check-aspects` evaluates them.
+  aspectsAlone = let
+    inherit (config.amanako.lib) aspectPath checkEntityKinds;
+
+    needs = import ./_aspects-alone.nix;
+    aspectAt = den: path: lib.attrByPath (lib.splitString "/" path) {} (den.aspects // den.ful);
+
+    # `found` and the aspects that `node` includes, directly or through others.
+    withIncludes = found: node:
+      node.includes or []
+      |> lib.foldl' (found: include: let
+        path = aspectPath include;
+      in
+        # Inline includes have no path. Groups (`._`) don't either, and what
+        # is in them stays unknown: set `entityKinds` on aggregates of those.
+        if path == null
+        then withIncludes found (lib.optionalAttrs (builtins.isAttrs include) include)
+        else if lib.elem path found
+        then found
+        else withIncludes (found ++ [path]) (aspectAt config.den path))
+      found;
+
+    # Whether none of the aspects is meant for another kind of entity only.
+    fit = kind: aspects:
+      (checkEntityKinds {
+        entities = [
+          {
+            name = "probe";
+            inherit kind;
+            includes = aspects;
+            receives = [];
+          }
+        ];
+      }).misplaced
+      == [];
+
+    # An aggregate such as `zen-browser.full` has no content of its own, so what
+    # it includes tells who it is for. If that contradicts itself, evaluate the
+    # aspect anyway, to report it.
+    kindsOf = aspect: let
+      fitting = aspects: ["host" "user"] |> lib.filter (kind: fit kind aspects);
+      kinds = fitting (withIncludes [aspect] (aspectAt config.den aspect));
+    in
+      if kinds == []
+      then fitting [aspect]
+      else kinds;
+
+    probeOf = kind: aspect: args: let
+      all = needs args;
+      found =
+        withIncludes [aspect] (aspectAt config.den aspect)
+        |> map (path: all.${lib.replaceStrings ["/"] ["."] path} or {})
+        # The other side only has settings for what a need includes there.
+        |> map (need:
+          removeAttrs need (
+            lib.optional (kind != "host" && !(need ? host)) "hostSettings"
+            ++ lib.optional (kind != "user" && !(need ? user)) "userSettings"
+          ));
+      merged = found |> lib.foldl' lib.recursiveUpdate {};
+      listOf = key: found |> lib.concatMap (need: need.${key} or []);
+    in
+      merged
+      // {
+        host = listOf "host";
+        user = listOf "user";
+      }
+      // {${kind} = listOf kind ++ [(aspectAt args.den aspect)];};
+  in
+    allAspects
+    |> lib.subtractLists (lib.attrNames ignored)
+    # Parts of another aspect are never included alone.
+    |> lib.filter (aspect: !(aspectAt config.den aspect ? partOf))
+    |> lib.concatMap (aspect: kindsOf aspect |> map (kind: {inherit aspect kind;}))
+    |> lib.foldl' (result: {
+      aspect,
+      kind,
+    }:
+      lib.recursiveUpdate result {
+        ${kind}.${aspect} = probeDrvPath "alone" (evalProbe "alone" (probeOf kind aspect));
+      }) {
+      host = {};
+      user = {};
+    };
 
   # Identities of every aspect resolved by any host or user of an evaluation.
   resolvedBy = hosts:
@@ -382,6 +473,8 @@ in {
 
     covered = lib.genAttrs (resolvedBy realHosts ++ resolvedBy probeEntities ++ lib.attrNames ignored) (_: true);
   in {
+    legacyPackages.aspectsAlone = lib.optionalAttrs (system == probeSystem) aspectsAlone;
+
     # Only the value is conditional: flake-parts probes perSystem without a
     # valid `system` to decide whether `formatter` exists for every system, and
     # a top-level shape that depends on `system` makes that probe fail.
@@ -389,19 +482,13 @@ in {
       (probeHosts
         |> lib.mapAttrs' (name: probed: let
           host = "probe-${name}";
-          drvPath = probed.flake.nixosConfigurations.${host}.config.system.build.toplevel.drvPath;
+          drvPath = probeDrvPath name probed;
           knownFailure = probesOutline.${name}.knownFailure or null;
         in {
           name = host;
           value =
             if knownFailure == null
-            then
-              # Discarding the string context keeps the check from depending
-              # on (and so building) the probed system: only its evaluation
-              # counts.
-              pkgs.runCommandLocal host {
-                drvPath = builtins.unsafeDiscardStringContext drvPath;
-              } ''echo "$drvPath" > $out''
+            then pkgs.runCommandLocal host {inherit drvPath;} ''echo "$drvPath" > $out''
             else
               mkEvalTests host {
                 # Failing means the probe evaluates now: remove its `knownFailure`.

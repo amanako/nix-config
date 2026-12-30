@@ -20,6 +20,11 @@ fupdate *inputs:
 fcheck:
     nix flake check -L --accept-flake-config --show-trace --all-systems
 
+# Check that every aspect works as the only one its host or user includes, or only those whose path starts with `path`
+[group('flake')]
+check-aspects path="":
+    ./scripts/check-aspects.sh "{{ path }}"
+
 # Write the generated files that are committed (.sops.yaml)
 [group('config')]
 files:

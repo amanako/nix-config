@@ -17,6 +17,8 @@
   niri.full = {
     description = "Full aggregator for the niri Wayland compositor aspects, including all sub-aspects.";
 
+    entityKinds = ["user"];
+
     includes = [
       niri._
       niri.animations._

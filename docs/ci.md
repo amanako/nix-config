@@ -23,20 +23,24 @@ The repository lives on Codeberg, which pushes every change on to a mirror on Gi
 | | Woodpecker (Codeberg) | GitHub Actions |
 |---|---|---|
 | Files | [`.woodpecker/`](../.woodpecker) | [`.github/workflows/`](../.github/workflows) |
-| Does | Checks, starting the builds, lock file updates, releases | Builds every host and fills the [binary cache](../README.md#binary-cache) |
+| Does | Checks, starting the builds, lock file updates, releases | Builds every host, fills the [binary cache](../README.md#binary-cache) and evaluates every aspect alone |
 | Runs for pull requests | yes | no |
 
 GitHub is there for its x86 and ARM runners: the checks evaluate the hosts but don't build
 them, so a package that fails to build passes them and only shows up in GitHub's build.
 
+It also evaluates every aspect as the only one of a host or user, which finds those needing another
+aspect without including it. That takes over an hour of CPU time, too much for Codeberg's shared runners. A newer push
+to the same branch cancels it.
+
 On a push to `dev`, `main` or a lock update branch, everything runs in order:
 
 1. Woodpecker runs `check` and `lint`.
-2. If both pass, its `build` workflow syncs the mirror, unless it has the commit already, and starts the build on GitHub.
+2. If both pass, its `build` workflow syncs the mirror, unless it has the commit already, and starts the workflow on GitHub.
    It is skipped if nothing changed that affects the hosts, and starts nothing if the commit is already built, as when
    `main` is fast-forwarded to `dev`.
-3. GitHub reports the result back. It appears on Codeberg as the status `github/build-hosts` of the commit, next to
-   the checks, and links to the build.
+3. GitHub reports the results back. They appear on Codeberg as the statuses `github/build-hosts` and
+   `github/check-aspects` of the commit, next to the checks, and link to the run.
 
 Pull requests from other branches only get the checks: starting a build takes a secret.
 
@@ -88,7 +92,7 @@ In the GitHub repository's settings, under *Secrets and variables → Actions*, 
 | Secret | `FORGE_TOKEN` | Codeberg access token that can write the repository, which setting a commit status requires. Use a separate one from `GITEA_TOKEN`, so that either can be revoked alone. |
 | Variable | `FORGE_REPO_API` | `https://codeberg.org/api/v1/repos/<owner>/<repo>` |
 
-`FORGE_TOKEN` can also push to the repository, so only the `report` job gets it, which runs no third-party
+`FORGE_TOKEN` can also push to the repository, so only the `report*` jobs get it, which run no third-party
 actions. Keep it that way.
 
 GitHub only starts workflows by request if they also exist on its default branch.
@@ -118,13 +122,14 @@ has to be tagged by hand.
 |---|---|
 | `check` | `just fcheck` |
 | `lint` | `pre-commit run --all-files` in the dev shell |
-| GitHub build | `nix --accept-flake-config build .#hosts` (hosts of this machine's architecture) |
+| `github/check-aspects` | `just check-aspects`, or `just check-aspects <path>` for the aspects it names |
+| `github/build-hosts` | `nix --accept-flake-config build .#hosts` (hosts of this machine's architecture) |
 
 - **`bump-flake` fails to push or open the pull request, or `release` fails:** usually an expired
   `GITEA_TOKEN`.
 - **`build` fails:** the mirror couldn't sync, or `GITHUB_ACTIONS_TOKEN` has expired. Its log shows the error
   message. For the sync, 403 means `GITEA_TOKEN` may not do it, and 500 usually that GitHub refused the push: the
   mirror's settings on Codeberg show why.
-- **`github/build-hosts` stays pending:** look at the build it links to. If that has finished, its `report` job
+- **`github/build-hosts` or `github/check-aspects` stays pending:** look at the run it links to. If that has finished, its `report*` job
   failed, usually because of an expired `FORGE_TOKEN`.
 - **`lint` passes locally but not in CI:** the hooks only ran on changed files. Use `--all-files`.

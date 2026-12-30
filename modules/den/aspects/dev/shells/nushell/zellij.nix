@@ -5,6 +5,9 @@
 }: {
   # Credits: https://www.grailbox.com/2023/07/autostart-zellij-in-nushell/.
   den.aspects.dev.shells.nushell.zellij = {
+    # Its content is in the condition below, so it can't be told from that.
+    entityKinds = ["user"];
+
     includes = [
       (den.lib.policy.when ({user, ...}: let
         dependencies = [

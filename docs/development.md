@@ -27,6 +27,7 @@ Available recipes:
     test host=hostname builder=hostname diff="always" # Test new config, defaults to current host (built on `builder`; `host` may be an SSH destination) [alias: t]
 
     [flake]
+    check-aspects path=""                             # Check that every aspect works as the only one its host or user includes, or only those whose path starts with `path`
     fcheck                                            # Run flake checks [alias: fc]
     fupdate *inputs                                   # Update one or more flake inputs, all when no inputs specified [alias: fu]
     fwrite                                            # Update flake inputs using "write-flake" app of flake-file [alias: fw]
