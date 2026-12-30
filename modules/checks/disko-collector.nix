@@ -3,13 +3,14 @@
 {
   lib,
   amanako,
+  den,
   ...
 }: {
   perSystem = {pkgs, ...}: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests throws;
 
     collector =
-      (import ../den/aspects/core/disks/disko-collector.nix {inherit amanako lib;})
+      (import ../den/aspects/core/disks/disko-collector.nix {inherit amanako den lib;})
       .den
       .aspects
       .core

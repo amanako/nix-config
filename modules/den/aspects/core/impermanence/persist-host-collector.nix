@@ -1,5 +1,11 @@
-{amanako, ...}: {
+{
+  amanako,
+  den,
+  ...
+}: {
   den.aspects.core.impermanence.persist-host-collector = {
+    partOf = den.aspects.core.impermanence;
+
     nixos = {
       persistHost,
       host,

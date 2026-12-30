@@ -1,9 +1,12 @@
 {
-  lib,
   amanako,
+  lib,
+  zen-browser,
   ...
 }: {
   zen-browser.profileSettingsCollector = {
+    partOf = zen-browser.entry;
+
     # Reference for settings: https://zen-browser-flake.nshard.com
 
     # Although zen allow for multiple profiles multiple container features supersede that.

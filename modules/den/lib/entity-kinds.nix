@@ -16,6 +16,10 @@
 # taking it as an argument, unless `amanako.quirkKinds` overrides it.
 #
 # Content counts as present even when it is empty (`nixos = {}`).
+#
+# `partOf = den.aspects.<path>` marks an internal part of another aspect, such as
+# the collector of its quirk: it is only for that aspect to include. `._` of
+# the group they are in is fine, as it includes both.
 {
   config,
   den,
@@ -129,7 +133,7 @@ in {
   };
 
   config = {
-    den.reservedKeys = ["entityKinds"];
+    den.reservedKeys = ["entityKinds" "partOf"];
 
     amanako.lib = {
       inherit inferQuirkKinds;
@@ -138,12 +142,16 @@ in {
       # itself: `{name; kind; includes = ["core/nix/nh" ...]; receives; parent;}`.
       # `receives` are its classes, and `parent` is the entity it belongs to.
       #
-      # Returns lists of `{entity; kind; parent; aspect; keys; through; kinds;}`:
+      # Returns lists of `{entity; kind; parent; aspect; keys; through; kinds;}`,
+      # where `orphaned` has the missing aspect as `partOf` instead of `keys` and
+      # `kinds`:
       # - `misplaced`: the aspect isn't meant for this kind of entity,
       # - `ignored`: the entity includes an aspect with content for its parent
       #   (`keys`), which never gets there, since the parent doesn't include it,
       # - `unreceived`: the entity receives none of the classes (`keys`) the aspect
-      #   has for its kind, e.g. `hm` for a user without Home Manager.
+      #   has for its kind, e.g. `hm` for a user without Home Manager,
+      # - `orphaned`: the aspect is part of another one, which neither the entity
+      #   nor its parent (through `provides.to-users`) includes.
       #
       # `parent` is the name of the entity's parent (null for a host), `through`
       # the entity's aspects listing the aspect in their `includes`, and `kinds`
@@ -215,6 +223,9 @@ in {
           then lib.concatStringsSep "/" value.__aspectChain
           else if lib.hasPrefix "den.aspects." name
           then lib.removePrefix "den.aspects." name
+          # The top level of a namespace, e.g. `den.ful.niri.entry`.
+          else if lib.hasPrefix "den.ful." name
+          then lib.replaceStrings ["."] ["/"] (lib.removePrefix "den.ful." name)
           else null;
 
         includers = entity: path:
@@ -269,6 +280,29 @@ in {
           in
             lib.optional (keys != []) (report inclusion keys));
       in {
+        orphaned =
+          inclusions
+          |> lib.filter ({
+            entity,
+            node,
+            ...
+          }:
+            node
+            ? partOf
+            && !(lib.elem (pathOf node.partOf) (entity.includes ++ entity.parent.includes or [])))
+          |> map ({
+            entity,
+            path,
+            node,
+          }: {
+            entity = entity.name;
+            inherit (entity) kind;
+            parent = entity.parent.name or null;
+            aspect = dotted path;
+            through = includers entity path |> map dotted;
+            partOf = dotted (pathOf node.partOf);
+          });
+
         misplaced =
           inclusions
           |> lib.filter ({

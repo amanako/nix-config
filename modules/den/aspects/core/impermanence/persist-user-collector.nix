@@ -1,5 +1,6 @@
 {
   amanako,
+  den,
   lib,
   ...
 }: {
@@ -14,6 +15,7 @@
   in {
     # Handles users without Home Manager through `provides.to-hosts`.
     entityKinds = ["user"];
+    partOf = den.aspects.core.impermanence;
 
     hm = {
       host,

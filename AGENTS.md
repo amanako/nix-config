@@ -138,6 +138,13 @@ den checks each contribution against a typed quirk (submodule, `listOf`, …)
 on its own, which resolves a `lib.mkDefault` there before the collector runs. Stylix quirks are
 merged with `lib.mkMerge`, where stylix's typed options enforce the same.
 
+A collector is an internal part of the aspect that includes it: mark it with
+`partOf = den.aspects.<path>;` (or a namespace aspect, `partOf = niri.entry;`).
+Including it without that aspect then fails the build and names the aspect to
+include. Do the same for any other subaspect that only makes sense inside its
+parent (`core.disks.image-builder`). Collectors every host has, in `basic`, need
+no mark.
+
 Prefer quirks over guard-logic custom classes whenever multiple aspects feed one
 output. See `docs/design.md` "Quirks as Top Priority".
 

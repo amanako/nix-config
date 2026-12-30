@@ -1,5 +1,6 @@
 {
   amanako,
+  den,
   lib,
   ...
 }: let
@@ -10,6 +11,8 @@
     ;
 in {
   den.aspects.core.disks.disko-collector = {
+    partOf = den.aspects.core.disks.disko;
+
     description = ''
       Assembles all diskoConfig quirk contributions into the final disko.devices config.
     '';

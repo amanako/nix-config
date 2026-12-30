@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   # systemd >= 261 `udevadm settle` pings the systemd service manager over
   # varlink; disko's image builder VM runs a plain build script as PID 1, so
   # that ping times out and `set -e` aborts the build before anything is
@@ -34,6 +38,8 @@
   };
 in {
   den.aspects.core.disks.image-builder = {
+    partOf = den.aspects.core.disks.disko;
+
     description = ''
       Makes disko's image builder work on current nixpkgs.
 

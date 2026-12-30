@@ -10,7 +10,9 @@ in {
       Reports aspects that do nothing where they are included: a user aspect on a
       host (or the reverse) fails the build, and the host half of an aspect that
       only a user includes, or content of a class the entity doesn't receive
-      (`hm` for a user without Home Manager), is a warning. See `amanako.lib.checkEntityKinds`.
+      (`hm` for a user without Home Manager), is a warning. Including an internal
+      part of an aspect (`partOf`) without that aspect fails too. See
+      `amanako.lib.checkEntityKinds`.
     '';
 
     nixos = {
@@ -57,6 +59,16 @@ in {
         ...
       }: "set `entityKinds = [${kinds |> lib.concatMapStringsSep " " (kind: ''"${kind}"'')}];` on `den.aspects.${aspect}`";
     in {
+      # Thrown and not an assertion: such a part sets options which only the
+      # missing aspect declares, and that error would come first.
+      imports =
+        lib.optional (result.orphaned != [])
+        (throw (result.orphaned
+          |> lib.concatMapStringsSep "\n" (report: ''
+            ${subject report}, which is an internal part of `${report.partOf}`.
+            Include `${report.partOf}` instead.
+          '')));
+
       assertions =
         result.misplaced
         |> map (report: let

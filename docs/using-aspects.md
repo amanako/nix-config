@@ -56,6 +56,8 @@ would apply, you get a warning.
 
 - `den.aspects.<path>._` includes all direct subaspects of `<path>`, but not `<path>`.
 - A subaspect may or may not include its parent. Check its `includes`.
+- Collectors and other internal parts (`partOf`) come with the aspect they belong to. Including one
+  alone fails the build and tells you what to include instead.
 - niri, nixvim, zen-browser, noctalia, noctalia-shell and dms are namespaces: they aren't under
   `den.aspects`, but arguments of their own. `<name>.full` includes everything:
 

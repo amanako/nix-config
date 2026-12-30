@@ -1,9 +1,12 @@
 {
   amanako,
   den,
+  niri,
   ...
 }: {
   niri.niriSettingsCollector = {
+    partOf = niri.entry;
+
     description = ''
       Merges all settings contributed through the `niriSettings` quirk.
       Contributions are merged with `amanako.lib.strictMerge`: attribute sets deep-merged,

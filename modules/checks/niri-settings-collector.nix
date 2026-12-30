@@ -13,7 +13,11 @@
   }: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
-    collector = (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix {inherit amanako den;}).niri.niriSettingsCollector.hm;
+    collector =
+      (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix {
+        inherit amanako den;
+        niri = {};
+      }).niri.niriSettingsCollector.hm;
 
     collect = niriSettings:
       collector {

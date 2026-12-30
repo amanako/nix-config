@@ -1,9 +1,12 @@
 {
-  lib,
   amanako,
+  den,
+  lib,
   ...
 }: {
   den.aspects.utilities.fcitx5.settings-collector = {
+    partOf = den.aspects.utilities.fcitx5;
+
     userSettings = {lib, ...}: {
       defaultLayout = lib.mkOption {
         type = lib.types.str;

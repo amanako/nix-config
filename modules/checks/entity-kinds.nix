@@ -55,6 +55,14 @@
         entityKinds = ["host" "user"];
         nixos = {};
       };
+      part = {
+        partOf.meta.name = "den.aspects.group";
+        entityKinds = ["host" "user"];
+      };
+      namespacedPart = {
+        partOf.meta.name = "den.ful.space.entry";
+        hm = {};
+      };
       # Includes as den stores them: aspect values carry their path.
       wrapper.includes = [
         {meta.name = "den.aspects.userOnly";}
@@ -149,6 +157,46 @@
         ];
       };
 
+      testPartWithoutItsAspect = {
+        expr = (check [] ["part" "namespacedPart"]).orphaned;
+        expected =
+          [
+            {
+              aspect = "part";
+              partOf = "group";
+            }
+            {
+              aspect = "namespacedPart";
+              partOf = "space.entry";
+            }
+          ]
+          |> map (report:
+            report
+            // {
+              entity = "ana";
+              kind = "user";
+              parent = "box";
+              through = [];
+            });
+      };
+
+      testPartWithItsAspect = {
+        expr = (check ["group" "part"] ["namespacedPart" "space/entry"]).orphaned;
+        expected = [];
+      };
+
+      # A host delivers parts to its users with `provides.to-users`.
+      testPartFromTheHost = {
+        expr = (check ["group"] ["part"]).orphaned;
+        expected = [];
+      };
+
+      # What a user includes never configures its host.
+      testPartOfAnAspectOnlyUsersInclude = {
+        expr = (check ["part"] ["group"]).orphaned |> map (report: report.entity);
+        expected = ["box"];
+      };
+
       # Which of the entity's aspects brought it in, top-level or nested.
       testThrough = {
         expr =
@@ -188,6 +236,7 @@
         expected = {
           misplaced = [];
           ignored = [];
+          orphaned = [];
           unreceived = [];
         };
       };
