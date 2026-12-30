@@ -203,6 +203,7 @@ in {
             lib.nameValuePair (secretName username) {
               sopsFile = cfg.passwordsDir + "/${username}.yaml";
               key = "password";
+              description = "Password `${username}` syncs Anki with.";
               restartUnits = ["anki-sync-server.service"];
             })
           |> lib.listToAttrs;

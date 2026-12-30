@@ -14,7 +14,8 @@
     lib.optionals (builtins.pathExists file) (
       builtins.readFile file
       |> lib.splitString "\n"
-      |> map (builtins.match ''"?([^" :]+)"?:.*'')
+      # Not `#`: an encrypted comment is `#ENC[AES256_GCM,data:...`.
+      |> map (builtins.match ''"?([^"# :][^" :]*)"?:.*'')
       |> lib.filter (match: match != null)
       |> map lib.head
       # sops' own metadata.

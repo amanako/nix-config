@@ -53,7 +53,8 @@ in {
           sops = user.settings.security.sops;
           file = "anki-key.yaml";
           key = "anki-key";
-          description = "AnkiWeb sync key. Unused when `syncKeyFile` is set.";
+          description = "AnkiWeb sync key (not the password).";
+          note = "Unused when `syncKeyFile` is set.";
         };
       };
 

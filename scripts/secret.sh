@@ -29,8 +29,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # Every secret declared on host $1 and for its users, or on all hosts, as a JSON
-# array of {entity, name, file, key, format, optional}. Reads no secret and needs
-# none to exist.
+# array of {entity, name, file, key, format, description, optional}. Reads no
+# secret and needs none to exist.
 declared() {
   local all logins source
   all=$(nix --accept-flake-config eval --json .#nixosConfigurations --apply "
@@ -40,12 +40,12 @@ declared() {
       hosts =
         if only == \"\" then allHosts
         else if configs ? \${only} then [only]
-        else throw \"no host \${only}, choose one of: \${builtins.concatStringsSep \", \" allHosts}\";
+        else throw \"no host \`\${only}\`, choose one of: \${builtins.concatStringsSep \", \" allHosts}.\";
       list = entity: secrets:
         map (name: {
           inherit entity name;
           file = builtins.unsafeDiscardStringContext (toString secrets.\${name}.sopsFile);
-          inherit (secrets.\${name}) key format;
+          inherit (secrets.\${name}) key format description;
           optional = false;
         }) (builtins.attrNames secrets);
     in
@@ -76,6 +76,7 @@ declared() {
             file = builtins.unsafeDiscardStringContext (toString host.settings.security.sops.secretsDir) + \"/user-passwords.yaml\";
             key = user.userName;
             format = \"yaml\";
+            description = \"Login password of \${user.userName}, hashed with mkpasswd.\";
             optional = true;
           }) (builtins.attrValues host.users)
         else [])
@@ -293,43 +294,31 @@ edit() {
   fi
 }
 
-# Have sops open a new file with the keys in $1 (a JSON array) to fill in,
-# instead of its example. Creating the file with them beforehand would take a
+# Have sops start `secret-editor.sh`, which describes the secret in the editor
+# and has the keys in place. Creating a file with them beforehand would take a
 # private key to edit it.
-prefill() {
-  local format=$2 editor
-  jq -n --argjson keys "$1" 'reduce $keys[] as $key ({}; setpath($key | split("/"); ""))' |
-    yq -p=json -o="$format" '.' >"$tmp/template"
-  editor=${SOPS_EDITOR:-${EDITOR:-}}
+#
+# $1: file, $2: format, $3: fields (JSON), $4: description
+describe() {
+  local editor=${SOPS_EDITOR:-${EDITOR:-}} candidate
   for candidate in vim nano vi; do
     [[ -z $editor ]] || break
     ! command -v "$candidate" >/dev/null || editor=$candidate
   done
-  [[ -n $editor ]] || die "no editor found; set EDITOR"
-  export SECRET_EDITOR=$editor SECRET_TEMPLATE=$tmp/template
-  cat >"$tmp/editor" <<EOF
-#!$BASH
-EOF
-  cat >>"$tmp/editor" <<'EOF'
-set -euo pipefail
-original=$(cat "$1")
-cat "$SECRET_TEMPLATE" >"$1"
-# Like sops, allow options in the variable.
-eval "$SECRET_EDITOR \"\$1\""
-# Left as it was: hand sops its example back, so it creates nothing.
-if [[ $(cat "$1") == "$(cat "$SECRET_TEMPLATE")" ]]; then
-  printf '%s\n' "$original" >"$1"
-fi
-EOF
-  chmod +x "$tmp/editor"
+  [[ -n $editor ]] || die "no editor found; set EDITOR."
+  export SECRET_EDITOR=$editor SECRET_STATE=$tmp SECRET_NEW="" \
+    SECRET_FORMAT=$2 SECRET_FIELDS=$3 SECRET_DESCRIPTION=$4
+  [[ -e $1 ]] || SECRET_NEW=1
+  # Sops splits the variable at spaces, which this checkout's path may have.
+  ln -s "$PWD/scripts/secret-editor.sh" "$tmp/editor"
   export SOPS_EDITOR=$tmp/editor
 }
 
 by_name() {
-  local name=$1 scope=${2:-} secrets matches chosen file key format keys
+  local name=$1 scope=${2:-} secrets matches chosen file key format description fields
   # It ends up in a Nix expression.
   [[ $scope =~ ^([A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9_][A-Za-z0-9._-]*$ || -z $scope ]] ||
-    die "not a host or user@host: $scope"
+    die "not a host or user@host: \`$scope\`."
 
   secrets=$(declared "${scope#*@}")
 
@@ -342,42 +331,44 @@ by_name() {
     | unique_by([.file, .key])' <<<"$secrets")
 
   case $(jq length <<<"$matches") in
-  0) die "no secret named $name is declared${scope:+ for $scope}. \`just secret\` lists them. For an aspect not included yet, use the path of its file" ;;
+  0) die "no secret named \`$name\` is declared${scope:+ for \`$scope\`}. \`just secret\` lists them. For an aspect not included yet, use the path of its file." ;;
   1) ;;
-  *) die "several secrets are named $name; add one of: $(jq -r 'map(.entity) | join(", ")' <<<"$matches")" ;;
+  *) die "several secrets are named \`$name\`; add one of: $(jq -r 'map(.entity) | join(", ")' <<<"$matches")." ;;
   esac
   chosen=$(annotate "$secrets" "$(contents "$matches")" "$(own_keys)" |
     jq --argjson match "$(jq '.[0]' <<<"$matches")" '.[] | select(.entity == $match.entity and .name == $match.name)')
   file=$(jq -r .file <<<"$chosen")
   key=$(jq -r .key <<<"$chosen")
   format=$(jq -r .format <<<"$chosen")
-  [[ $file != /* ]] || die "$file is outside this repository, so edit that secret yourself"
+  description=$(jq -r .description <<<"$chosen")
+  [[ $file != /* ]] || die "\`$file\` is outside this repository, so edit that secret yourself."
 
   # Creating a file takes no key, but reading or changing one does.
   if [[ -e $file && $(jq -r .mine <<<"$chosen") == false ]]; then
-    die "your key can't decrypt $file, only those of: $(jq -r '.recipients[]' <<<"$chosen" | owners)"
+    die "your key can't decrypt \`$file\`, only those of: $(jq -r '.recipients[]' <<<"$chosen" | owners)."
   fi
 
   # Written by hand, these easily end up in the wrong format.
   if [[ $(jq -r .state <<<"$chosen") != present && $(jq -r .generated <<<"$chosen") != null ]]; then
-    die "$name is generated: create it with \`$(jq -r .generated <<<"$chosen")\`"
+    die "\`$name\` is generated: create it with \`$(jq -r .generated <<<"$chosen")\`."
   fi
 
   case $format in
   yaml | json)
-    echo "secret: $name of $(jq -r .entity <<<"$chosen") is \`$key\` in $file" >&2
-    if [[ ! -e $file ]]; then
-      # Every secret declared from this file, not only the one named. Leave
-      # out other optional ones: an empty login password must not be saved.
-      keys=$(jq -c --arg file "$file" --arg key "$key" '
-          map(select(.file == $file and .key != "" and (.optional | not) or .file == $file and .key == $key) | .key)
-          | unique' <<<"$secrets")
-      [[ $keys == "[]" ]] || prefill "$keys" "$format"
-    fi
+    echo "secret: \`$name\` of $(jq -r .entity <<<"$chosen") is \`$key\` in $file${description:+$'\n'  ${description//$'\n'/$'\n'  }}" >&2
+    # Describe every secret declared from this file. In a new one, add all their
+    # keys but other optional ones, as an empty login password must not be
+    # saved; otherwise only the key of the secret named.
+    fields=$(jq -c --arg file "$file" --arg key "$key" --argjson new "$([[ -e $file ]] && echo false || echo true)" '
+      map(select(.file == $file and .key != "")
+        | {key, description, add: (.key == $key or ($new and (.optional | not)))})
+      | unique_by(.key)' <<<"$secrets")
+    describe "$file" "$format" "$fields" "$description"
     edit "$file"
     ;;
   *)
-    echo "secret: $name of $(jq -r .entity <<<"$chosen") is all of $file" >&2
+    echo "secret: \`$name\` of $(jq -r .entity <<<"$chosen") is all of $file${description:+$'\n'  ${description//$'\n'/$'\n'  }}" >&2
+    describe "$file" "$format" "[]" "$description"
     edit "$file" --input-type "$format" --output-type "$format"
     ;;
   esac
@@ -387,7 +378,7 @@ case ${1:-} in
 "" | --all) list "$@" ;;
 */*) edit "$@" ;;
 *)
-  [[ $# -le 2 ]] || die "usage: just secret <name> [<host> | <user>@<host>]"
+  [[ $# -le 2 ]] || die "usage: just secret <name> [<host> | <user>@<host>]."
   by_name "$@"
   ;;
 esac

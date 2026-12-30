@@ -33,7 +33,10 @@ in {
     # per service. An entity with a `defaultSopsFile` keeps all secrets there
     # instead, each under its own name.
     mkSecretOption = {
+      # What the secret is. `just secret` shows it next to the key to fill in.
       description,
+      # Added to the setting's own description only.
+      note ? "",
       # The entity's `security.sops` settings.
       sops,
       file,
@@ -80,10 +83,17 @@ in {
                 Null leaves sops-nix's default format.
               '';
             };
+
+            description = mkOption {
+              type = types.str;
+              default = lib.trim description;
+              internal = true;
+              description = "What the secret is, for `sops.secrets.<name>.description`.";
+            };
           };
         };
         default = {};
-        inherit description;
+        description = lib.trim "${lib.trim description} ${note}";
       };
 
     toSopsSecret = secret:
@@ -93,6 +103,7 @@ in {
           sopsFile
           key
           format
+          description
           ;
       }
       |> lib.filterAttrs (_: value: value != null);
@@ -114,8 +125,8 @@ in {
         // lib.optionalAttrs (includesAspect {inherit host;} den.aspects.security.sops) {
           ${setting} = mkSecretOption ({
               sops = host.settings.security.sops;
-              inherit (secret) file;
-              description = "${secret.description} Unused when `${setting}File` is set.";
+              inherit (secret) file description;
+              note = "Unused when `${setting}File` is set.";
             }
             // lib.intersectAttrs {
               key = null;

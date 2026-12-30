@@ -80,6 +80,7 @@
           declared.example-token = {
             sopsFile = "/secrets/example.yaml";
             key = "token";
+            description = "Token.";
             owner = "example";
             restartUnits = ["example.service"];
           };
@@ -130,6 +131,7 @@
           .example-token;
         expected = {
           sopsFile = "/all.yaml";
+          description = "Token.";
           owner = "example";
           restartUnits = ["example.service"];
         };

@@ -163,7 +163,9 @@ The file is encrypted on save and `git add`ed, since Nix can't see untracked fil
 The same command edits an existing secret.
 
 Once something [declares the secret](#consuming-the-secret-in-nix), its name is enough, and a
-new file opens with the keys it needs, ready to fill in:
+new file opens with the keys it needs, ready to fill in. A comment above each key says
+what it is, from the secret's `description`, in existing files too. It is saved, encrypted like the
+rest, once you change something:
 
 ```sh
 just secret                               # list yours, starting with those to create
@@ -250,7 +252,7 @@ To write such an aspect, see [Adding a secret](#adding-a-secret-which-way).
 | A **host service** | `hostSecrets.<setting>` on its aspect ([1](#1-a-host-service)) | `just secret assets/hosts/<hostname>/secrets/<file>` |
 | A **user service or shell**, as an environment variable | one `userSecretEnv` line ([2](#2-an-environment-variable-for-a-user)) | `just secret assets/users/<username>/secrets/<secret>.yaml` |
 | A **user program** reading a file | a `<secret>File` setting and a sops reference ([3](#3-a-file-for-a-user-program)) | the same |
-| **One host or user only**, nothing reusable | plain `sops.secrets.<name>` in their own aspect | as for its scope |
+| **One host or user only**, nothing reusable | plain `sops.secrets.<name>` in their own aspect, with a `description` | as for its scope |
 
 You can write the Nix part first: evaluation then prints the exact `just secret`
 command.

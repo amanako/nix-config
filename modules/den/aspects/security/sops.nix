@@ -17,6 +17,20 @@
     |> lib.attrValues
     |> lib.concatMap lib.attrValues
     |> amanako.lib.sopsRecipients;
+
+  # Added to sops-nix's own options for a secret.
+  describedSecrets = {
+    options.sops.secrets = mkOption {
+      type = types.attrsOf (types.submodule {
+        options.description = mkOption {
+          type = types.str;
+          default = "";
+          example = "Password of Grafana's admin user.";
+          description = "What the secret is. `just secret` shows it when creating the secret.";
+        };
+      });
+    };
+  };
 in {
   flake-file.inputs.sops-nix.url = "github:Mic92/sops-nix";
 
@@ -185,6 +199,7 @@ in {
     in {
       imports = [
         inputs.sops-nix.nixosModules.sops
+        describedSecrets
       ];
 
       assertions = amanako.lib.sopsAssertions {
@@ -241,7 +256,10 @@ in {
           && !host.settings.core.impermanence.mountHomeDir)
         host.settings.core.impermanence.persistenceDir;
     in {
-      imports = [inputs.sops-nix.homeManagerModules.sops];
+      imports = [
+        inputs.sops-nix.homeManagerModules.sops
+        describedSecrets
+      ];
 
       assertions = amanako.lib.sopsAssertions {
         recipients = recipients.user user.userName;

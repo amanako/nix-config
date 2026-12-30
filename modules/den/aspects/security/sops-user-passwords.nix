@@ -41,6 +41,7 @@
             neededForUsers = true;
             key = name;
             sopsFile = file;
+            description = "Login password of `${name}`, hashed with `mkpasswd`.";
           })
         |> lib.listToAttrs;
 

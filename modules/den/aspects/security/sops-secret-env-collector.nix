@@ -39,10 +39,11 @@
       sops = {
         secrets =
           variables
-          |> lib.mapAttrs' (_: variable:
+          |> lib.mapAttrs' (name: variable:
             lib.nameValuePair variable.secret (amanako.lib.toSopsSecret {
               inherit (variable) key;
               format = null;
+              description = "Value of the environment variable `${name}`.";
               sopsFile =
                 if variable.sopsFile != null
                 then variable.sopsFile

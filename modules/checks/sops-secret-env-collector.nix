@@ -70,12 +70,15 @@
 
       testSecretFileDefaultsToItsName = {
         expr = (collect [{TOKEN = variable {};}]).sops.secrets;
-        expected.token.sopsFile = "/secrets/token.yaml";
+        expected.token = {
+          sopsFile = "/secrets/token.yaml";
+          description = "Value of the environment variable `TOKEN`.";
+        };
       };
 
       testDefaultSopsFileWins = {
-        expr = (collectWith "/all.yaml" [{TOKEN = variable {};}]).sops.secrets;
-        expected.token.sopsFile = "/all.yaml";
+        expr = (collectWith "/all.yaml" [{TOKEN = variable {};}]).sops.secrets.token.sopsFile;
+        expected = "/all.yaml";
       };
 
       testServiceGetsOnlyItsOwnVariables = {

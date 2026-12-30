@@ -63,8 +63,9 @@ in {
           key = "key";
           description = ''
             Sync key for the server, derived from the password.
-            `just anki-sync-secret` writes both. Unused when `syncKeyFile` is set.
+            `just anki-sync-secret` writes both.
           '';
+          note = "Unused when `syncKeyFile` is set.";
         };
       };
 

@@ -55,6 +55,16 @@
     reports = text: messages: lib.length messages == 1 && lib.hasInfix text (lib.head messages);
   in {
     checks.sops-assertions = mkEvalTests "sops-assertions" {
+      testCommentsAreNotKeys = {
+        expr = amanako.lib.sopsYamlKeys (builtins.toFile "commented.yaml" ''
+          #ENC[AES256_GCM,data:abc,iv:def,tag:ghi,type:comment]
+          token: ENC[data]
+          sops:
+            age: []
+        '');
+        expected = ["token"];
+      };
+
       testCorrectSecret = {
         expr = failuresOf {} {};
         expected = [];
