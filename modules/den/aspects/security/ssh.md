@@ -19,7 +19,7 @@ Password authentication is **hardened off** (`PasswordAuthentication = false`,
 `KbdInteractiveAuthentication = false`), and `hm` enables `programs.ssh`
 (`enableDefaultConfig = false`) plus `services.ssh-agent`.
 
-Users including `den.aspects.security.ssh.peers` get SSH aliases for the other
+Users including `den.aspects.security.ssh.with-peers` get SSH aliases for the other
 hosts in the flake: `<host>-<name>` for each of a host's
 `settings.security.ssh.addresses` (e.g. `{vpn = "192.0.2.10";}`), `<host>-lan` from
 `core.hardware.static-ipv4` and `<host>-usb` from a USB tether. A service with an SSH

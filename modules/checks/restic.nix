@@ -85,13 +85,13 @@
     failures = result: result.assertions |> lib.filter (assertion: !assertion.assertion) |> lib.length;
 
     snapshots =
-      (import ../den/aspects/sys/restic/btrfs-snapshot.nix {inherit amanako den lib;})
+      (import ../den/aspects/sys/restic/client-with-btrfs-snapshots.nix {inherit amanako den lib;})
       .den
       .aspects
       .sys
       .restic
       .client
-      .btrfs-snapshot
+      .with-btrfs-snapshots
       .nixos;
 
     # `/persist` is of type `fsType`, below a root of another one.
@@ -122,7 +122,7 @@
       id_hash = "test";
       __pathSetByScope.test =
         lib.optionalAttrs impermanence {"core/impermanence" = true;}
-        // lib.optionalAttrs snapshot {"sys/restic/client/btrfs-snapshot" = true;};
+        // lib.optionalAttrs snapshot {"sys/restic/client/with-btrfs-snapshots" = true;};
       users.ana.userName = "ana";
       settings = {
         core = lib.optionalAttrs impermanence {
@@ -135,7 +135,7 @@
           inherit server serverPasswordHash;
           interval = 20;
           repositoryPasswordFile = null;
-          btrfs-snapshot.subvolumes = ["/persist"] ++ lib.optional mountHomeDir "/home";
+          with-btrfs-snapshots.subvolumes = ["/persist"] ++ lib.optional mountHomeDir "/home";
         };
       };
     };

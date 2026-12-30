@@ -9,7 +9,7 @@
     types
     ;
 in {
-  nixvim.plugins.masm.debugger = {
+  nixvim.plugins.masm.with-debugger = {
     description = ''
       `asmdbg` and `:MasmDebug`, which build a MASM file for Linux and step through it in gdb or Seer.
     '';
@@ -19,7 +19,7 @@ in {
     persistUser = {user, ...}: {
       directories =
         lib.optional
-        (user.settings.nixvim.plugins.masm.debugger.interface == "seer")
+        (user.settings.nixvim.plugins.masm.with-debugger.interface == "seer")
         ".config/seergdb";
     };
 
@@ -55,7 +55,7 @@ in {
       ...
     }: let
       cfg = user.settings.nixvim.plugins.masm;
-      inherit (cfg.debugger) breakpoints entryPoint interface;
+      inherit (cfg.with-debugger) breakpoints entryPoint interface;
 
       includeFlags = cfg.includePaths |> map (path: "-I${path}") |> lib.escapeShellArgs;
       breakpointNames = lib.escapeShellArgs ([entryPoint] ++ breakpoints);

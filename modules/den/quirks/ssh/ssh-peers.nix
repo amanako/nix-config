@@ -12,10 +12,10 @@ in {
     description = ''
       Addresses at which a host's SSH servers are reachable. Aspects that know
       an address (a static LAN address, a tether link) contribute one record
-      each; `security.ssh.peers` collects them from every host and turns them
+      each; `security.ssh.with-peers` collects them from every host and turns them
       into client-side `Host` entries. They log in as the source host's
       `security.ssh.loginUser`, unless the record names a user, as services
-      with an SSH server of their own do (`sys.forgejo.ssh`).
+      with an SSH server of their own do (`sys.forgejo.with-ssh`).
     '';
 
     type = types.submodule {

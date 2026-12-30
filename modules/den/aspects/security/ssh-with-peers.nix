@@ -4,10 +4,10 @@
   lib,
   ...
 }: {
-  den.aspects.security.ssh.peers = {
+  den.aspects.security.ssh.with-peers = {
     description = ''
       SSH client aliases for every other host in the fleet with an SSH server
-      (`security.ssh`, or one of a service like `sys.forgejo.ssh`), from the
+      (`security.ssh`, or one of a service like `sys.forgejo.with-ssh`), from the
       `sshPeers` records each host's aspects contribute.
     '';
 
@@ -50,14 +50,14 @@
         |> repeated
         |> lib.mapAttrsToList (alias: group: {
           assertion = false;
-          message = "security.ssh.peers: the alias `${alias}` is published more than once (${describe group}). Each alias must name one address.";
+          message = "security.ssh.with-peers: the alias `${alias}` is published more than once (${describe group}). Each alias must name one address.";
         });
 
       warnings =
         peers
         |> lib.groupBy (p: "${p.host} ${p.address} ${toString p.port}")
         |> repeated
-        |> lib.mapAttrsToList (_: group: "security.ssh.peers: ${(lib.head group).host} publishes ${(lib.head group).address} under several aliases (${group |> map (p: p.alias) |> lib.concatStringsSep ", "}).");
+        |> lib.mapAttrsToList (_: group: "security.ssh.with-peers: ${(lib.head group).host} publishes ${(lib.head group).address} under several aliases (${group |> map (p: p.alias) |> lib.concatStringsSep ", "}).");
 
       programs.ssh.settings =
         peers

@@ -11,6 +11,7 @@ Outline some decisions and choices made during development for anyone willing to
   * [Sharing values between hosts](#sharing-values-between-hosts)
   * [Scope-paired quirks and the conflicts pattern](#scope-paired-quirks-and-the-conflicts-pattern)
   * [Static aspects](#static-aspects)
+  * [Naming subaspects](#naming-subaspects)
   * [Settings namespace](#settings-namespace)
   * [A service owns its listener](#a-service-owns-its-listener)
   * [Documentation](#documentation)
@@ -138,6 +139,24 @@ entity in a file-level `let`, like `prefersZen` in `zen-browser.entry`.
 Including something only for some hosts or users is a different matter: keep the
 aspect static and wrap the entry of `includes` in `den.lib.policy.when`, as
 `dev.shells` does for its fallback shell.
+
+### Naming subaspects
+
+A subaspect includes its parent, so its name should tell someone reading only
+that line of `includes` what they get. To pick one, finish the sentence
+"`<child>` is one of `<parent>`'s ...":
+
+- **There is a natural word, and more could join:** use a plain name.
+  `vscodium.cpp` is one of its languages, `flatpaks.sober` one of its apps,
+  `fcitx5.mozc` one of its input methods.
+- **Only "extras", "features" or "options" fits:** use `with-<extra>`, as in
+  `limine.with-secure-boot` or `masm.with-debugger`. `masm.debugger` would read as
+  only a debugger.
+- **It is never useful without the parent, and always there with it:** it isn't a
+  choice. Merge it into the parent, or mark it `partOf`.
+
+When in doubt, use `with-`: at worst it is wordy, while a plain name can hide the
+parent. Names with a convention of their own keep it, such as `*-sops`.
 
 ### Settings namespace
 

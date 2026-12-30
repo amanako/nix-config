@@ -517,6 +517,10 @@ is generated this way from public keys, so never edit it by hand.
 own parent: including one twice, or in a circle, is fine. For the extras of another
 aspect, ask whether it is included instead (`docs/integrations.md`).
 
+**Name of a subaspect:** a plain name for one of a kind (`vscodium.cpp`), `with-<extra>`
+for a one-off addition to its parent (`limine.with-secure-boot`). See "Naming
+subaspects" in `docs/design.md`.
+
 **New aspect:** create `modules/den/aspects/<group>/<name>.nix` (or a subfolder
 with `default.nix`) setting `den.aspects.<group>.<name> = { includes, nixos?, hm?,
 hostSettings?/userSettings?, quirks..., description? }`. Then add it to the
@@ -663,7 +667,7 @@ Subaspects are reachable by appending `.`, e.g.
   side only, and assert when the records are ambiguous (zero, several, or a
   repeated key) instead of taking the first. See `usbTethers`
   (`core.hardware.raspberry-pi.usb-gadget-ether-device` → `-host`) and `sshPeers`
-  (`security.ssh.peers`). Never write `den.hosts.<system>.<name>`: it breaks
+  (`security.ssh.with-peers`). Never write `den.hosts.<system>.<name>`: it breaks
   for every other fleet and hides the dependency.
 - **Quirk data is always a *list* of per-aspect contributions**
   Den's pipe assembly passes quirk data to collectors as a flat list

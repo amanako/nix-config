@@ -47,12 +47,12 @@
       den.aspects.dev.tools.git
 
       den.aspects.ui.launchers.vicinae
-      den.aspects.ui.launchers.vicinae.extensions
+      den.aspects.ui.launchers.vicinae.with-extensions
       den.aspects.utilities.pdf-viewers.zathura
       den.aspects.ui.bars.waybar
       den.aspects.ui.notifications.dunst
 
-      den.aspects.security.ssh.peers
+      den.aspects.security.ssh.with-peers
       den.aspects.security.gpg
       den.aspects.security.sops
 
@@ -62,7 +62,7 @@
       den.aspects.extra.nix-utils.nix-index-database
       den.aspects.extra.gaming.optimizations
       den.aspects.extra.gaming.steam
-      den.aspects.extra.gaming.lutris.gamescope
+      den.aspects.extra.gaming.lutris.with-gamescope
       den.aspects.extra.gaming.unstable-packages
       den.aspects.dev.terminal.vix
 
@@ -96,7 +96,7 @@
       nixvim.plugins.blink-cmp
       nixvim.plugins.lsp-lines
       nixvim.plugins.masm
-      nixvim.plugins.masm.debugger
+      nixvim.plugins.masm.with-debugger
       nixvim.plugins.lsp
       nixvim.plugins.noice
       nixvim.plugins.trouble
@@ -164,7 +164,7 @@
           user = "git";
           identityFile = "~/keys/ssh/git_ed25519";
         };
-        # The rest comes from `sys.forgejo.ssh.alias`.
+        # The rest comes from `sys.forgejo.with-ssh.alias`.
         forgejo.identityFile = "~/keys/ssh/git_ed25519";
       };
     };

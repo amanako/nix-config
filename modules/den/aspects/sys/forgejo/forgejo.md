@@ -49,10 +49,10 @@ the website:
 
 - `den.aspects.sys.tailscale-exposure.forgejo-ssh` offers it on the tailnet, on port 2222. Set
   `settings.security.tailscale.tailnet` too.
-- `den.aspects.sys.forgejo.ssh` alone, to reach it directly on a LAN or a public server:
+- `den.aspects.sys.forgejo.with-ssh` alone, to reach it directly on a LAN or a public server:
 
   ```nix
-  settings.sys.forgejo.ssh = {
+  settings.sys.forgejo.with-ssh = {
     listenAddress = "0.0.0.0"; # also opens the port in the firewall
     endpoint.domain = "ssh.example.com";
   };
@@ -65,8 +65,8 @@ for logging in to the host itself.
 
 | Setting | The port |
 |---|---|
-| `sys.forgejo.ssh.listenPort` | Forgejo opens on the host |
-| `sys.forgejo.ssh.endpoint.port` | people connect to; the same as `listenPort` unless you set it |
+| `sys.forgejo.with-ssh.listenPort` | Forgejo opens on the host |
+| `sys.forgejo.with-ssh.endpoint.port` | people connect to; the same as `listenPort` unless you set it |
 | `sys.tailscale-exposure.forgejo-ssh.outwardPort` | people connect to through the Tailscale exposure |
 
 The first two differ with **port forwarding**: a router (or a VPS) takes connections on one port and passes them to
@@ -85,10 +85,10 @@ To have Forgejo itself listen on 22, set `listenPort = 22` on a host that doesn'
 both want the same port, and the build fails.
 
 Add your public key on the website under **Settings → SSH / GPG keys**. Then clone with the address the
-website shows, or set an alias for users including `den.aspects.security.ssh.peers`:
+website shows, or set an alias for users including `den.aspects.security.ssh.with-peers`:
 
 ```nix
-settings.sys.forgejo.ssh.alias = "forgejo";
+settings.sys.forgejo.with-ssh.alias = "forgejo";
 ```
 
 ```bash

@@ -10,7 +10,7 @@
     types
     ;
 in {
-  den.aspects.sys.restic.client.btrfs-snapshot = {
+  den.aspects.sys.restic.client.with-btrfs-snapshots = {
     description = ''
       Back up from read-only btrfs snapshots, taken just before and deleted
       afterwards, so files don't change while they are read. Databases are saved
@@ -44,7 +44,7 @@ in {
       ...
     }: let
       inherit (host.settings.sys.restic) client;
-      inherit (client.btrfs-snapshot) subvolumes;
+      inherit (client.with-btrfs-snapshots) subvolumes;
 
       btrfs = lib.getExe' pkgs.btrfs-progs "btrfs";
       snapshotOf = subvolume: "${lib.removeSuffix "/" subvolume}/.backup";
@@ -74,14 +74,14 @@ in {
         {
           assertion = subvolumes != [];
           message = ''
-            sys.restic.client.btrfs-snapshot: ${host.name} doesn't use impermanence, so it isn't known what to snapshot.
-            Set `settings.sys.restic.client.btrfs-snapshot.subvolumes`, or include only `sys.restic.client`.
+            sys.restic.client.with-btrfs-snapshots: ${host.name} doesn't use impermanence, so it isn't known what to snapshot.
+            Set `settings.sys.restic.client.with-btrfs-snapshots.subvolumes`, or include only `sys.restic.client`.
           '';
         }
         {
           assertion = others == [];
           message = ''
-            sys.restic.client.btrfs-snapshot: only btrfs can be snapshotted, and on ${host.name} these aren't on it: ${lib.concatStringsSep ", " others}.
+            sys.restic.client.with-btrfs-snapshots: only btrfs can be snapshotted, and on ${host.name} these aren't on it: ${lib.concatStringsSep ", " others}.
             Remove them from `subvolumes`, or include only `sys.restic.client`.
           '';
         }

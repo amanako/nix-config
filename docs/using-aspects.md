@@ -55,7 +55,7 @@ would apply, you get a warning.
 ### Subaspects and namespaces
 
 - `den.aspects.<path>._` includes all direct subaspects of `<path>`, but not `<path>`.
-- An aspect includes what it can't work without, often its parent: `sys.forgejo.ssh` brings
+- An aspect includes what it can't work without, often its parent: `sys.forgejo.with-ssh` brings
   `sys.forgejo`. What it only works better with is left to you, see [integrations.md](integrations.md).
 - Collectors and other internal parts (`partOf`) come with the aspect they belong to. Including one
   alone fails the build and tells you what to include instead.

@@ -31,7 +31,7 @@ includes it instead.
 | `extra.gaming.steam` | `extra.gaming.optimizations` | SteamOS's platform optimizations. |
 | | `extra.bleeding-edge.chaotic` | Proton-CachyOS instead of Proton-GE. |
 | `dev.editors.helix` | `extra.bleeding-edge.chaotic` | Evil Helix, built from git. |
-| `security.ssh` | `security.ssh.peers` | An alias for every host of the fleet with an SSH server. |
+| `security.ssh` | `security.ssh.with-peers` | An alias for every host of the fleet with an SSH server. |
 
 ## For hosts
 
@@ -43,7 +43,7 @@ includes it instead.
 | `security.sops` | `core.impermanence` | Looks for its key in the persistent directory. |
 | Services with `hostSecrets` (`sys.grafana`, `sys.harmonia`, ...) | `security.sops` | Secrets come from this repository instead of a file you name. |
 | `sys.prometheus`, `.node-exporter` | `security.tailscale` | Metrics are fetched over the tailnet, with no port opened. |
-| `sys.restic.client.btrfs-snapshot` | `core.impermanence` | Snapshots the persistent directory by default. |
+| `sys.restic.client.with-btrfs-snapshots` | `core.impermanence` | Snapshots the persistent directory by default. |
 | `sys.harmonia` | `core.nix.fleet-caches` on other hosts | They use it as a binary cache. |
 
 Any aspect can also list what to keep (`persistHost`, `persistUser`), style (`stylixHMSettings`,

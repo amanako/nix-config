@@ -4,7 +4,7 @@
 |---|---|---|
 | `den.aspects.extra.gaming.steam` | user | Steam, GameMode (`enableRenice`), Gamescope, Protontricks, font closure, Proton-GE (or `proton-cachyos-bin_edge` with `chaotic`), and `.local/share/Steam` persistence. |
 | `den.aspects.extra.gaming.lutris` | user | Lutris (with `steamSupport = false`), GameMode + sandbox injection via `lutrisSandbox` quirk, and `.config/lutris` + `.local/share/lutris` persistence. |
-| `den.aspects.extra.gaming.lutris.gamescope` | user | Injects a FSR-configured `gamescope` wrapper into Lutris's FHS sandbox (includes `lutris`). |
+| `den.aspects.extra.gaming.lutris.with-gamescope` | user | Injects a FSR-configured `gamescope` wrapper into Lutris's FHS sandbox (includes `lutris`). |
 | `den.aspects.extra.gaming.optimizations` | user or host | Imports `nix-gaming` `platformOptimizations` + `pipewireLowLatency` and enables `rtkit`. |
 | `den.aspects.extra.gaming.unstable-packages` | user or host | Switches `gamescope` / `steam` to `gamescope_git` / `jovian-chaotic.steam` + `luxtorpeda-bin_edge` (includes `chaotic`). |
 
@@ -40,9 +40,9 @@ For upscaling, per-game Lutris settings and checking GameMode, see
 
 ## Caveats
 
-- **`capSysNice` is disabled when using `lutris.gamescope`.** Bubblewrap strips
+- **`capSysNice` is disabled when using `lutris.with-gamescope`.** Bubblewrap strips
   `CAP_SYS_NICE`, causing nested gamescope to abort if enabled, so
-  `lutris.gamescope` forces `programs.gamescope.capSysNice = false` over
+  `lutris.with-gamescope` forces `programs.gamescope.capSysNice = false` over
   `steam`'s `true`.
 - **Binary cache:** `extra.gaming.optimizations` adds `nix-gaming.cachix.org`
   and `extra.gaming.unstable-packages` pulls `chaotic` (`nyx-cache.chaotic.cx`).

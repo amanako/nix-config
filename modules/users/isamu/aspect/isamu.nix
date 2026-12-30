@@ -13,7 +13,7 @@
       zen-browser.search.wikis
 
       den.aspects.ui.launchers.vicinae
-      den.aspects.ui.launchers.vicinae.extensions
+      den.aspects.ui.launchers.vicinae.with-extensions
       den.aspects.ui.notifications.dunst
       den.aspects.isamu.fcitx5
       den.aspects.utilities.mpv
@@ -30,7 +30,7 @@
 
       den.aspects.extra.nix-utils.nix-index-database
       den.aspects.extra.bleeding-edge.chaotic
-      den.aspects.extra.gaming.lutris.gamescope
+      den.aspects.extra.gaming.lutris.with-gamescope
       den.aspects.extra.gaming.steam
       den.aspects.extra.gaming.optimizations
 
@@ -62,7 +62,7 @@
       nixvim.plugins.blink-cmp
       nixvim.plugins.lsp-lines
       nixvim.plugins.masm
-      nixvim.plugins.masm.debugger
+      nixvim.plugins.masm.with-debugger
       nixvim.plugins.lsp
       nixvim.plugins.noice
       nixvim.plugins.trouble

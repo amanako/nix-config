@@ -148,11 +148,11 @@ in
     };
 
     "sys.restic.client" = resticServer;
-    "sys.restic.client.btrfs-snapshot" = {
+    "sys.restic.client.with-btrfs-snapshots" = {
       host = [den.aspects.core.disks.root-btrfs];
       hostSettings = {
         core.disks.disko.devicePath = "/dev/probe";
-        sys.restic.client.btrfs-snapshot.subvolumes = ["/"];
+        sys.restic.client.with-btrfs-snapshots.subvolumes = ["/"];
       };
     };
     # Sent to users by the client on their host.

@@ -80,10 +80,10 @@
 
     # Reached directly, without any exposure.
     forgejo-ssh-direct = {
-      host = [den.aspects.sys.forgejo.ssh];
+      host = [den.aspects.sys.forgejo.with-ssh];
       hostSettings.sys.forgejo = {
         user = "git";
-        ssh = {
+        with-ssh = {
           listenAddress = "0.0.0.0";
           # Free here, as the probe has no `security.ssh`.
           listenPort = 22;
@@ -163,7 +163,7 @@
       };
       user = [
         den.aspects.extra.gaming.steam
-        den.aspects.security.ssh.peers
+        den.aspects.security.ssh.with-peers
         den.aspects.ui.bars.waybar
       ];
       userSettings.ui.bars.waybar.location = "London, UK";

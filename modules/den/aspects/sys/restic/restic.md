@@ -7,7 +7,7 @@ changed, and keep older versions. [recovery.md](../../../../../docs/recovery.md)
 |---|---|
 | `sys.restic.server` | Keeps the backups of the hosts choosing it. They can add, but not change or delete. |
 | `sys.restic.client` | Backs the host up to a server. |
-| `sys.restic.client.btrfs-snapshot` | The same, from a btrfs snapshot, so files don't change while they are read. |
+| `sys.restic.client.with-btrfs-snapshots` | The same, from a btrfs snapshot, so files don't change while they are read. |
 
 A host can have both roles: two hosts can keep each other's backups. It can't be its own server, as a backup on the
 same machine is lost together with the original.
@@ -60,7 +60,7 @@ With one password for both, the server would receive the one that opens the back
    `den.aspects.sys.tailscale-exposure.restic-server`, or in any other way, setting
    `settings.sys.restic.server.endpoint` to its URL.
 2. On the host to back up, set `settings.sys.restic.client.server` to the first host's name and include:
-   - `den.aspects.sys.restic.client.btrfs-snapshot` if its data is on btrfs. Without impermanence, also set its
+   - `den.aspects.sys.restic.client.with-btrfs-snapshots` if its data is on btrfs. Without impermanence, also set its
      `subvolumes`.
    - `den.aspects.sys.restic.client` otherwise. Files are then read while in use, so a database may be saved
      half-written.
@@ -180,7 +180,7 @@ Files are in the backup under the path they were read from, which isn't always w
 |---|---|---|
 | Without impermanence and snapshots | `latest` | `/` |
 | With impermanence, without snapshots | `latest` | `/` |
-| With `btrfs-snapshot` | `latest:<subvolume>/.backup` | `<subvolume>` |
+| With `with-btrfs-snapshots` | `latest:<subvolume>/.backup` | `<subvolume>` |
 
 `<subvolume>` is the one holding the file: `<persistenceDir>` with impermanence, `/home` for home directories with
 `mountHomeDir`, or one from the `subvolumes` setting. For the data of a service:

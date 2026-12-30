@@ -6,7 +6,7 @@
     inputs.vicinae.follows = "vicinae";
   };
 
-  den.aspects.ui.launchers.vicinae.extensions = {
+  den.aspects.ui.launchers.vicinae.with-extensions = {
     includes = [den.aspects.ui.launchers.vicinae];
 
     hm = {inputs', ...}: {

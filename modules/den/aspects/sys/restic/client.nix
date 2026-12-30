@@ -114,7 +114,7 @@ in {
     }: let
       cfg = host.settings.sys.restic.client;
       source = amanako.lib.backupSource host;
-      fromSnapshots = amanako.lib.includesAspect {inherit host;} den.aspects.sys.restic.client.btrfs-snapshot;
+      fromSnapshots = amanako.lib.includesAspect {inherit host;} den.aspects.sys.restic.client.with-btrfs-snapshots;
 
       names = resticServers |> map (record: record.source.host.name) |> lib.unique |> lib.concatStringsSep ", ";
       urls =
@@ -230,7 +230,7 @@ in {
       warnings = lib.optional (!fromSnapshots && onBtrfs != []) ''
         sys.restic.client: ${host.name} backs up files while they are in use, which can save a database
         half-written, although it has btrfs (${lib.concatStringsSep ", " onBtrfs}). Include
-        `den.aspects.sys.restic.client.btrfs-snapshot` instead of `sys.restic.client`.
+        `den.aspects.sys.restic.client.with-btrfs-snapshots` instead of `sys.restic.client`.
       '';
 
       services.restic.backups.${cfg.server} = {

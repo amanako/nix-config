@@ -1,4 +1,4 @@
-# Tests for SSH aliases: the entries `security.ssh.peers` makes of `sshPeers`
+# Tests for SSH aliases: the entries `security.ssh.with-peers` makes of `sshPeers`
 # records, and which side publishes the record of Forgejo's SSH server.
 {
   lib,
@@ -10,21 +10,21 @@
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
     peers =
-      (import ../den/aspects/security/ssh-peers.nix {inherit amanako den lib;})
+      (import ../den/aspects/security/ssh-with-peers.nix {inherit amanako den lib;})
       .den
       .aspects
       .security
       .ssh
-      .peers
+      .with-peers
       .hm;
 
     base =
-      (import ../den/aspects/sys/forgejo/ssh.nix {inherit amanako den lib;})
+      (import ../den/aspects/sys/forgejo/with-ssh.nix {inherit amanako den lib;})
       .den
       .aspects
       .sys
       .forgejo
-      .ssh;
+      .with-ssh;
 
     exposure =
       (import ../den/aspects/sys/tailscale-exposure/forgejo-ssh.nix {inherit amanako den lib;})
@@ -67,7 +67,7 @@
           sys = {
             forgejo = {
               user = "git";
-              inherit ssh;
+              with-ssh = ssh;
             };
             tailscale-exposure.forgejo-ssh.outwardPort = 2022;
           };

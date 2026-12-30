@@ -9,12 +9,12 @@ The base aspect `den.aspects.extra.gaming.lutris` enables GameMode and rebuilds
 `lutris` with gamemode's 64-bit and 32-bit client libraries inside the sandbox.
 It also persists `~/.config/lutris` so per-game settings survive a reboot.
 
-The opt-in subaspect `den.aspects.extra.gaming.lutris.gamescope` includes base and additionally:
+The opt-in subaspect `den.aspects.extra.gaming.lutris.with-gamescope` includes base and additionally:
 
 - enables `programs.gamescope` on the host;
 - places a `gamescope` wrapper inside the sandbox. It always selects FSR with
   the sharpness from
-  `settings.extra.gaming.lutris.gamescope.upscale.fsrSharpness`, plus any
+  `settings.extra.gaming.lutris.with-gamescope.upscale.fsrSharpness`, plus any
   configured `extraFlags`. It uses `gamescope_git` when the chaotic overlay is
   present, otherwise the regular `gamescope`;
 - keeps `programs.gamescope.capSysNice` off, because bubblewrap strips

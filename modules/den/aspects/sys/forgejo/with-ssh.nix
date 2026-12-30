@@ -10,7 +10,7 @@
     types
     ;
 in {
-  den.aspects.sys.forgejo.ssh = {
+  den.aspects.sys.forgejo.with-ssh = {
     description = ''
       Git over SSH for Forgejo, through its built-in SSH server. It has its own
       port, so the host's own SSH server isn't involved. Make it reachable with
@@ -39,7 +39,7 @@ in {
 
               port = mkOption {
                 type = types.port;
-                default = host.settings.sys.forgejo.ssh.listenPort;
+                default = host.settings.sys.forgejo.with-ssh.listenPort;
                 defaultText = "`listenPort`";
                 example = 22;
                 description = ''
@@ -63,7 +63,7 @@ in {
           default = null;
           example = "forgejo";
           description = ''
-            SSH alias for users including `security.ssh.peers`, so that
+            SSH alias for users including `security.ssh.with-peers`, so that
             `<alias>:<owner>/<repo>.git` works. Null creates none.
           '';
         };
@@ -73,7 +73,8 @@ in {
     # publish; SSH works either way. Without `endpoint`, the exposure publishes
     # the alias instead, with its own address.
     sshPeers = {host, ...}: let
-      inherit (host.settings.sys.forgejo) user ssh;
+      inherit (host.settings.sys.forgejo) user;
+      ssh = host.settings.sys.forgejo.with-ssh;
     in
       lib.optional (ssh.alias != null && ssh.endpoint != null) {
         inherit (ssh) alias;
@@ -84,8 +85,8 @@ in {
 
     ports = {host, ...}: [
       (amanako.lib.listenClaim {
-        listener = amanako.lib.listenerOf host.settings.sys.forgejo.ssh;
-        owner = "sys.forgejo.ssh";
+        listener = amanako.lib.listenerOf host.settings.sys.forgejo.with-ssh;
+        owner = "sys.forgejo.with-ssh";
         name = "Forgejo's SSH server";
       })
     ];
@@ -95,7 +96,7 @@ in {
       config,
       ...
     }: let
-      cfg = host.settings.sys.forgejo.ssh;
+      cfg = host.settings.sys.forgejo.with-ssh;
       listener = amanako.lib.listenerOf cfg;
     in {
       assertions = [
@@ -103,9 +104,9 @@ in {
           # An exposure sets SSH_DOMAIN too.
           assertion = cfg.alias == null || config.services.forgejo.settings.server ? SSH_DOMAIN;
           message = ''
-            sys.forgejo.ssh: the alias `${toString cfg.alias}` has no address to point to.
+            sys.forgejo.with-ssh: the alias `${toString cfg.alias}` has no address to point to.
             Include an exposure such as `den.aspects.sys.tailscale-exposure.forgejo-ssh`, or set
-            `settings.sys.forgejo.ssh.endpoint.domain` on ${host.name}.
+            `settings.sys.forgejo.with-ssh.endpoint.domain` on ${host.name}.
           '';
         }
       ];

@@ -8,7 +8,7 @@
 #   really is: in `persistenceDir` on hosts with impermanence, except `/home` when
 #   that is mounted by itself.
 # - `(amanako.lib.backupSource host).frozen path`: the same path inside the
-#   snapshot, on hosts including `sys.restic.client.btrfs-snapshot`.
+#   snapshot, on hosts including `sys.restic.client.with-btrfs-snapshots`.
 {
   config,
   den,
@@ -47,8 +47,8 @@ in {
       impermanence = host.settings.core.impermanence;
 
       subvolumes =
-        lib.optionals (includesAspect {inherit host;} den.aspects.sys.restic.client.btrfs-snapshot)
-        host.settings.sys.restic.client.btrfs-snapshot.subvolumes;
+        lib.optionals (includesAspect {inherit host;} den.aspects.sys.restic.client.with-btrfs-snapshots)
+        host.settings.sys.restic.client.with-btrfs-snapshots.subvolumes;
     in {
       inherit impermanent;
 
@@ -58,7 +58,7 @@ in {
         else "${toString impermanence.persistenceDir}${path}";
 
       # "Frozen" is the copy of a path that no longer changes: the one in the
-      # read-only snapshot `btrfs-snapshot` takes at `<subvolume>/.backup` just
+      # read-only snapshot `with-btrfs-snapshots` takes at `<subvolume>/.backup` just
       # before a backup. Paths outside its subvolumes have none, so they stay as
       # they are: with `/persist`, `/persist/var/lib/x` becomes
       # `/persist/.backup/var/lib/x`, and `/mnt/x` stays `/mnt/x`.

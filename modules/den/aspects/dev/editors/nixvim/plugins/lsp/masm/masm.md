@@ -4,7 +4,7 @@ Support for MASM (Microsoft Macro Assembler), split into two aspects:
 
 - `nixvim.plugins.masm`: highlighting, completions and hover docs (`asm-lsp`), and
   linting on save (UASM, a MASM-compatible assembler).
-- `nixvim.plugins.masm.debugger`: builds a program for Linux and steps through it in
+- `nixvim.plugins.masm.with-debugger`: builds a program for Linux and steps through it in
   gdb or Seer, a graphical frontend for gdb. Includes `nixvim.plugins.masm`.
 
 Include one of them in a user aspect.
@@ -18,7 +18,7 @@ settings.nixvim.plugins.masm = {
   architecture = "x86-64";
   fileExtensions = ["asm" "inc"];
   includePaths = ["/home/user/irvine"];
-  debugger = {
+  with-debugger = {
     interface = "seer";
     breakpoints = ["completed"];
   };
@@ -31,9 +31,9 @@ settings.nixvim.plugins.masm = {
 | `fileExtensions` | `["asm"]` | File extensions to open as MASM. |
 | `includePaths` | `[]` | Directories searched for `include` files, besides the one of the source file. |
 | `lintFlags` | `["-Zne" "-nomlib"]` | Additional UASM flags for linting. The default turns off UASM's own extensions and macros. |
-| `debugger.interface` | `"gdb"` | `"gdb"` (in the terminal) or `"seer"` (graphical). |
-| `debugger.entryPoint` | `"main"` | Procedure or label the program starts at. |
-| `debugger.breakpoints` | `[]` | Further procedures or labels to stop at. |
+| `with-debugger.interface` | `"gdb"` | `"gdb"` (in the terminal) or `"seer"` (graphical). |
+| `with-debugger.entryPoint` | `"main"` | Procedure or label the program starts at. |
+| `with-debugger.breakpoints` | `[]` | Further procedures or labels to stop at. |
 
 - Files with a `.model` directive are never treated as 64-bit, whatever `architecture` is.
 - `asmsyntax=<filetype>` in the first five lines of a file overrides its filetype, e.g.

@@ -58,7 +58,7 @@
         "~/nix-config"
       ];
 
-      nixvim.plugins.masm.debugger.interface = "seer";
+      nixvim.plugins.masm.with-debugger.interface = "seer";
     };
   };
 }

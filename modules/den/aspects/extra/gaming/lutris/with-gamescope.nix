@@ -9,7 +9,7 @@
     types
     ;
 in {
-  den.aspects.extra.gaming.lutris.gamescope = {
+  den.aspects.extra.gaming.lutris.with-gamescope = {
     description = ''
       Gamescope upscaling addition to lutris base aspect. Injects
       a gamescope wrapper with FSR defaults into the FHS sandbox.
@@ -54,7 +54,7 @@ in {
       pkgs,
       ...
     }: let
-      cfg = user.settings.extra.gaming.lutris.gamescope.upscale;
+      cfg = user.settings.extra.gaming.lutris.with-gamescope.upscale;
 
       gamescopeFlags =
         [

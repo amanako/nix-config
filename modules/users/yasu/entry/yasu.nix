@@ -61,7 +61,7 @@
         "~/Faks/Projects"
       ];
 
-      nixvim.plugins.masm.debugger.interface = "seer";
+      nixvim.plugins.masm.with-debugger.interface = "seer";
 
       dev = {
         tools = {
