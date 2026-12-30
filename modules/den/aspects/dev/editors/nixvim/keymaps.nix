@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.keymaps = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.keymaps = [
       {
         mode = "n";

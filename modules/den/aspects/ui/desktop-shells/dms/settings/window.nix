@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.settings.window = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       wallpaperFillMode = "Fill";
 

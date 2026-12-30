@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.toggleterm = {
+    includes = [nixvim.entry];
+
     hm = {user, ...}: let
       shell = user.settings.dev.shells.defaultShell;
     in {

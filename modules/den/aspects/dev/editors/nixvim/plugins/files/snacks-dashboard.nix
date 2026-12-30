@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  lib,
+  nixvim,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,6 +10,8 @@
     ;
 in {
   nixvim.plugins.snacks-dashboard = {
+    includes = [nixvim.entry];
+
     userSettings = {
       projectDirs = mkOption {
         type = types.addCheck (types.listOf types.str) (dirs: dirs != []);

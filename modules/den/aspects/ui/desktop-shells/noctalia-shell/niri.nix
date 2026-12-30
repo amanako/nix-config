@@ -2,10 +2,12 @@
 {
   den,
   lib,
+  noctalia-shell,
   ...
 }: {
   noctalia-shell.niri = {
     includes = [
+      noctalia-shell.entry
       den.aspects.ui.launchers.conflict-manager
     ];
     launcherProvider = "noctalia-shell";

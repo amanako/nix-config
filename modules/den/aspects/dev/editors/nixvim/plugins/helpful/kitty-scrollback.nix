@@ -1,5 +1,11 @@
-{den, ...}: {
+{
+  den,
+  nixvim,
+  ...
+}: {
   nixvim.plugins.kitty-scrollback = {
+    includes = [nixvim.entry];
+
     hm = {
       user,
       pkgs,

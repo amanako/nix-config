@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.systemMonitor = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.system.monitor = {
       enabled = true;
       cpu_poll_seconds = 2.0;

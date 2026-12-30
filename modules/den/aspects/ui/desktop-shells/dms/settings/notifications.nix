@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.notifications = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       notificationCompactMode = true;
       notificationOverlayEnabled = true;

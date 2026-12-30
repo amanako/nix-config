@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.sessionMenu = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.sessionMenu = {
       enableCountdown = true;
       countdownDuration = 10000;

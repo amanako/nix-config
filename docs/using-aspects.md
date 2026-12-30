@@ -55,11 +55,13 @@ would apply, you get a warning.
 ### Subaspects and namespaces
 
 - `den.aspects.<path>._` includes all direct subaspects of `<path>`, but not `<path>`.
-- A subaspect may or may not include its parent. Check its `includes`.
+- An aspect includes what it can't work without, often its parent: `sys.forgejo.ssh` brings
+  `sys.forgejo`. What it only works better with is left to you, see [integrations.md](integrations.md).
 - Collectors and other internal parts (`partOf`) come with the aspect they belong to. Including one
   alone fails the build and tells you what to include instead.
 - niri, nixvim, zen-browser, noctalia, noctalia-shell and dms are namespaces: they aren't under
-  `den.aspects`, but arguments of their own. `<name>.full` includes everything:
+  `den.aspects`, but arguments of their own. Any of their aspects brings `<name>.entry`, which
+  installs the program. `<name>.full`, where there is one, includes them all:
 
 ```nix
 {niri, ...}: {

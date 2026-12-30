@@ -1,4 +1,8 @@
-{lib, ...}: {
+{
+  den,
+  lib,
+  ...
+}: {
   den.aspects.core.disks.luks = {
     description = ''
       LUKS-encrypts the root partition, independent of its filesystem type
@@ -9,6 +13,8 @@
       sourced from a sops-nix secret. Opt-in: include alongside the partition
       aspect it should wrap, e.g. `den.aspects.core.disks.root-btrfs`.
     '';
+
+    includes = [den.aspects.core.disks.disko];
 
     hostSettings = {
       name = lib.mkOption {

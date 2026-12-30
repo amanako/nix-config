@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.mini-files = {
+    includes = [nixvim.entry];
+
     hm = {config, ...}: let
       helpers = config.lib.nixvim;
     in {

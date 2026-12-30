@@ -5,6 +5,7 @@
 }: {
   dms.bar = {
     includes = [
+      dms.entry
       dms.bar.widgets
       den.aspects.ui.bars.conflict-manager
     ];

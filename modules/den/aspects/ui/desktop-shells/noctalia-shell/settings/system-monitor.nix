@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.systemMonitor = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.systemMonitor = {
       cpuWarningThreshold = 80;
       cpuCriticalThreshold = 90;

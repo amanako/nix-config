@@ -12,6 +12,9 @@
       `raspberry-pi.disko-btrfs` for btrfs/impermanence.
     '';
 
+    # It imports the board's module, which declares options used here.
+    includes = [den.aspects.core.hardware.raspberry-pi.common];
+
     nixos = {host, ...}:
       lib.optionalAttrs (!amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.disko) {
         imports = [

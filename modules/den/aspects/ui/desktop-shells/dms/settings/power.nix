@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.settings.power = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       powerActionConfirm = true;
       powerActionHoldDuration = 0.5;

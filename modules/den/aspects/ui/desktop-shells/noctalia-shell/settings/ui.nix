@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.ui = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.ui = {
       fontDefaultScale = 1;
       fontFixedScale = 1;

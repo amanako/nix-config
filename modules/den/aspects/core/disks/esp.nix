@@ -1,6 +1,12 @@
-{lib, ...}: {
+{
+  den,
+  lib,
+  ...
+}: {
   den.aspects.core.disks.esp = {
     description = "FAT partition mounted at /boot: the EFI System Partition on UEFI machines, the firmware partition on a Raspberry Pi.";
+
+    includes = [den.aspects.core.disks.disko];
 
     hostSettings = {
       size = lib.mkOption {

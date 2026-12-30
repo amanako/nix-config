@@ -1,6 +1,7 @@
 {niri, ...}: {
   niri.binds = {
     includes = [
+      niri.entry
       niri.binds.keyboard-backlight
       niri.binds.system
     ];

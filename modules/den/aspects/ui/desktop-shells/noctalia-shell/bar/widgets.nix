@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.bar.widgets = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.bar.widgets = {
       left = [
         {

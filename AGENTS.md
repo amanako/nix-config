@@ -211,7 +211,10 @@ absent. Reading the **concrete effect** the aspect produces, e.g.
 Larger flake projects that provide many aspects (zen-browser, niri, noctalia,
 nixvim) are brought in as den **namespaces** via `inputs.den.namespace "name" false`
 (e.g. `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
-Namespaces expose a `.full` aggregator (`zen-browser.full`, `niri.full`,
+Each has an `.entry`, which imports the program's module and enables it. Every
+other aspect of the namespace includes it (`includes = [nixvim.entry];`), so that
+it works alone; `aspect-coverage` fails on one that doesn't. The `niri` aspect of
+a desktop shell includes only the shell's `entry`, not niri. Namespaces may expose a `.full` aggregator (`zen-browser.full`, `niri.full`,
 `noctalia.full`) and `._` (all direct subaspects). Include these via
 `includes` rather than listing every sub-aspect. Namespace aspects are also
 supported by the settings generator: their `userSettings`/`hostSettings` are
@@ -500,6 +503,10 @@ Only an aspect whose purpose is wiring a sops secret may include sops: name it
 **New generated file:** set `perSystem.files.file."<path>".text` and write it with
 `just files`; a flake check fails while the committed copy is stale. `.sops.yaml`
 is generated this way from public keys, so never edit it by hand.
+
+**What an aspect needs:** include every aspect it can't work without, even its
+own parent: including one twice, or in a circle, is fine. For the extras of another
+aspect, ask whether it is included instead (`docs/integrations.md`).
 
 **New aspect:** create `modules/den/aspects/<group>/<name>.nix` (or a subfolder
 with `default.nix`) setting `den.aspects.<group>.<name> = { includes, nixos?, hm?,

@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  lib,
+  niri,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,6 +10,8 @@
     ;
 in {
   niri.binds.keyboard-backlight = {
+    includes = [niri.entry];
+
     userSettings = {
       device = mkOption {
         type = types.nullOr lib.types.str;

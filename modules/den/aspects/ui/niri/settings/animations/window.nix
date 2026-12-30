@@ -1,5 +1,7 @@
-{
+{niri, ...}: {
   niri.animations.window = {
+    includes = [niri.entry];
+
     niriSettings.animations = {
       enable = true;
       window-open = {

@@ -1,5 +1,7 @@
-{
+{niri, ...}: {
   niri.windowRules = {
+    includes = [niri.entry];
+
     niriSettings.window-rules = [
       {
         geometry-corner-radius = {

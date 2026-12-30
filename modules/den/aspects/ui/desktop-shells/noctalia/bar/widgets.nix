@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.bar.widgets = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.widget = {
       network = {
         vpn_status = "both";

@@ -1,5 +1,7 @@
-{
+{niri, ...}: {
   niri.input = {
+    includes = [niri.entry];
+
     niriSettings.input = {
       keyboard.track-layout = "window";
 

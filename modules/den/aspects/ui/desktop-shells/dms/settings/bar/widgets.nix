@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.bar.widgets = {
+    includes = [dms.entry];
+
     hm = {
       lib,
       config,

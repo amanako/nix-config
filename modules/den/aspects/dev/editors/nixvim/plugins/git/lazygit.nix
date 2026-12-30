@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.lazygit = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.plugins.lazygit = {
       enable = true;
       settings = {

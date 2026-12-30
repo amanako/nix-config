@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.gitsigns = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.plugins.gitsigns = {
       enable = true;
       settings = {

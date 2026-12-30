@@ -1,5 +1,11 @@
-{lib, ...}: {
+{
+  dms,
+  lib,
+  ...
+}: {
   dms.settings = {
+    includes = [dms.entry];
+
     userSettings = {
       overrides = lib.mkOption {
         type = lib.types.attrs;

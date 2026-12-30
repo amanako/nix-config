@@ -1,5 +1,7 @@
-{
+{niri, ...}: {
   niri.layout = {
+    includes = [niri.entry];
+
     niriSettings = {
       lib,
       config,

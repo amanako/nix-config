@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.noice = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim = {
       keymaps = [
         {

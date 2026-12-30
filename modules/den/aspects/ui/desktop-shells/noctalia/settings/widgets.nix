@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.widget = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.widget = {
       battery = {
         display_mode = "graphic";

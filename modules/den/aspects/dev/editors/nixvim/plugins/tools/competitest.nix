@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.competitest = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.plugins.competitest = {
       enable = true;
       settings = {

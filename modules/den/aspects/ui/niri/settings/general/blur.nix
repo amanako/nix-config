@@ -1,5 +1,7 @@
-{
+{niri, ...}: {
   niri.blur = {
+    includes = [niri.entry];
+
     niriSettings = {
       window-rules = [
         {

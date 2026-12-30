@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -13,6 +17,8 @@ in {
       Runs on a systemd timer (weekly by default) and, unless disabled, shortly
       after every boot, so archived roots never grow unboundedly.
     '';
+
+    includes = [den.aspects.core.impermanence.btrfs];
 
     hostSettings = {host, ...}: let
       cfg = host.settings.core.impermanence.btrfs.prune-old-roots;

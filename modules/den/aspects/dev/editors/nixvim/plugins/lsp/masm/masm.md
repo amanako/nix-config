@@ -7,7 +7,7 @@ Support for MASM (Microsoft Macro Assembler), split into two aspects:
 - `nixvim.plugins.masm.debugger`: builds a program for Linux and steps through it in
   gdb or Seer, a graphical frontend for gdb. Includes `nixvim.plugins.masm`.
 
-Include one of them in a user aspect, next to `nixvim.entry`.
+Include one of them in a user aspect.
 
 ## Settings
 

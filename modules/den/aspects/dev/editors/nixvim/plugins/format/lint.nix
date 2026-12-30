@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.lint = {
+    includes = [nixvim.entry];
+
     hm = {pkgs, ...}: {
       programs.nixvim.plugins.lint = {
         enable = true;

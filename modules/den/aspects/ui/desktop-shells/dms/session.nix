@@ -1,5 +1,11 @@
-{lib, ...}: {
+{
+  dms,
+  lib,
+  ...
+}: {
   dms.session = {
+    includes = [dms.entry];
+
     userSettings = {
       additionalSettings = lib.mkOption {
         type = lib.types.attrs;

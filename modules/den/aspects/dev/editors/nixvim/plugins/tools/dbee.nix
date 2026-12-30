@@ -1,10 +1,16 @@
-{inputs, ...}: {
+{
+  inputs,
+  nixvim,
+  ...
+}: {
   flake-file.inputs.cmp-dbee = {
     url = "github:MattiasMTS/cmp-dbee";
     flake = false;
   };
 
   nixvim.plugins.dbee = {
+    includes = [nixvim.entry];
+
     hm = {pkgs, ...}: {
       programs.nixvim = {
         plugins = {

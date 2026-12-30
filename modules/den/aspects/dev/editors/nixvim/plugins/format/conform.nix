@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.conform = {
+    includes = [nixvim.entry];
+
     hm = {
       pkgs,
       lib,

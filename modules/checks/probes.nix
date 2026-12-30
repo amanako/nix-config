@@ -299,7 +299,7 @@
   # Identities (`group/name`) of the nodes in the aspect tree `aspects` that
   # match `predicate`. `provides` targets are not aspects.
   aspectsWhere = predicate: aspects: let
-    structuralKeys = ["_" "provides" "meta" "includes" "excludes" "description" "name" "classes" "admits" "policies" "policyEnforcement"];
+    structuralKeys = ["_" "provides" "meta" "includes" "excludes" "description" "name" "classes" "admits" "policyEnforcement"];
     isChild = node: key: value:
       builtins.isAttrs value
       && value ? meta
@@ -319,14 +319,13 @@
   contentKeys = lib.attrNames config.den.classes ++ lib.attrNames config.den.quirks ++ config.den.reservedKeys;
 
   # Every aspect with content of its own. Groups (e.g. `core`) have none.
-  allAspects =
-    removeAttrs config.den.aspects entityNames
-    // config.den.ful
-    |> aspectsWhere (node:
-      lib.any (key: node ? ${key}) contentKeys
-      || (node.includes or []) != []
-      # Content a user's aspect delivers to its host.
-      || (node.provides or {}) ? to-hosts);
+  allAspects = removeAttrs config.den.aspects entityNames // config.den.ful |> aspectsWhere hasContent;
+
+  hasContent = node:
+    lib.any (key: node ? ${key}) contentKeys
+    || (node.includes or []) != []
+    # Content a user's aspect delivers to its host.
+    || (node.provides or {}) ? to-hosts;
 
   # Aspects written as a function (`aspect = {user, ...}: {...}`). Their content
   # can't be read without calling them, so `allAspects` misses them.
@@ -346,6 +345,29 @@
     config.den.aspects
     // config.den.ful
     |> aspectsWhere (node: node ? partOf && lib.any (key: node ? ${key}) settingsKeys);
+
+  # Aspects of a namespace that don't include its `entry`, directly or through
+  # another aspect. `entry` brings the options they set, so without it they fail
+  # with "option does not exist" or do nothing.
+  withoutEntry = let
+    inherit (config.amanako.lib) aspectPath;
+
+    reaches = target: seen: node:
+      node.includes or []
+      |> lib.any (include: let
+        path = aspectPath include;
+      in
+        path
+        == target
+        || (path != null && !(lib.elem path seen) && reaches target (seen ++ [path]) include));
+  in
+    config.den.ful
+    |> lib.filterAttrs (_: namespace: namespace ? entry)
+    |> lib.mapAttrsToList (name: namespace:
+      # `full` includes everything, and parts (`partOf`) have their own rule.
+      {${name} = removeAttrs namespace ["entry" "full"];}
+      |> aspectsWhere (node: hasContent node && !(node ? partOf) && !(reaches "${name}/entry" [] node)))
+    |> lib.concatLists;
 
   realHosts = config.den.hosts |> lib.attrValues |> lib.concatMap lib.attrValues;
 in {
@@ -408,6 +430,12 @@ in {
           # include a part by name, so its path in `settings` is odd to them.
           testPartsHaveNoSettings = {
             expr = partsWithSettings;
+            expected = [];
+          };
+
+          # Add `includes = [<namespace>.entry];` to them.
+          testNamespaceAspectsIncludeEntry = {
+            expr = withoutEntry;
             expected = [];
           };
 

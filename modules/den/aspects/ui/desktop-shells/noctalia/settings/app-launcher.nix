@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.appLauncher = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.shell = {
       clipboard_auto_paste = "auto";
       clipboard_history_max_entries = 100;

@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.snacks-explorer = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim = {
       keymaps = [
         {

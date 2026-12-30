@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.desktop_widgets = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.desktop_widgets = {
       enabled = false;
       schema_version = 2;

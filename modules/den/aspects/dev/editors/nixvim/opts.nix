@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.opts = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.opts = {
       # Numbers
       number = true;

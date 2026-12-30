@@ -1,9 +1,11 @@
-{
+{zen-browser, ...}: {
   zen-browser.search.wikis = {
     description = ''
       Collection of search engines for reasearching of various technical/linux
       related stuff across extensive wikis for usage in zen browser.
     '';
+
+    includes = [zen-browser.entry];
 
     zenSearchEngines = let
       nixosWikiIcon = "/apps/stock_help.svg";

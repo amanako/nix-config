@@ -1,9 +1,15 @@
-{lib, ...}: {
+{
+  lib,
+  niri,
+  ...
+}: {
   niri.mirror = {
     description = ''
       Provide mirroring of niri's output to an external monitor of choice.
       Implemented as window-rule + keybind for auto-spawning/killing wl-mirror process.
     '';
+
+    includes = [niri.entry];
 
     userSettings = {
       sourceOutput = lib.mkOption {

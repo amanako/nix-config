@@ -90,6 +90,24 @@
     |> lib.groupBy (reader: reader.quirk)
     |> lib.mapAttrs (_: readers: readers |> map (reader: reader.kind) |> lib.unique |> lib.naturalSort);
 
+  # The path of an aspect value in `includes`, as in `__pathSetByScope`: den
+  # keeps it in `__aspectChain` for nested aspects (their `meta.name` is
+  # rewritten in a top-level aspect's `includes`), and names a top-level one
+  # `den.aspects.<name>`. Null for inline includes.
+  aspectPath = value: let
+    name = value.meta.name or "";
+  in
+    if !(builtins.isAttrs value)
+    then null
+    else if value ? __aspectChain
+    then lib.concatStringsSep "/" value.__aspectChain
+    else if lib.hasPrefix "den.aspects." name
+    then lib.removePrefix "den.aspects." name
+    # The top level of a namespace, e.g. `den.ful.niri.entry`.
+    else if lib.hasPrefix "den.ful." name
+    then lib.replaceStrings ["."] ["/"] (lib.removePrefix "den.ful." name)
+    else null;
+
   # Shared by all hosts, so the aspects are walked once.
   inferredQuirkKinds = inferQuirkKinds {
     inherit (config.amanako) entityKinds;
@@ -136,7 +154,7 @@ in {
     den.reservedKeys = ["entityKinds" "partOf"];
 
     amanako.lib = {
-      inherit inferQuirkKinds;
+      inherit aspectPath inferQuirkKinds;
 
       # `entities` are the entities to check, each with the aspects it includes
       # itself: `{name; kind; includes = ["core/nix/nh" ...]; receives; parent;}`.
@@ -210,24 +228,6 @@ in {
           then null
           else node;
 
-        # The path of an aspect value in `includes`, as in `__pathSetByScope`: den
-        # keeps it in `__aspectChain` for nested aspects (their `meta.name` is
-        # rewritten in a top-level aspect's `includes`), and names a top-level one
-        # `den.aspects.<name>`. Null for inline includes.
-        pathOf = value: let
-          name = value.meta.name or "";
-        in
-          if !(builtins.isAttrs value)
-          then null
-          else if value ? __aspectChain
-          then lib.concatStringsSep "/" value.__aspectChain
-          else if lib.hasPrefix "den.aspects." name
-          then lib.removePrefix "den.aspects." name
-          # The top level of a namespace, e.g. `den.ful.niri.entry`.
-          else if lib.hasPrefix "den.ful." name
-          then lib.replaceStrings ["."] ["/"] (lib.removePrefix "den.ful." name)
-          else null;
-
         includers = entity: path:
           entity.includes
           |> lib.filter (includer: let
@@ -236,7 +236,7 @@ in {
             includer
             != path
             && node != null
-            && lib.elem path (node.includes or [] |> map pathOf));
+            && lib.elem path (node.includes or [] |> map aspectPath));
 
         dotted = lib.replaceStrings ["/"] ["."];
 
@@ -289,7 +289,7 @@ in {
           }:
             node
             ? partOf
-            && !(lib.elem (pathOf node.partOf) (entity.includes ++ entity.parent.includes or [])))
+            && !(lib.elem (aspectPath node.partOf) (entity.includes ++ entity.parent.includes or [])))
           |> map ({
             entity,
             path,
@@ -300,7 +300,7 @@ in {
             parent = entity.parent.name or null;
             aspect = dotted path;
             through = includers entity path |> map dotted;
-            partOf = dotted (pathOf node.partOf);
+            partOf = dotted (aspectPath node.partOf);
           });
 
         misplaced =

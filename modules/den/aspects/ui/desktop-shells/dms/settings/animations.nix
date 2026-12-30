@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.settings.animations = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       syncComponentAnimationSpeeds = false;
 

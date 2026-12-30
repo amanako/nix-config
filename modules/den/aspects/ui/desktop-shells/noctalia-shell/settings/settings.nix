@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  lib,
+  noctalia-shell,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,6 +10,8 @@
     ;
 in {
   noctalia-shell.settings = {
+    includes = [noctalia-shell.entry];
+
     userSettings = {user, ...}: {
       overrides = mkOption {
         type = types.attrs;

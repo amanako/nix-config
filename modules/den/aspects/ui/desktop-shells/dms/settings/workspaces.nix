@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.workspaces = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       showWorkspaceIndex = true;
       showWorkspaceName = false;

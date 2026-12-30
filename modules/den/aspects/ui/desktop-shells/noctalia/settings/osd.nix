@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.osd = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.osd = {
       position = "top_right";
       position_vertical = "top_center";

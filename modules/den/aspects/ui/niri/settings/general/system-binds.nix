@@ -1,6 +1,7 @@
 {
   den,
   lib,
+  niri,
   ...
 }: {
   niri.binds.system = {
@@ -11,6 +12,7 @@
     '';
 
     includes = [
+      niri.entry
       den.aspects.ui.desktop-shells.metadata
     ];
 

@@ -1,6 +1,7 @@
 {
   den,
   lib,
+  nixvim,
   ...
 }: let
   inherit
@@ -12,7 +13,10 @@ in {
   nixvim.plugins.masm = {
     description = "MASM (Microsoft Macro Assembler) highlighting, completions, hover docs and linting.";
 
-    includes = [(den.batteries.unfree ["uasm"])];
+    includes = [
+      nixvim.entry
+      (den.batteries.unfree ["uasm"])
+    ];
 
     userSettings = {
       architecture = mkOption {

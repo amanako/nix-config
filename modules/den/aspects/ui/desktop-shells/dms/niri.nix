@@ -1,10 +1,12 @@
 {
   amanako,
   den,
+  dms,
   ...
 }: {
   dms.niri = {
     includes = [
+      dms.entry
       den.aspects.ui.launchers.conflict-manager
     ];
     launcherProvider = "dms";

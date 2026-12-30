@@ -1,5 +1,7 @@
-{
+{niri, ...}: {
   niri.animations.other = {
+    includes = [niri.entry];
+
     niriSettings.animations = {
       workspace-switch = {
         kind.spring = {

@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.lsp = {
+    includes = [nixvim.entry];
+
     hm = {
       programs.nixvim.plugins = {
         lspkind.enable = true;

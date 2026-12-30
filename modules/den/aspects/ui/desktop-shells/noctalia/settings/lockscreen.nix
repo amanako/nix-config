@@ -1,11 +1,15 @@
-{
+{noctalia, ...}: {
   noctalia.settings.lockscreen = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.lockscreen = {
       blurred_desktop = true;
     };
   };
 
   noctalia.settings.lockscreen_widgets = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.lockscreen_widgets = {
       enabled = true;
       schema_version = 2;

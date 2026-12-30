@@ -1,4 +1,4 @@
-{
+{den, ...}: {
   den.aspects.core.disks.root-ext4 = {
     description = ''
       Ext4 root partition, for hosts that keep their root across reboots.
@@ -6,6 +6,8 @@
       boot: it can't be used with `core.impermanence`, and btrfs-only disk
       aspects such as `core.disks.swap` have nothing to attach to.
     '';
+
+    includes = [den.aspects.core.disks.disko];
 
     diskoConfig.partitions.root = {
       size = "100%";

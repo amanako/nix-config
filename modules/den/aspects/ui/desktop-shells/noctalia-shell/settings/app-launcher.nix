@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.appLauncher = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.appLauncher = {
       enableClipboardHistory = true;
       autoPasteClipboard = true;

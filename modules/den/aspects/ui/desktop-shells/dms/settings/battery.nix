@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.settings.battery = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       acMonitorTimeout = 600;
       acLockTimeout = 600;

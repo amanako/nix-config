@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.treesitter = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.plugins.treesitter = {
       enable = true;
       nixGrammars = true;

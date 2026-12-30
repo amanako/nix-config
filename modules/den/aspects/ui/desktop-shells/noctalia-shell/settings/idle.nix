@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.idle = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.idle = {
       enabled = true;
       screenOffTimeout = 300;

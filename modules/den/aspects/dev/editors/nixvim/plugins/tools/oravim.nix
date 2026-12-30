@@ -1,6 +1,7 @@
 {
-  inputs,
   den,
+  inputs,
+  nixvim,
   ...
 }: {
   flake-file.inputs.oravim-nvim = {
@@ -10,6 +11,7 @@
 
   nixvim.plugins.oravim = {
     includes = [
+      nixvim.entry
       (den.batteries.unfree [
         "oracle-instantclient"
         "sqlcl"

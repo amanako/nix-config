@@ -1,8 +1,14 @@
-{inputs, ...}: {
+{
+  dms,
+  inputs,
+  ...
+}: {
   # Pinned: unmaintained here; probes (modules/checks/probes.nix) validate this revision.
   flake-file.inputs.nix-monitor.url = "github:antonjah/nix-monitor/ef3db9d5a525ddf41355e8c456b40d56480a6626";
 
   dms.plugins.nix-monitor = {
+    includes = [dms.entry];
+
     hm = {
       user,
       pkgs,

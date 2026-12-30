@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.extra-config = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.extraConfigLua = ''
       vim.o.winborder = "rounded"
 

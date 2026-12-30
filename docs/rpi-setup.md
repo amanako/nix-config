@@ -86,7 +86,7 @@ image.
 
 ### Partition layout
 
-The layout is assembled from all the included aspects in `den.aspects.core.disks.disko-collector`.
+The layout is assembled by `den.aspects.core.disks.disko` from all the included aspects.
 Include all the desired partitioning-related aspects for the device.
 
 ## Partition and install with disko (method 1: **Recommended**)

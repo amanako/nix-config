@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.general = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.general = {
       dimmerOpacity = 0.5;
       showScreenCorners = false;

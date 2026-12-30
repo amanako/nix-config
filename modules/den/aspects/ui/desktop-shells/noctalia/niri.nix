@@ -2,10 +2,12 @@
 {
   den,
   lib,
+  noctalia,
   ...
 }: {
   noctalia.niri = {
     includes = [
+      noctalia.entry
       den.aspects.ui.launchers.conflict-manager
     ];
     launcherProvider = "noctalia";

@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.nightLight = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.nightLight = {
       enabled = true;
       forced = false;

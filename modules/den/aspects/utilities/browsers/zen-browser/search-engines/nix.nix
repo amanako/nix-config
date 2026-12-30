@@ -1,8 +1,10 @@
-{
+{zen-browser, ...}: {
   zen-browser.search.nix = {
     description = ''
       Collection of search engines for nix or nixos related information on packages, options, functions and so on.
     '';
+
+    includes = [zen-browser.entry];
 
     zenSearchEngines = {
       "Nix Packages" = {

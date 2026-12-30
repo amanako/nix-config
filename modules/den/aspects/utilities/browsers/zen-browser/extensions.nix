@@ -1,7 +1,9 @@
-{
+{zen-browser, ...}: {
   flake-file.inputs.firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
 
   zen-browser.extensions = {
+    includes = [zen-browser.entry];
+
     zenProfileSettings = {inputs', ...}: {
       extensions = {
         force = true;

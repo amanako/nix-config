@@ -1,10 +1,12 @@
-{
+{zen-browser, ...}: {
   zen-browser.sync.account = {
     description = ''
       Sync browsing data, spaces and all open tabs with other devices through a Mozilla account.
       Include it explicitly, neither `zen-browser._` nor `zen-browser.full` contains it.
       Data types which should never be synced are turned off in `zen-browser.settings`.
     '';
+
+    includes = [zen-browser.entry];
 
     zenProfileSettings.settings = {
       "services.sync.engine.bookmarks" = true;

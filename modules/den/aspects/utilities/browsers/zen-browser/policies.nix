@@ -1,6 +1,8 @@
 # Reference: https://mozilla.github.io/policy-templates
-{
+{zen-browser, ...}: {
   zen-browser.policies = {
+    includes = [zen-browser.entry];
+
     hm.programs.zen-browser.policies = {
       DontCheckDefaultBrowser = true;
 

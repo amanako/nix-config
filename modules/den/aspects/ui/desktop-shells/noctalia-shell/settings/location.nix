@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.location = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.location = {
       weatherEnabled = true;
       weatherShowEffects = true;

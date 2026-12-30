@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.blink-cmp = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.plugins.blink-cmp = {
       enable = true;
       setupLspCapabilities = true;

@@ -1,5 +1,7 @@
-{
+{zen-browser, ...}: {
   zen-browser.settings = {
+    includes = [zen-browser.entry];
+
     # reference: about:config in zen
     # some of my findings for clean fuss-free experience
 

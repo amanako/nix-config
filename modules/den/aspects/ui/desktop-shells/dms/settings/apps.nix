@@ -1,5 +1,7 @@
-{
+{dms, ...}: {
   dms.settings.apps = {
+    includes = [dms.entry];
+
     hm.programs.dank-material-shell.settings = {
       dwlShowAllTags = false;
       focusedWindowCompactMode = false;

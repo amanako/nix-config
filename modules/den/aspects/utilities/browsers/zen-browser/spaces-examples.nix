@@ -1,4 +1,4 @@
-{
+{zen-browser, ...}: {
   zen-browser.spaces.examples = {
     description = ''
       Example aspect demonstrating usage of zen containers.
@@ -6,6 +6,8 @@
       builds all of them. Since they are commonly used with containers,
       it is recommended to take a look at `zen-browser.containers.example` aspect too.
     '';
+
+    includes = [zen-browser.entry];
 
     zenProfileSettings = {
       spacesForce = true;

@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.shell = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.shell = {
       niri_overview_type_to_launch_enabled = true;
       password_style = "random";

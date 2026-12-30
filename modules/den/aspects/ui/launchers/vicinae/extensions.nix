@@ -1,4 +1,4 @@
-{
+{den, ...}: {
   flake-file.inputs.vicinae-extensions = {
     url = "github:vicinaehq/extensions";
     # Same vicinae as ours. Its own copy brought a second numen and soulver-cpp,
@@ -7,6 +7,8 @@
   };
 
   den.aspects.ui.launchers.vicinae.extensions = {
+    includes = [den.aspects.ui.launchers.vicinae];
+
     hm = {inputs', ...}: {
       programs.vicinae.extensions = with inputs'.vicinae-extensions.packages; [
         nix

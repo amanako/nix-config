@@ -1,5 +1,7 @@
-{
+{noctalia-shell, ...}: {
   noctalia-shell.settings.controlCenter = {
+    includes = [noctalia-shell.entry];
+
     hm.programs.noctalia-shell.settings.controlCenter = {
       position = "top_center";
       shortcuts = {

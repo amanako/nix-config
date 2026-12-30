@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.calendar = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings = {
       calendar = {
         enabled = true;

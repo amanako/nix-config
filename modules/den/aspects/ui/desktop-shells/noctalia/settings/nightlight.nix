@@ -1,5 +1,7 @@
-{
+{noctalia, ...}: {
   noctalia.settings.nightlight = {
+    includes = [noctalia.entry];
+
     hm.programs.noctalia.settings.nightlight = {
       enabled = true;
       force = false;

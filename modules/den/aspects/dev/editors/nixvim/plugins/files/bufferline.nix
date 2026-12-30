@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.bufferline = {
+    includes = [nixvim.entry];
+
     hm.programs.nixvim.plugins.bufferline = {
       enable = true;
       settings.options = {

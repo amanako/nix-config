@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  lib,
+  niri,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -6,6 +10,8 @@
     ;
 in {
   niri.other = {
+    includes = [niri.entry];
+
     # Avoids rebuilding what depends on gtksourceview; the host half and the
     # reason are in `extra.stylix.base-settings`.
     stylixHMSettings.targets."gtksourceview".enable = false;

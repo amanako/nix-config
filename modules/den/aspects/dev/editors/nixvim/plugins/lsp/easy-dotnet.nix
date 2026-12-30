@@ -1,5 +1,7 @@
-{
+{nixvim, ...}: {
   nixvim.plugins.easy-dotnet = {
+    includes = [nixvim.entry];
+
     hm = {pkgs, ...}: {
       programs.nixvim = {
         # Fallback SDK for when Neovim is not launched from a project devshell.

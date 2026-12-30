@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  den,
+  lib,
+  ...
+}: let
   inherit
     (lib)
     mkOption
@@ -23,6 +27,8 @@ in {
       Base stylix theming defaults: the host's theme, fonts and icon pack, which
       its users follow, and a user's own monospace font and optional theme.
     '';
+
+    includes = [den.aspects.extra.stylix];
 
     hostSettings = {
       theme = mkOption {
