@@ -157,6 +157,24 @@
       };
     };
 
+    # Without the aspects they integrate with (docs/integrations.md), and with
+    # `security.ssh` only on the user.
+    without-integrations = {
+      # A static address, but no SSH server.
+      host = [den.aspects.core.hardware.static-ipv4];
+      hostSettings.core.hardware.static-ipv4 = {
+        interface = "eth0";
+        address = "192.0.2.10";
+        router = "192.0.2.1";
+      };
+      user = [
+        den.aspects.extra.gaming.steam
+        den.aspects.security.ssh.peers
+        den.aspects.ui.bars.waybar
+      ];
+      userSettings.ui.bars.waybar.location = "London, UK";
+    };
+
     neovim.user = [den.aspects.dev.editors.neovim];
 
     nixvim-plugins.user = [

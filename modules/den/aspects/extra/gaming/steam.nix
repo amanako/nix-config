@@ -26,6 +26,7 @@
       pkgs,
       lib,
       config,
+      options,
       ...
     }: {
       programs = {
@@ -40,29 +41,33 @@
           capSysNice = true;
         };
 
-        steam = {
-          enable = true;
-          protontricks.enable = true;
-          platformOptimizations.enable = true;
+        steam =
+          {
+            enable = true;
+            protontricks.enable = true;
 
-          fontPackages =
-            config.fonts.packages
-            |> builtins.filter lib.types.package.check;
+            fontPackages =
+              config.fonts.packages
+              |> builtins.filter lib.types.package.check;
 
-          extraPackages = with pkgs; [
-            gamescope
-            gamescope-wsi
-          ];
+            extraPackages = with pkgs; [
+              gamescope
+              gamescope-wsi
+            ];
 
-          extraCompatPackages = let
-            pkg =
-              if (user.hasAspect den.aspects.extra.bleeding-edge.chaotic)
-              then pkgs.proton-cachyos-bin_edge
-              else pkgs.proton-ge-bin;
-          in [
-            pkg
-          ];
-        };
+            extraCompatPackages = let
+              pkg =
+                if (user.hasAspect den.aspects.extra.bleeding-edge.chaotic)
+                then pkgs.proton-cachyos-bin_edge
+                else pkgs.proton-ge-bin;
+            in [
+              pkg
+            ];
+          }
+          # An option of nix-gaming, which `extra.gaming.optimizations` imports.
+          // lib.optionalAttrs (options.programs.steam ? platformOptimizations) {
+            platformOptimizations.enable = true;
+          };
       };
     };
   };

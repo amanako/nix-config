@@ -1,11 +1,13 @@
 {
+  amanako,
   den,
   lib,
   ...
 }: {
   den.aspects.security.ssh.peers = {
     description = ''
-      SSH client aliases for every other host in the fleet, from the
+      SSH client aliases for every other host in the fleet with an SSH server
+      (`security.ssh`, or one of a service like `sys.forgejo.ssh`), from the
       `sshPeers` records each host's aspects contribute.
     '';
 
@@ -22,6 +24,12 @@
       peers =
         sshPeers
         |> lib.filter (peer: peer.source.host.name != host.name)
+        # Aspects publish an address whether or not the host has a server. Only
+        # the records of services with their own name a user.
+        |> lib.filter (peer:
+          peer.value.user
+          != null
+          || amanako.lib.includesAspect {inherit (peer.source) host;} den.aspects.security.ssh)
         |> map (peer: {
           inherit (peer.value) alias address port;
           host = peer.source.host.name;

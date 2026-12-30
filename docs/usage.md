@@ -81,6 +81,7 @@ settings, override them and opt out.
 Cross-aspect guides in `docs/`:
 
 - [settings.md](settings.md) — how settings are generated, for aspect authors.
+- [integrations.md](integrations.md) — what aspects do when another one is there too.
 - [networking.md](networking.md) — claiming ports and when to open the firewall.
 - [first-logins.md](first-logins.md) — passwords and other first steps in each service.
 - [preferences.md](preferences.md) — `user.preferences` (`editor`, `term`, `browser`, `fileManager`, `monofont`, fallbacks).

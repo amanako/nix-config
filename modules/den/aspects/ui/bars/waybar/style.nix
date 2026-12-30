@@ -8,7 +8,7 @@
     }: let
       colors =
         lib.attrByPath ["lib" "stylix" "colors" "withHashtag"]
-        den.aspects.ui.bars.waybar.fallbackPalette
+        den.aspects.ui.bars.waybar.fallbackPalette.withHashtag
         config;
     in {
       programs.waybar.style = ''

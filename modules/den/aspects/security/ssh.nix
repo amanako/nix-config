@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -10,7 +11,13 @@
     ;
 in {
   den.aspects.security.ssh = {
-    description = "OpenSSH secure shell client and server configuration.";
+    description = ''
+      OpenSSH: the server for hosts, and the client with its agent for users.
+      Neither half needs the other: a user including it doesn't turn on the
+      host's server.
+    '';
+
+    entityKinds = ["host" "user"];
 
     hostSettings = {host, ...}: {
       addresses = mkOption {
@@ -62,12 +69,15 @@ in {
       };
     };
 
+    # Also called when only a user includes the aspect: no server to publish then.
     sshPeers = {host, ...}:
-      host.settings.security.ssh.addresses
-      |> lib.mapAttrsToList (suffix: address: {
-        alias = "${host.name}-${suffix}";
-        inherit address;
-      });
+      lib.optionals (amanako.lib.includesAspect {inherit host;} den.aspects.security.ssh) (
+        host.settings.security.ssh.addresses
+        |> lib.mapAttrsToList (suffix: address: {
+          alias = "${host.name}-${suffix}";
+          inherit address;
+        })
+      );
 
     # Claimed although its module opens the port, so that another service on
     # every address clashes with it instead of passing for the opened one.

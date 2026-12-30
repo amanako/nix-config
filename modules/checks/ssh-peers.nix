@@ -10,7 +10,7 @@
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
     peers =
-      (import ../den/aspects/security/ssh-peers.nix {inherit den lib;})
+      (import ../den/aspects/security/ssh-peers.nix {inherit amanako den lib;})
       .den
       .aspects
       .security
@@ -34,7 +34,7 @@
       .tailscale-exposure
       .forgejo-ssh;
 
-    record = value: {
+    recordFrom = included: value: {
       value =
         {
           user = null;
@@ -44,8 +44,12 @@
       source.host = {
         name = "box";
         settings.security.ssh.loginUser = "ana";
+        id_hash = "box";
+        __pathSetByScope.box = lib.genAttrs included (_: true);
       };
     };
+
+    record = recordFrom ["security/ssh"];
 
     evalPeers = records:
       peers {
@@ -121,6 +125,32 @@
           warnings = [];
           failures = 0;
         };
+      };
+
+      # `core.hardware.static-ipv4` publishes an address without a server too.
+      testHostWithoutServer = {
+        expr =
+          (peers {
+            host.name = "laptop";
+            sshPeers =
+              [
+                {
+                  alias = "box-lan";
+                  address = "192.0.2.1";
+                }
+                {
+                  alias = "forge";
+                  address = "192.0.2.1";
+                  user = "git";
+                }
+              ]
+              |> map (recordFrom []);
+          })
+          .programs
+          .ssh
+          .settings
+          |> lib.attrNames;
+        expected = ["forge"];
       };
 
       testRepeatedAliasFails = {
