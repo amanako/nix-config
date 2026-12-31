@@ -82,9 +82,10 @@ and called by `modules/den/schema/{user,host}/settings.nix`. The flow:
    sends. `modules/checks/settings-scope.nix`
    tests each case.
 5. The result is a single `mkOption` `settings` whose type is the generated
-   submodule. Options only exist for included aspects; removing an aspect from
-   `includes` drops its settings from the type automatically. Setting them
-   anyway fails with an error naming the missing aspect.
+   submodule. Options only exist for included aspects: removing an aspect from
+   `includes` drops its settings from the type automatically, and including a
+   subaspect that doesn't bring its parent adds none of the parent's. Setting
+   them anyway fails with an error naming the missing aspect.
 
 Two names would silently lose settings, so they fail with an error naming the
 aspect: a nested aspect called like a class or quirk (den reads it as content),

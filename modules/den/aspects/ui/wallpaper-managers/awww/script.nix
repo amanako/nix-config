@@ -1,4 +1,5 @@
 {
+  den,
   inputs,
   lib,
   ...
@@ -9,6 +10,9 @@
   };
 
   den.aspects.ui.wallpaper-managers.awww.script = {
+    # Its service, whose settings this reads.
+    includes = [den.aspects.ui.wallpaper-managers.awww];
+
     # Awww keeps cached actions so preserving directory should reduce load
     persistUser.directories = [".cache/awww"];
 

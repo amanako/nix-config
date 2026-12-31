@@ -1,5 +1,8 @@
-{
+{den, ...}: {
   den.aspects.core.hardware.amdgpu = {
+    # Declares `gpus`.
+    includes = [den.aspects.core.hardware];
+
     nixos = {
       host,
       pkgs,

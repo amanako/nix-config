@@ -59,11 +59,46 @@
           };
           included = ["group/used"];
         };
-        # A parent on the way to an included aspect keeps its own settings.
+        # Nor does a parent on the way to an included aspect have settings.
+        expected.group.used.size = "1G";
+      };
+
+      testParentIncludedToo = {
+        expr = valuesOf {
+          aspects.group = {
+            hostSettings.own = option "group is included";
+            used.hostSettings.size = option "1G";
+          };
+          included = ["group" "group/used"];
+        };
         expected.group = {
-          unused = "group isn't included";
+          own = "group is included";
           used.size = "1G";
         };
+      };
+
+      # Den names what the other side sends after the aspect sending it.
+      testSentByTheOtherSide = {
+        expr = valuesOf {
+          aspects.group = {
+            hostSettings.unused = option "group isn't included";
+            sent.hostSettings.x = option "x";
+          };
+          included = ["group/sent/to-hosts"];
+        };
+        expected.group.sent.x = "x";
+      };
+
+      testSettingOfAParentNotIncludedThrows = {
+        expr = throws (valuesOf {
+          aspects.group = {
+            hostSettings.unused = option "group isn't included";
+            used.hostSettings.size = option "1G";
+          };
+          included = ["group/used"];
+          values.group.unused = "set";
+        });
+        expected = true;
       };
 
       testNothingIncluded = {
@@ -157,7 +192,7 @@
             hostSettings.x = option "x";
             b.hostSettings.y = option "y";
           };
-          included = ["a/b"];
+          included = ["a" "a/b"];
           values.a = {
             x = "1";
             b.y = "2";

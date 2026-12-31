@@ -11,6 +11,8 @@
 in {
   den.aspects.core.hardware.nvidia = {
     includes = [
+      # Declares `gpus` and `deviceType`.
+      den.aspects.core.hardware
       (den.batteries.unfree [
         "nvidia-x11"
         "nvidia-settings"

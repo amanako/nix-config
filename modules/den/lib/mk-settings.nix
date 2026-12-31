@@ -198,10 +198,18 @@ in {
               )));
       };
 
-      includedSet = lib.genAttrs (included |> map (node: node.identity or "")) (_: true);
+      # What the other side sends (`<aspect>/to-hosts`) can have settings of its
+      # own, and uses those of `<aspect>`.
+      includedSet =
+        included
+        |> lib.concatMap (node: let
+          path = node.identity or "";
+        in [path (path |> lib.removeSuffix "/to-hosts" |> lib.removeSuffix "/to-users")])
+        |> (paths: lib.genAttrs paths (_: true));
 
-      # Keep only the aspects the entity includes and the branches leading to them,
-      # so that a setting of any other aspect is an unknown option.
+      # Keep only the aspects the entity includes, so that a setting of any other
+      # aspect is an unknown option. Those on the way to an included one only
+      # lead there, without settings of their own.
       prune = path: node: let
         children = childAspects path node;
         kept =
@@ -209,9 +217,12 @@ in {
           |> lib.filterAttrs (_: child: child._type or null != "option")
           |> lib.mapAttrs (name: prune (path ++ [name]))
           |> lib.filterAttrs (_: child: child != null);
+        others = removeAttrs node (lib.attrNames children);
       in
-        if includedSet ? ${lib.concatStringsSep "/" path} || kept != {}
-        then removeAttrs node (lib.attrNames children) // kept
+        if includedSet ? ${lib.concatStringsSep "/" path}
+        then others // kept
+        else if kept != {}
+        then removeAttrs others settingsKeys // kept
         else null;
 
       tree = let
