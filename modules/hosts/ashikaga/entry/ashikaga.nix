@@ -22,11 +22,9 @@
 
       core = {
         disks = {
-          disko = {
-            devicePath = "/dev/disk/by-id/nvme-INTEL_SSDPEKNW512G8H_PHNH207409VP512A";
-            # Installed before labels had the host's name in them.
-            diskName = "main";
-          };
+          devicePath = "/dev/disk/by-id/nvme-INTEL_SSDPEKNW512G8H_PHNH207409VP512A";
+          # Installed before labels had the host's name in them.
+          diskName = "main";
           swap.size = "16G";
         };
 

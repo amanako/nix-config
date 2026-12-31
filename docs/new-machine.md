@@ -71,7 +71,7 @@ Then create four files. [using-aspects.md](using-aspects.md) explains how they w
 
       core = {
         disks = {
-          disko.devicePath = "/dev/disk/by-id/<disk>"; # step 5 erases it
+          devicePath = "/dev/disk/by-id/<disk>"; # step 5 erases it
           swap.size = "16G"; # above the RAM size if you want to hibernate
         };
         impermanence.btrfs.disk-partition = "/dev/disk/by-id/<disk>-part2";
@@ -92,7 +92,6 @@ Then create four files. [using-aspects.md](using-aspects.md) explains how they w
   den.aspects.<host>.includes = [
     den.aspects.core.hardware.common
     den.aspects.core.hardware.facter.modules
-    den.aspects.core.disks.disko
     den.aspects.core.disks.esp
     den.aspects.core.disks.root-btrfs
     den.aspects.core.disks.swap

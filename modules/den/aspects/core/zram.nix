@@ -1,5 +1,5 @@
 {
-  den.aspects.core.disks.zram = {
+  den.aspects.core.zram = {
     description = ''
       Enable in-memory compressed device. Includes a few tweaks.
     '';

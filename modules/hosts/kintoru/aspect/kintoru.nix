@@ -10,7 +10,7 @@
 
       den.aspects.core.disks.esp
       den.aspects.core.disks.root-btrfs
-      den.aspects.core.disks.zram
+      den.aspects.core.zram
       den.aspects.core.impermanence.btrfs
       den.aspects.core.impermanence.btrfs.prune-old-roots
 

@@ -128,7 +128,6 @@ A minimal host layout:
 ```nix
 # modules/hosts/<host>/aspect/hardware.nix
 includes = [
-  den.aspects.core.disks.disko
   den.aspects.core.disks.esp
   den.aspects.core.disks.root-btrfs
   den.aspects.core.disks.swap
@@ -140,7 +139,7 @@ includes = [
 # modules/hosts/<host>/entry/<host>.nix
 den.hosts.x86_64-linux.<host> = {
   settings = {
-    core.disks.disko.devicePath = "/dev/disk/by-id/<disk>";
+    core.disks.devicePath = "/dev/disk/by-id/<disk>";
     core.disks.swap.size = "16G";
 
     core.impermanence = {

@@ -14,7 +14,7 @@
       aspect it should wrap, e.g. `den.aspects.core.disks.root-btrfs`.
     '';
 
-    includes = [den.aspects.core.disks.disko];
+    includes = [den.aspects.core.disks];
 
     hostSettings = {
       name = lib.mkOption {

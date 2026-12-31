@@ -12,9 +12,11 @@
 in {
   flake-file.inputs.disko.url = "github:nix-community/disko";
 
-  den.aspects.core.disks.disko = {
+  den.aspects.core.disks = {
     description = ''
-      Community tool for declarative disk partitioning on nixos.
+      Declarative disk layout with disko. The partitions and subvolumes come from
+      the aspects below this one, such as `core.disks.esp` and
+      `core.disks.root-btrfs`, which include it.
 
       Actual partitioning happens when running the script accessible as
       `.#diskoScripts.<host>` in the repository, runnable via `just disko`.
@@ -73,14 +75,14 @@ in {
           lean, e.g.:
 
           ```nix
-          core.disks.disko.imageSize = "24G";
+          core.disks.imageSize = "24G";
           ```
         '';
       };
     };
 
     nixos = {host, ...}: let
-      cfg = host.settings.core.disks.disko;
+      cfg = host.settings.core.disks;
     in {
       imports = [
         inputs.disko.nixosModules.disko

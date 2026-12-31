@@ -147,7 +147,7 @@ include it (`ui.bars.conflict-manager`) or when every host has it (`basic`).
 
 Such a part has no settings of its own (`aspect-coverage` checks): nobody
 includes it by name, so declare them on the aspect it is part of and read them
-there, as `core.disks.disko-collector` does with `settings.core.disks.disko`.
+there, as `core.disks.disko-collector` does with `settings.core.disks`.
 
 Prefer quirks over guard-logic custom classes whenever multiple aspects feed one
 output. See `docs/design.md` "Quirks as Top Priority".

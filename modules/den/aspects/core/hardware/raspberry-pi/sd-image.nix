@@ -15,7 +15,7 @@
     includes = [den.aspects.core.hardware.raspberry-pi];
 
     nixos = {host, ...}: let
-      withDisko = amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.disko;
+      withDisko = amanako.lib.includesAspect {inherit host;} den.aspects.core.disks;
     in {
       # Both define the root filesystem. Leave the module out, so that the
       # assertion is reported and not the conflict.
@@ -24,7 +24,7 @@
       assertions = [
         {
           assertion = !withDisko;
-          message = "core.hardware.raspberry-pi.sd-image: host ${host.name} also includes core.disks.disko, and both define the root filesystem. Include only one.";
+          message = "core.hardware.raspberry-pi.sd-image: host ${host.name} also includes core.disks, and both define the root filesystem. Include only one.";
         }
       ];
     };

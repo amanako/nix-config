@@ -39,7 +39,7 @@
   };
 in {
   den.aspects.core.disks.image-builder = {
-    partOf = den.aspects.core.disks.disko;
+    partOf = den.aspects.core.disks;
 
     description = ''
       Makes disko's image builder work on current nixpkgs.

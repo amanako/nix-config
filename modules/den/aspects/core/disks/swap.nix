@@ -6,7 +6,7 @@
   den.aspects.core.disks.swap = {
     description = "Swap subvolume on btrfs root with a swapfile.";
 
-    includes = [den.aspects.core.disks.disko];
+    includes = [den.aspects.core.disks];
 
     hostSettings = {
       size = lib.mkOption {

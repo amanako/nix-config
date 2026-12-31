@@ -5,7 +5,7 @@
   ...
 }: {
   den.aspects.core.disks.disko-collector = {
-    partOf = den.aspects.core.disks.disko;
+    partOf = den.aspects.core.disks;
 
     description = ''
       Assembles all diskoConfig quirk contributions into the final disko.devices config.
@@ -16,7 +16,7 @@
       diskoConfig,
       ...
     }: let
-      cfg = host.settings.core.disks.disko;
+      cfg = host.settings.core.disks;
 
       # Aspects may complete or override (`lib.mkDefault`) each other's entries,
       # but not disagree on one: keeping either would format the disk differently

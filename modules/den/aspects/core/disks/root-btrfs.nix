@@ -5,7 +5,7 @@
       via the diskoConfig quirk and injected by the collector.
     '';
 
-    includes = [den.aspects.core.disks.disko];
+    includes = [den.aspects.core.disks];
 
     nixos.disko.imageBuilder.extraRootModules = ["btrfs"];
 

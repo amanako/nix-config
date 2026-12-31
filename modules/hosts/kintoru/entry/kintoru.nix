@@ -7,10 +7,8 @@
 
       core = {
         disks = {
-          disko = {
-            devicePath = "/dev/disk/by-path/pci-0000:05:00.3-usb-0:1:1.0-scsi-0:0:0:0";
-            imageSize = "12G";
-          };
+          devicePath = "/dev/disk/by-path/pci-0000:05:00.3-usb-0:1:1.0-scsi-0:0:0:0";
+          imageSize = "12G";
           esp.size = "1G";
         };
         # Needed for the rolling-root service when impermanence is enabled.

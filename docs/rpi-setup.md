@@ -38,7 +38,7 @@ Keep its `chrootSupport` on: without it they fail with a misleading `No such fil
 
 A Raspberry Pi host aspect includes `den.aspects.core.hardware.raspberry-pi` and the disk aspects, the same as on any
 other host (see [disks.md](disks.md)): usually `den.aspects.core.disks.esp` and `den.aspects.core.disks.root-btrfs`.
-`den.aspects.core.disks.zram` is a sensible addition, as a Pi has little RAM. Without disko, include
+`den.aspects.core.zram` is a sensible addition, as a Pi has little RAM. Without disko, include
 `den.aspects.core.hardware.raspberry-pi.sd-image` instead of the disk aspects. The host entry selects the board model
 and disk settings:
 
@@ -46,8 +46,8 @@ and disk settings:
 # modules/hosts/<pi-host>/entry/<pi-host>.nix
 settings.core = {
   disks = {
-    disko.devicePath = "/dev/disk/by-id/<card-or-reader>";
-    disko.imageSize = "12G"; # only for method 2, default "44G"
+    devicePath = "/dev/disk/by-id/<card-or-reader>";
+    imageSize = "12G"; # only for method 2, default "44G"
     esp.size = "1G"; # boot partition, default "4G"
   };
 
@@ -89,7 +89,7 @@ image.
 
 ### Partition layout
 
-The layout is assembled by `den.aspects.core.disks.disko` from all the included aspects.
+The layout is assembled from the included `den.aspects.core.disks.*` aspects.
 Include all the desired partitioning-related aspects for the device.
 
 ## Partition and install with disko (method 1: **Recommended**)
@@ -169,13 +169,13 @@ sudo nixos-install --root /mnt --system $closure \
 
 > **Not recommended**: needs a lot of space for VM depending on presence of swap, zram and in general time-consuming compared to first method, not tested well.
 
-`core.disks.disko` configures disko's **image builder**, so the exact disko
+`core.disks` configures disko's **image builder**, so the exact disko
 layout (FAT boot partition + btrfs root with subvolumes + installed bootloader)
 is produced as a raw disk image you can flash directly. This works for every
 disko host: `.#images.<host>` / `just image <host>` emits a bootable image of
 that host's own layout (use it to re-image the Pi or any other machine),
 but watch out as size grows quickly - make sure enough space is allocated
-in the VM (the `core.disks.disko.imageSize` setting).
+in the VM (the `core.disks.imageSize` setting).
 
 ### 1. Build the image
 
@@ -189,7 +189,7 @@ or, to see the derivation being built:
 nix --accept-flake-config build .#images.{pi-host} --print-build-logs
 ```
 
-disko creates an image of `settings.core.disks.disko.imageSize` (default `44G`,
+disko creates an image of `settings.core.disks.imageSize` (default `44G`,
 set it in the host entry to fit your card and system), partitions and formats
 it, copies the system closure in, and runs the bootloader install — all inside a
 build VM (on x86_64 this builds via binfmt emulation and can be slow; prefer an ARM build host or remote builder). `result` is a link to the raw image itself.

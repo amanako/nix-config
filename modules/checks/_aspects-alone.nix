@@ -36,7 +36,7 @@ in
         den.aspects.core.disks.root-btrfs
       ];
       hostSettings.core = {
-        disks.disko.devicePath = "/dev/probe";
+        disks.devicePath = "/dev/probe";
         impermanence.btrfs.disk-partition = "/dev/probe2";
       };
     };
@@ -44,7 +44,7 @@ in
     # A partition to encrypt.
     "core.disks.luks" = {
       host = [den.aspects.core.disks.root-btrfs];
-      hostSettings.core.disks.disko.devicePath = "/dev/probe";
+      hostSettings.core.disks.devicePath = "/dev/probe";
     };
 
     # A desktop, which comes with a portal.
@@ -142,7 +142,7 @@ in
     "sys.restic.client.with-btrfs-snapshots" = {
       host = [den.aspects.core.disks.root-btrfs];
       hostSettings = {
-        core.disks.disko.devicePath = "/dev/probe";
+        core.disks.devicePath = "/dev/probe";
         sys.restic.client.with-btrfs-snapshots.subvolumes = ["/"];
       };
     };

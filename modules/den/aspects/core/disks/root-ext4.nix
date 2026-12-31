@@ -7,7 +7,7 @@
       aspects such as `core.disks.swap` have nothing to attach to.
     '';
 
-    includes = [den.aspects.core.disks.disko];
+    includes = [den.aspects.core.disks];
 
     diskoConfig.partitions.root = {
       size = "100%";

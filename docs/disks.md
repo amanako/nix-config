@@ -11,7 +11,7 @@ aspect layers full-disk encryption on top. Most of the logic lives under
   * [Partition labels](#partition-labels)
   * [Renaming labels without reinstalling](#renaming-labels-without-reinstalling)
 - [Standard layout](#standard-layout)
-  * [`disko` and `esp`](#disko-and-esp)
+  * [`core.disks` and `esp`](#coredisks-and-esp)
   * [`root-btrfs` and `swap`](#root-btrfs-and-swap)
   * [`luks`](#luks)
   * [Disk images](#disk-images)
@@ -55,14 +55,14 @@ final config:
 4. `injectSubvolumes` threads the collected subvolumes into **btrfs** content,
    seeing through the luks layer; non-btrfs content is left untouched.
 
-The only host setting this needs is `settings.core.disks.disko.devicePath`.
+The only host setting this needs is `settings.core.disks.devicePath`.
 
 ### Partition labels
 
 disko finds partitions by label (`/dev/disk/by-partlabel/disk-<diskName>-<partition>`),
 also while installing. If the machine you install from has a disk with the same
 labels, the script can mount, and then install onto, the wrong one. So
-`settings.core.disks.disko.diskName` defaults to the host's name. Hosts
+`settings.core.disks.diskName` defaults to the host's name. Hosts
 installed before that set it to `"main"`. The running system mounts by label too,
 so don't change it (or a partition's name) without renaming the labels on the disk.
 
@@ -101,22 +101,22 @@ to the old ones (from another machine if needed) and pick an older generation.
 
 | Aspect            | Purpose                                                    |
 | ----------------- | ---------------------------------------------------------- |
-| `disko`           | Imports the disko NixOS module; includes the collector and `image-builder` |
+| `core.disks`      | Imports the disko NixOS module; includes the collector and `image-builder`. Comes with the aspects below |
 | `esp`             | Boot partition (vfat, mounted `/boot`, type `EF00`)        |
 | `root-btrfs`      | btrfs root partition filling the rest of the disk          |
 | `root-ext4`       | ext4 root partition filling the rest of the disk; can't be used with impermanence |
 | `swap`            | swap subvolume (`/swap`) with a `nodatacow` swapfile       |
-| `zram`            | compressed RAM swap (`zramSwap.enable = true`)             |
 | `luks`            | opt-in: encrypts the partition named by `target`           |
 
 Hosts list the ones they need in `modules/hosts/<host>/aspect/hardware.nix`. A
-typical unencrypted host includes `disko` + `esp` + `root-btrfs` + `swap`. A
+typical unencrypted host includes `esp` + `root-btrfs` + `swap`. A
 Raspberry Pi uses the same ones (see [rpi-setup.md](rpi-setup.md)).
 
-### `disko` and `esp`
+### `core.disks` and `esp`
 
-`disko` imports `inputs.disko.nixosModules.disko` and includes the collector and
-the image builder. `esp` is included separately, and its size is set with
+`core.disks` imports `inputs.disko.nixosModules.disko` and includes the collector and
+the image builder. The aspects adding partitions or subvolumes include it, so a host
+doesn't have to. `esp` is included separately, and its size is set with
 `settings.core.disks.esp.size` (default `"4G"`).
 
 ### `root-btrfs` and `swap`
@@ -133,9 +133,9 @@ Optional. See [LUKS encryption](#luks-encryption).
 ### Disk images
 
 `just image <host>` (`.#images.<host>`) builds a raw disk image with the host's
-layout. `image-builder`, included by `disko`, makes disko's builder VM work on
+layout. `image-builder`, included by `core.disks`, makes disko's builder VM work on
 current nixpkgs. The image must fit the host's closure, swapfile and boot
-partition: raise `settings.core.disks.disko.imageSize` (default `"44G"`) if it
+partition: raise `settings.core.disks.imageSize` (default `"44G"`) if it
 doesn't.
 
 ## Why an ESP is mandatory
@@ -155,8 +155,8 @@ uses the same `esp` aspect.
 
 ### Hosts include the boot partition themselves
 
-`disko` doesn't include `esp`, and nothing checks that a host does, so list it
-next to `disko`.
+`core.disks` doesn't include `esp`, and nothing checks that a host does, so list it
+next to the root partition.
 
 ## LUKS encryption
 
@@ -171,7 +171,6 @@ encrypted volume. Two unlock modes are supported; pick one.
 ```nix
 # modules/hosts/<host>/aspect/hardware.nix
 includes = [
-  den.aspects.core.disks.disko
   den.aspects.core.disks.esp
   den.aspects.core.disks.root-btrfs
   den.aspects.core.disks.luks
