@@ -1,4 +1,6 @@
 {
+  amanako,
+  den,
   inputs,
   lib,
   ...
@@ -32,7 +34,7 @@ in {
       Provides the kernel, firmware, device trees and bootloader for the
       supported boards (Pi 02, 3, 4, 5). See `board` setting to pick one.
 
-      The root filesystem comes from `raspberry-pi.disko-btrfs` or
+      The filesystems come from the `core.disks` aspects or from
       `raspberry-pi.sd-image`.
 
       Reference: https://github.com/nvmd/nixos-raspberrypi
@@ -122,6 +124,12 @@ in {
             inputs.nixos-raspberrypi.legacyPackages.${final.stdenv.hostPlatform.system}.aggregateModules;
         })
       ];
+
+      # The Pi's boot ROM only reads the root of the FAT partition. `esp` mounts it at
+      # `/boot`, so upstream's `/boot/firmware` would be a folder it never looks into.
+      boot.loader.raspberry-pi.firmwarePath =
+        lib.mkIf (amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.esp)
+        (lib.mkDefault "/boot");
 
       # On by default upstream, so this also turns it off.
       hardware.raspberry-pi.config.all.dt-overlays.vc4-kms-v3d.enable = enableVc4;

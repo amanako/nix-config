@@ -9,7 +9,7 @@
     description = ''
       SD card image from `nixos-raspberrypi`'s `sd-image` module (classic ext4 root,
       firmware on `/boot/firmware`), for a Pi without disko. Prefer
-      `raspberry-pi.disko-btrfs` for btrfs/impermanence.
+      the `core.disks` aspects, which btrfs and impermanence need.
     '';
 
     includes = [den.aspects.core.hardware.raspberry-pi];

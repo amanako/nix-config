@@ -67,8 +67,6 @@ in
       hostSettings.core.hardware.raspberry-pi.board = "raspberry-pi-4";
     };
 
-    "core.hardware.raspberry-pi.disko-btrfs".hostSettings.core.disks.disko.devicePath = "/dev/probe";
-
     "core.hardware.static-ipv4".hostSettings.core.hardware.static-ipv4 = {
       interface = "eth0";
       address = "192.0.2.10";

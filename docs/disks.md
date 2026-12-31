@@ -110,9 +110,8 @@ to the old ones (from another machine if needed) and pick an older generation.
 | `luks`            | opt-in: encrypts the partition named by `target`           |
 
 Hosts list the ones they need in `modules/hosts/<host>/aspect/hardware.nix`. A
-typical unencrypted host includes `disko` + `esp` + `root-btrfs` + `swap`; a
-Raspberry Pi includes `core.hardware.raspberry-pi.disko-btrfs` instead, which
-bundles all but `swap` and `zram` (see [rpi-setup.md](rpi-setup.md)).
+typical unencrypted host includes `disko` + `esp` + `root-btrfs` + `swap`. A
+Raspberry Pi uses the same ones (see [rpi-setup.md](rpi-setup.md)).
 
 ### `disko` and `esp`
 
@@ -137,8 +136,7 @@ Optional. See [LUKS encryption](#luks-encryption).
 layout. `image-builder`, included by `disko`, makes disko's builder VM work on
 current nixpkgs. The image must fit the host's closure, swapfile and boot
 partition: raise `settings.core.disks.disko.imageSize` (default `"44G"`) if it
-doesn't. On a Raspberry Pi set
-`settings.core.hardware.raspberry-pi.disko-btrfs.imageSize` instead.
+doesn't.
 
 ## Why an ESP is mandatory
 
@@ -153,7 +151,7 @@ supported x86_64 boot path in this repository is UEFI:
 The only layout that avoids an ESP is BIOS/legacy boot
 (GRUB or limine installed to the MBR), which this repository does not support.
 The Raspberry Pi isn't UEFI, but its firmware reads a FAT partition too, so it
-uses the same `esp` aspect (through `raspberry-pi.disko-btrfs`).
+uses the same `esp` aspect.
 
 ### Hosts include the boot partition themselves
 

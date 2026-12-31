@@ -7,6 +7,8 @@
 
     includes = [den.aspects.core.disks.disko];
 
+    nixos.disko.imageBuilder.extraRootModules = ["btrfs"];
+
     diskoConfig.partitions.root = {
       size = "100%";
       content = {

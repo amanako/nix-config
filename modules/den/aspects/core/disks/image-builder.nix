@@ -25,7 +25,8 @@
       exec ${prev.systemdMinimal}/bin/udevadm "$@"
     '';
   in {
-    vmTools = lib.makeOverridable (args: let
+    # Disko looks at the arguments to tell how this nixpkgs takes the kernel.
+    vmTools = lib.makeOverridable (lib.setFunctionArgs (args: let
       baseVmTools = prev.vmTools.override args;
     in
       baseVmTools
@@ -34,7 +35,7 @@
           baseVmTools.runInLinuxVM (drv.overrideAttrs (old: {
             buildInputs = [settleNoopUdevadm] ++ (old.buildInputs or []);
           }));
-      }) {};
+      }) (lib.functionArgs prev.vmTools.override)) {};
   };
 in {
   den.aspects.core.disks.image-builder = {
@@ -43,13 +44,11 @@ in {
     description = ''
       Makes disko's image builder work on current nixpkgs.
 
-      The fixes are scoped to the builder itself: `vmTools` is pointed at the
-      flattened kernel image (its bootable-image name derives from
-      `kernel.target`, which disko's `aggregateModules` bundle lacks) and a
-      small `udevadm` shim is prepended to the builder VM's PATH so that
-      `udevadm settle` is non-fatal in the manager-less image VM. The host's
-      own systemd/udev are untouched, and the builder closure stays a binary
-      cache hit.
+      The fix is scoped to the builder itself: a small `udevadm` shim is
+      prepended to the builder VM's PATH so that `udevadm settle` is non-fatal
+      in the manager-less image VM. The host's own systemd/udev are untouched,
+      and the builder closure stays a binary cache hit. The VM runs the generic
+      kernel, whatever the host uses.
     '';
 
     nixos = {pkgs, ...}: let
@@ -61,18 +60,18 @@ in {
         then pkgs
         else pkgs.buildPackages;
     in {
-      nixpkgs.overlays = [
-        (final: prev: {
-          vmTools = prev.vmTools.override {
-            kernelImage =
-              if prev.stdenv.hostPlatform.isAarch64
-              then "Image"
-              else "bzImage";
-          };
-        })
-      ];
+      disko = {
+        # The default of 1024 MiB is little for copying a whole system.
+        memSize = lib.mkDefault 4096;
 
-      disko.imageBuilder.pkgs = lib.mkDefault (base.extend overlay);
+        imageBuilder = {
+          pkgs = lib.mkDefault (base.extend overlay);
+          # The host's own kernel may not boot in the VM: that of a Raspberry Pi
+          # lacks modules its initrd needs (notably `pci_host_generic`). The generic
+          # one is also in the binary cache.
+          kernelPackages = lib.mkDefault pkgs.buildPackages.linuxPackages;
+        };
+      };
     };
   };
 }

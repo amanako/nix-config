@@ -8,7 +8,8 @@
       den.aspects.core.hardware.facter
       den.aspects.core.hardware.raspberry-pi.usb-gadget-ether-device
 
-      den.aspects.core.hardware.raspberry-pi.disko-btrfs
+      den.aspects.core.disks.esp
+      den.aspects.core.disks.root-btrfs
       den.aspects.core.disks.zram
       den.aspects.core.impermanence.btrfs
       den.aspects.core.impermanence.btrfs.prune-old-roots

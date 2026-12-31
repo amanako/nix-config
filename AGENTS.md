@@ -620,9 +620,9 @@ Subaspects are reachable by appending `.`, e.g.
   `vmTools.runInLinuxVM`, so it needs a bootable build-platform kernel and its
   full module set; a target/vendor kernel can leave the VM without modules its
   initrd expects (the RPi kernel's `CONFIG_PCI_HOST_GENERIC=m` is not loaded by
-  the builder VM's initrd, so the VM may see no virtio PCI devices). Keep
-  `disko.imageBuilder.kernelPackages = pkgs.buildPackages.linuxPackages`
-  (generic and cached) and let only the image contents use the vendor kernel.
+  the builder VM's initrd, so the VM may see no virtio PCI devices).
+  `core.disks.image-builder` therefore uses the generic, cached kernel for it on
+  every host; only the image contents use the host's own.
   `runInLinuxVM` also declares `requiredSystemFeatures = [ "kvm" ]`: on a
   runner without `/dev/kvm`, either advertise `kvm` in `system-features` (qemu
   then falls back to TCG, slowly) or build on a KVM-capable host.
