@@ -212,8 +212,8 @@ Larger flake projects that provide many aspects (zen-browser, niri, noctalia,
 nixvim) are brought in as den **namespaces** via `inputs.den.namespace "name" false`
 (e.g. `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
 Each has an `.entry`, which imports the program's module and enables it. Every
-other aspect of the namespace includes it (`includes = [nixvim.entry];`), so that
-it works alone; `aspect-coverage` fails on one that doesn't. The `niri` aspect of
+other aspect of the namespace includes it (`includes = [nixvim.entry];`), directly or
+through another one, so that it works alone; `aspect-coverage` fails on one that doesn't. The `niri` aspect of
 a desktop shell includes only the shell's `entry`, not niri. Namespaces may expose a `.full` aggregator (`zen-browser.full`, `niri.full`,
 `noctalia.full`) and `._` (all direct subaspects). Include these via
 `includes` rather than listing every sub-aspect. Namespace aspects are also
@@ -515,12 +515,16 @@ it brings (`security.tailscale.with-authkey`), never after sops. See
 is generated this way from public keys, so never edit it by hand.
 
 **What an aspect needs:** include every aspect it can't work without, even its
-own parent: including one twice, or in a circle, is fine. For the extras of another
+own parent: one that others include too, or in a circle, is fine. For the extras of another
 aspect, ask whether it is included instead (`docs/integrations.md`).
 
 **Name of a subaspect:** a plain name for one of a kind (`vscodium.cpp`), `with-<extra>`
 for a one-off addition to its parent (`limine.with-secure-boot`). See "Naming
 subaspects" in `docs/design.md`.
+
+**Repeated includes:** don't list an aspect next to one whose path shows that it brings it
+(its parent, a namespace's `entry`, a member of a listed `._`). Hosts and users get a
+warning (`basic.redundant-includes-checker`), other aspects fail `aspect-coverage`.
 
 **New aspect:** create `modules/den/aspects/<group>/<name>.nix` (or a subfolder
 with `default.nix`) setting `den.aspects.<group>.<name> = { includes, nixos?, hm?,

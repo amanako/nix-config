@@ -161,6 +161,19 @@ parent.
 Name what the aspect brings, not how: `tailscale.with-authkey`, not `authkey-sops`,
 since the key can also come from a file of your own.
 
+As the name tells that the parent comes along, `includes` don't list both. For a host
+or user, `basic.redundant-includes-checker` warns about includes that repeat what
+another one visibly brings; for any other aspect, the `aspect-coverage` check fails:
+
+- **a parent:** `masm` next to `masm.with-debugger`, or `vscodium` next to `vscodium.cpp`,
+- **a namespace's `entry`** next to any other aspect of it bringing it,
+- **a member of a group:** `dev.tools.git` next to `dev.tools._`,
+- **the same aspect twice.**
+
+An include is only reported when the path shows that it comes along. kintoru lists
+`sys.prometheus` although `sys.tailscale-exposure.grafana` brings it too: that name
+doesn't mention Prometheus, so listing it tells the reader something.
+
 ### Settings namespace
 
 Aspects expose typed, per-entity options through `userSettings` / `hostSettings`

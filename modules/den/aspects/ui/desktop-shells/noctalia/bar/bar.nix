@@ -5,7 +5,6 @@
 }: {
   noctalia.bar = {
     includes = [
-      noctalia.entry
       noctalia.bar.widgets
       den.aspects.ui.bars.conflict-manager
     ];

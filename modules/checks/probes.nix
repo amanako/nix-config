@@ -178,7 +178,6 @@
     neovim.user = [den.aspects.dev.editors.neovim];
 
     nixvim-plugins.user = [
-      nixvim.entry
       nixvim.plugins.competitest
       nixvim.plugins.easy-dotnet
       nixvim.plugins.luasnip
@@ -454,9 +453,9 @@
       |> lib.any (include: let
         path = aspectPath include;
       in
-        path
-        == target
-        || (path != null && !(lib.elem path seen) && reaches target (seen ++ [path]) include));
+        if path == null
+        then builtins.isAttrs include && reaches target seen include
+        else path == target || (!(lib.elem path seen) && reaches target (seen ++ [path]) include));
   in
     config.den.ful
     |> lib.filterAttrs (_: namespace: namespace ? entry)
@@ -465,6 +464,15 @@
       {${name} = removeAttrs namespace ["entry" "full"];}
       |> aspectsWhere (node: hasContent node && !(node ? partOf) && !(reaches "${name}/entry" [] node)))
     |> lib.concatLists;
+
+  # Aspects listing another one next to an include that visibly brings it, as
+  # "<aspect>: <repeated>". Hosts and users get a warning instead, from
+  # `basic.redundant-includes-checker`.
+  redundantIncludes =
+    allAspects
+    |> lib.concatMap (aspect:
+      config.amanako.lib.redundantIncludes {roots = [aspect];}
+      |> map (report: "${aspect}: ${report.aspect}"));
 
   realHosts = config.den.hosts |> lib.attrValues |> lib.concatMap lib.attrValues;
 in {
@@ -529,6 +537,12 @@ in {
           # Add `includes = [<namespace>.entry];` to them.
           testNamespaceAspectsIncludeEntry = {
             expr = withoutEntry;
+            expected = [];
+          };
+
+          # Remove the repeated include: see "Naming subaspects" in docs/design.md.
+          testNoRedundantIncludes = {
+            expr = redundantIncludes;
             expected = [];
           };
 

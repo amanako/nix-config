@@ -19,6 +19,7 @@
       den.aspects.basic.conflicts-collector
       den.aspects.basic.ports-collector
       den.aspects.basic.entity-kinds-checker
+      den.aspects.basic.redundant-includes-checker
       den.aspects.basic.channel-collector
       den.aspects.security.host-secrets-collector
       den.aspects.basic.no-primary-user-lockout

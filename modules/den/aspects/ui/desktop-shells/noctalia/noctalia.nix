@@ -25,7 +25,6 @@
 
     includes = [
       noctalia._
-      noctalia.niri
       noctalia.settings._
     ];
   };

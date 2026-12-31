@@ -93,7 +93,8 @@
   # The path of an aspect value in `includes`, as in `__pathSetByScope`: den
   # keeps it in `__aspectChain` for nested aspects (their `meta.name` is
   # rewritten in a top-level aspect's `includes`), and names a top-level one
-  # `den.aspects.<name>`. Null for inline includes.
+  # `den.aspects.<name>`. Null for inline includes, which den names after their
+  # position (`den.aspects.ana.includes.[definition 1-entry 1]`).
   aspectPath = value: let
     name = value.meta.name or "";
   in
@@ -101,6 +102,8 @@
     then null
     else if value ? __aspectChain
     then lib.concatStringsSep "/" value.__aspectChain
+    else if lib.hasInfix "[" name
+    then null
     else if lib.hasPrefix "den.aspects." name
     then lib.removePrefix "den.aspects." name
     # The top level of a namespace, e.g. `den.ful.niri.entry`.

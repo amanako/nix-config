@@ -57,6 +57,9 @@ would apply, you get a warning.
 - `den.aspects.<path>._` includes all direct subaspects of `<path>`, but not `<path>`.
 - An aspect includes what it can't work without, often its parent: `sys.forgejo.with-ssh` brings
   `sys.forgejo`. What it only works better with is left to you, see [integrations.md](integrations.md).
+- Don't list an aspect next to one below it that brings it: `sys.forgejo.with-ssh` is enough.
+  A warning tells you which includes to remove. When you later remove the subaspect but want to keep
+  its parent, list the parent instead.
 - Collectors and other internal parts (`partOf`) come with the aspect they belong to. Including one
   alone fails the build and tells you what to include instead.
 - niri, nixvim, zen-browser, noctalia, noctalia-shell and dms are namespaces: they aren't under
