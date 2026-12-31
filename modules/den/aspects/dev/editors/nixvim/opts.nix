@@ -39,7 +39,7 @@
       splitbelow = true;
       splitright = true;
 
-      clipboard = "unnamedplus";
+      winborder = "rounded";
     };
   };
 }

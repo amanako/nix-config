@@ -11,6 +11,9 @@
       lib,
       ...
     }: {
+      # `Mod+Shift+Slash` shows the binds, so don't show them at startup.
+      hotkey-overlay.skip-at-startup = true;
+
       binds = let
         sh = cmd: {action.spawn-sh = cmd;};
         # Generate list with numbers from 1 to 9

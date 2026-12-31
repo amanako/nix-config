@@ -1,7 +1,7 @@
 {niri, ...}: {
-  niri.animations.smoothened = {
+  niri.animations.window-resize = {
     description = ''
-      Smoothened window resize animation.
+      Smooth window resize animation.
     '';
 
     includes = [niri.entry];

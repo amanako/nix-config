@@ -7,6 +7,8 @@
       config,
       ...
     }: {
+      overview.workspace-shadow.enable = false;
+
       layout = {
         gaps = 6;
         background-color = "transparent";

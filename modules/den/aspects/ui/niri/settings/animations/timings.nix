@@ -1,5 +1,7 @@
 {niri, ...}: {
-  niri.animations.other = {
+  niri.animations.timings = {
+    description = "Speed and curve of the animations that have no aspect of their own.";
+
     includes = [niri.entry];
 
     niriSettings.animations = {

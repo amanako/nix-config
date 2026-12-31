@@ -34,7 +34,7 @@
     '';
 
     includes = [
-      niri.niriSettingsCollector
+      niri.settings-collector
     ];
 
     provides.to-hosts.nixos = {inputs', ...}: {

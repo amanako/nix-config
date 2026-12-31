@@ -214,7 +214,7 @@
         niri.full
         noctalia-shell._
         noctalia-shell.bar._
-        noctalia-shell.nplugins._
+        noctalia-shell.plugins._
         noctalia-shell.settings._
       ];
       userSettings = niriSettings;

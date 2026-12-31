@@ -85,7 +85,7 @@ targets are disabled, usually with a comment explaining why:
 | `river` (HM) | `stylix.base-settings` | Upstream still uses the renamed `wayland.windowManager.river`. |
 | `waybar` (HM) | `waybar` aspect | Waybar is themed by its own settings. |
 | `limine` / `plymouth` (NixOS) | boot aspects | Boot visuals are configured directly. |
-| `gtksourceview` (both) | `stylix.base-settings` (NixOS), `niri.other` (HM) | Stylix overrides it locally, breaking binary-cache hits for dependents (e.g. `inkscape`). |
+| `gtksourceview` (both) | `stylix.base-settings` | Stylix overrides it locally, breaking binary-cache hits for dependents (e.g. `inkscape`). |
 
 See `docs/design.md` for the quirk model.
 

@@ -26,7 +26,7 @@ in {
     description = "Zen Browser — a Firefox-based browser focused on privacy and customization.";
 
     includes = [
-      zen-browser.profileSettingsCollector
+      zen-browser.profile-settings-collector
     ];
 
     # Although zen allow for multiple profiles multiple container features supersede that.

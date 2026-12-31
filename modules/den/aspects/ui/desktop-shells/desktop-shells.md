@@ -65,7 +65,7 @@ defaults.
 
 ## Noctalia Shell (legacy v4)
 
-`noctalia-shell` is pinned to the legacy v4 branch. `noctalia-shell.nplugins.official`
+`noctalia-shell` is pinned to the legacy v4 branch. `noctalia-shell.plugins.official`
 enables `battery-actions`, `clipper`, `polkit-agent`, and `keybind-cheatsheet`
 from `noctalia-plugins` and persists `.config/noctalia/plugins` so plugins do
 not re-appear in the bar after restarting.

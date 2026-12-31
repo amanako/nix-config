@@ -1,4 +1,4 @@
-# Tests for `niri.niriSettingsCollector`: how niriSettings contributions merge
+# Tests for `niri.settings-collector`: how niriSettings contributions merge
 # (via `amanako.lib.strictMerge`), and which disagreements become assertions.
 {
   lib,
@@ -14,10 +14,10 @@
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
 
     collector =
-      (import ../den/aspects/ui/niri/settings/general/niri-settings-collector.nix {
+      (import ../den/aspects/ui/niri/settings/general/settings-collector.nix {
         inherit amanako den;
         niri = {};
-      }).niri.niriSettingsCollector.hm;
+      }).niri.settings-collector.hm;
 
     collect = niriSettings:
       collector {

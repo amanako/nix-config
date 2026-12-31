@@ -1,5 +1,7 @@
 {niri, ...}: {
-  niri.animations.window = {
+  niri.animations.window-open-close = {
+    description = "Animations of opening and closing windows.";
+
     includes = [niri.entry];
 
     niriSettings.animations = {

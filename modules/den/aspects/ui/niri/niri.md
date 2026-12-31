@@ -28,7 +28,7 @@ exposes:
 |---|---|
 | `niri.full` | Everything: `niri._` plus `niri.animations._`. |
 | `niri._` | Every direct aspect (`entry`, `binds`, `input`, `layout`, ...). |
-| `niri.animations._` | Animation subaspects (`window`, `other`, `smoothened`). |
+| `niri.animations._` | Animation subaspects (`window-open-close`, `window-resize`, `timings`). |
 
 Individual aspects can be mixed and matched if you do not want all of it, for
 example `niri.entry` only, or `niri.entry` + `niri.binds`.

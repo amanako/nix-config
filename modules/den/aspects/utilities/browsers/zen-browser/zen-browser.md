@@ -9,7 +9,7 @@ containers, and spaces through quirks.
 |---|---|
 | `zen-browser.full` | Aggregator for `zen-browser._` plus `zen-browser.search._`. |
 | `zen-browser.entry` | Imports the matching `zen-browser-flake` home module, sets default browser / Niri startup / Stylix target, and persists the profile. |
-| `zen-browser.profileSettingsCollector` | Folds the `zenProfileSettings` and `zenSearchEngines` quirks into the profile. |
+| `zen-browser.profile-settings-collector` | Folds the `zenProfileSettings` and `zenSearchEngines` quirks into the profile. |
 | `zen-browser.search.{search,nix,wikis,dictionaries}` | Prebuilt search engine collections (`@np`, `@nx`, `@ng`, etc.). |
 | `zen-browser.extensions` | Installs extensions from `firefox-addons` (uBlock Origin, Dark Reader, Proton Pass, Vimium C, Addy.io) and pre-configures uBlock/Dark Reader. |
 | `zen-browser.policies` | Enterprise privacy/telemetry policies (`NoDefaultBookmarks = true`, tracking protection, EME). |
@@ -69,7 +69,7 @@ den.aspects.<user>.zen-settings = {
 };
 ```
 
-`profileSettingsCollector` folds all `zenProfileSettings` using custom helper `amanako.lib.strictMerge`,
+`profile-settings-collector` folds all `zenProfileSettings` using custom helper `amanako.lib.strictMerge`,
  see [implementation](../../../../lib/strict-merge.nix) comment for how it works.
 
 ### Custom search engines

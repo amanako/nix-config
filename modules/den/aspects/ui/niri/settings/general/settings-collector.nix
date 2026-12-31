@@ -4,7 +4,7 @@
   niri,
   ...
 }: {
-  niri.niriSettingsCollector = {
+  niri.settings-collector = {
     partOf = niri.entry;
 
     description = ''

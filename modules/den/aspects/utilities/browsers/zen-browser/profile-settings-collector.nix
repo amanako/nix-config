@@ -4,7 +4,7 @@
   zen-browser,
   ...
 }: {
-  zen-browser.profileSettingsCollector = {
+  zen-browser.profile-settings-collector = {
     partOf = zen-browser.entry;
 
     # Reference for profile settings: https://zen-browser-flake.nshard.com

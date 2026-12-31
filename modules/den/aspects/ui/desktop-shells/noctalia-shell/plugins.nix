@@ -1,5 +1,5 @@
 {noctalia-shell, ...}: {
-  noctalia-shell.nplugins.official = {
+  noctalia-shell.plugins.official = {
     includes = [noctalia-shell.entry];
 
     # This should prevent plugins appearing in bar every time when restarting.

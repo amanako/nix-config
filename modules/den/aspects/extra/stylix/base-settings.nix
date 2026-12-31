@@ -93,11 +93,12 @@ in {
     # Stylix's gtksourceview target patches gtksourceview itself via a local
     # override, which changes its derivation and forces rebuilds of every package
     # that depends on it (e.g. inkscape) instead of using the binary cache. NixOS
-    # and Home Manager each apply their own overlay, so `niri.other` disables it
-    # for users too.
+    # and Home Manager each apply their own overlay, so it is disabled in both.
     stylixNixOSSettings.targets.gtksourceview.enable = false;
 
     stylixHMSettings.targets = {
+      # See `stylixNixOSSettings` above.
+      gtksourceview.enable = false;
       # Fixes E79 spam error on nixvim startup due to broken variable expanding.
       # Reference commit: fix(nixvim): remove constant E79 error on startup + QOL.
       kde.enable = false;

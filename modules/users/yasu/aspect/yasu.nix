@@ -74,8 +74,7 @@
       nixvim.entry
       nixvim.opts
       nixvim.keymaps
-      nixvim.extras
-      nixvim.extra-config
+      nixvim.clipboard
       nixvim.dependencies
 
       nixvim.plugins.bufferline

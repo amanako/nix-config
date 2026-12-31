@@ -121,7 +121,7 @@ Key examples:
 - `den.quirks.niriSettings` gathers `programs.niri.settings` fragments; aspects
   set `niriSettings.<attr> = ...` (see
   `modules/den/aspects/utilities/browsers/zen-browser/zen-browser.nix`).
-- `zen-browser.profileSettingsCollector` merges a list of setting aspects (some
+- `zen-browser.profile-settings-collector` merges a list of setting aspects (some
   of which are functions receiving `{pkgs, lib, inputs', zenSearchEngines}`)
   with `strictMerge` (`modules/den/aspects/utilities/browsers/zen-browser/profile-settings-collector.nix`).
 
@@ -676,7 +676,7 @@ Subaspects are reachable by appending `.`, e.g.
   `quirkData.someKey or []` silently yields `[]` because a list has no named
   attributes. Always iterate with `lib.concatMap (entry: entry.someKey or [])`
   — the same pattern used by every existing collector (`persist-user-collector`,
-  `niri-settings-collector`, `conflicts-collector`). See
+  `niri.settings-collector`, `conflicts-collector`). See
   `modules/den/aspects/basic/conflicts-collector.nix` for a corrected example.
 - **Never overlay a scope-arg-colliding attribute onto the top-level package set.**
   `callPackage` auto-fills arguments from the enclosing `pkgs` scope, and
