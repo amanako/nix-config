@@ -63,6 +63,8 @@ in {
       })
     ];
 
+    needsCorrectClock = ["prometheus"];
+
     nixos = {
       host,
       prometheusMetrics,

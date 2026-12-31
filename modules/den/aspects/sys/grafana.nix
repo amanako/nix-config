@@ -64,6 +64,8 @@
       ];
     };
 
+    needsCorrectClock = ["grafana"];
+
     nixos = {
       host,
       pkgs,
@@ -80,15 +82,6 @@
       ];
     in {
       networking.firewall = amanako.lib.listenFirewall listener;
-
-      systemd.services.grafana = {
-        after = [
-          "time-sync.target"
-        ];
-        wants = [
-          "time-sync.target"
-        ];
-      };
 
       services.grafana = {
         enable = true;

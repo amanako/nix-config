@@ -1,8 +1,14 @@
-{lib, ...}: {
+{
+  den,
+  lib,
+  ...
+}: {
   den.aspects.basic.time = {
     description = ''
-      Configuration aspect for host timezone.
+      The host's time zone, and services that wait for the right time.
     '';
+
+    includes = [den.aspects.basic.clock-sync-collector];
 
     hostSettings = {
       timeZone = lib.mkOption {

@@ -72,6 +72,9 @@ in {
       ];
     };
 
+    # Not `pihole-ftl`: a host resolving through it needs it to find a time server.
+    needsCorrectClock = ["pihole-ftl-setup"];
+
     nixos = {
       host,
       config,
@@ -114,13 +117,6 @@ in {
     in {
       networking.firewall = amanako.lib.listenFirewall web;
       systemd.services.pihole-ftl-setup = {
-        after = [
-          "time-sync.target"
-        ];
-        wants = [
-          "time-sync.target"
-        ];
-
         # nixpkgs re-adds every configured list on each start and treats FTL's
         # "already present" response as a failure. Check first so restarts stay
         # idempotent instead of leaving this oneshot unit permanently failed.

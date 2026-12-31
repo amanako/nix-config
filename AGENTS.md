@@ -655,6 +655,10 @@ Subaspects are reachable by appending `.`, e.g.
   rules: tailscaled accepts everything on `tailscale0` before the NixOS
   firewall. Open ports only for direct LAN or internet clients, preferably with
   the service module's own option. See `docs/networking.md`.
+- **A service that needs the right time** (it stores timestamps, or downloads over
+  HTTPS at boot) goes into the `needsCorrectClock` quirk. Don't order it after
+  `time-sync.target` by hand: that target only waits with
+  `basic.clock-sync-collector`.
 - **Share values between hosts through a quirk and `pipe.collectAll`, never by
   naming a host.** Settings are per-entity, so when one host needs another's
   value (a tether's MAC and subnet, an address to SSH to), the owning aspect

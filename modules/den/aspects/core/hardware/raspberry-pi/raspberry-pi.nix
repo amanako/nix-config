@@ -123,23 +123,6 @@ in {
         })
       ];
 
-      # A Pi usually has no battery-backed clock, so it boots with a wrong time. NixOS
-      # has nothing that delays `time-sync.target` until the time is right, so services
-      # ordered after it (e.g. `sys.grafana`) would start too early.
-      systemd.services.wait-for-clock-sync = {
-        description = "Wait until the system clock is synchronized";
-        wantedBy = ["time-sync.target"];
-        before = ["time-sync.target"];
-        after = ["systemd-timesyncd.service"];
-        wants = ["systemd-timesyncd.service"];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${config.systemd.package}/lib/systemd/systemd-time-wait-sync";
-          TimeoutStartSec = "30s"; # don't hang boot forever if there's no network
-        };
-      };
-
       # On by default upstream, so this also turns it off.
       hardware.raspberry-pi.config.all.dt-overlays.vc4-kms-v3d.enable = enableVc4;
     };
