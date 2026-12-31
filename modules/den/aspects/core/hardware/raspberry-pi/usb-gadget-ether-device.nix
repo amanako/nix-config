@@ -38,9 +38,8 @@ in {
       Include this aspect to opt in; remove it to opt out.
     '';
 
-    # The gadget module and its options are the board's, which `common` imports.
     includes = [
-      den.aspects.core.hardware.raspberry-pi.common
+      den.aspects.core.hardware.raspberry-pi
     ];
 
     hostSettings = {

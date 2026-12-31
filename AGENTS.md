@@ -614,9 +614,7 @@ Subaspects are reachable by appending `.`, e.g.
   `cp: cannot stat .../modules.cer`. Override `aggregateModules` in the vendor
   aspect with the vendor's matching package set
   (`inputs.<vendor>.legacyPackages.${final.stdenv.hostPlatform.system}.aggregateModules`)
-  instead of patching or rebuilding the kernel. A pinned kernel may also lack
-  newer attrs such as `kernel.target`; derive `system.boot.loader.kernelFile`
-  with a fallback. See
+  instead of patching or rebuilding the kernel. See
   `modules/den/aspects/core/hardware/raspberry-pi/raspberry-pi.nix`.
 - **The disko image-builder VM is not the target system.** It runs
   `vmTools.runInLinuxVM`, so it needs a bootable build-platform kernel and its

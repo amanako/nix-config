@@ -74,9 +74,7 @@ The aspect:
 
 ## Device configuration
 
-The device aspect is intended for the Raspberry Pi and imports
-`core.hardware.raspberry-pi` aspect. Include the normal
-Raspberry Pi hardware aspects as well:
+The device aspect is for the Raspberry Pi and includes `core.hardware.raspberry-pi`:
 
 ```nix
 # modules/hosts/<pi-host>/aspect/<pi-host>.nix

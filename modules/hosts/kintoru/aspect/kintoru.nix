@@ -4,11 +4,12 @@
 
     includes = [
       den.aspects.kintoru._
-      den.aspects.core.hardware.raspberry-pi.common
+      den.aspects.core.hardware.raspberry-pi
       den.aspects.core.hardware.facter
       den.aspects.core.hardware.raspberry-pi.usb-gadget-ether-device
 
       den.aspects.core.hardware.raspberry-pi.disko-btrfs
+      den.aspects.core.disks.zram
       den.aspects.core.impermanence.btrfs
       den.aspects.core.impermanence.btrfs.prune-old-roots
 

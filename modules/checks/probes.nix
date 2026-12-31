@@ -48,6 +48,12 @@
       hostSettings.core.hardware.facter.reportPath = ../../assets/hosts/kusunoki/facter.json;
     };
 
+    raspberry-pi-sd-image = {
+      system = "aarch64-linux";
+      host = [den.aspects.core.hardware.raspberry-pi.sd-image];
+      hostSettings.core.hardware.raspberry-pi.board = "raspberry-pi-4";
+    };
+
     luks = {
       host = [
         den.aspects.core.disks.disko
@@ -471,7 +477,7 @@ in {
   }: let
     inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests throws;
 
-    probeEntities = probeHosts |> lib.mapAttrsToList (name: probed: probed.den.hosts.${probeSystem}."probe-${name}");
+    probeEntities = probeHosts |> lib.mapAttrsToList (name: probed: probed.den.hosts.${probesOutline.${name}.system or probeSystem}."probe-${name}");
 
     covered = lib.genAttrs (resolvedBy realHosts ++ resolvedBy probeEntities ++ lib.attrNames ignored) (_: true);
   in {

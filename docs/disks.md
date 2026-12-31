@@ -112,7 +112,7 @@ to the old ones (from another machine if needed) and pick an older generation.
 Hosts list the ones they need in `modules/hosts/<host>/aspect/hardware.nix`. A
 typical unencrypted host includes `disko` + `esp` + `root-btrfs` + `swap`; a
 Raspberry Pi includes `core.hardware.raspberry-pi.disko-btrfs` instead, which
-bundles all but `swap` (see [rpi-setup.md](rpi-setup.md)).
+bundles all but `swap` and `zram` (see [rpi-setup.md](rpi-setup.md)).
 
 ### `disko` and `esp`
 

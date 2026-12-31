@@ -32,6 +32,9 @@ in {
       Provides the kernel, firmware, device trees and bootloader for the
       supported boards (Pi 02, 3, 4, 5). See `board` setting to pick one.
 
+      The root filesystem comes from `raspberry-pi.disko-btrfs` or
+      `raspberry-pi.sd-image`.
+
       Reference: https://github.com/nvmd/nixos-raspberrypi
     '';
 
@@ -56,18 +59,21 @@ in {
         default = false;
         example = true;
         description = ''
-          Enable the VC4 graphics driver (Pi 4 only). Required for the official
-          Pi 7" display or any KMS-based display output on Pi 4. Has no effect
-          on Pi 5 (which uses the RP1 display driver instead).
+          Enable the VC4 graphics driver, required for display output. On a Pi 5
+          it covers HDMI only: displays on its RP1 chip (e.g. DSI) need upstream's
+          `display-rp1` module.
         '';
       };
     };
 
     nixos = {
       config,
+      host,
       pkgs,
       ...
-    }: {
+    }: let
+      inherit (host.settings.core.hardware.raspberry-pi) board enableVc4;
+    in {
       # Pi support is opted into by including this aspect (directly or through
       # one of its subaspects). Fail loudly if a non-Pi host pulls it in by
       # mistake instead of silently swapping its kernel and bootloader.
@@ -90,13 +96,19 @@ in {
       # via `_module.args` is the den-compatible way to satisfy that contract.
       _module.args.nixos-raspberrypi = inputs.nixos-raspberrypi;
 
-      imports = [
-        # Overlays: bring in vendor + RPi-optimized packages and inject the
-        # `pkgs.rpi` namespace into the global scope.
-        inputs.nixos-raspberrypi.lib.inject-overlays
-        # Trust the upstream RPi binary cache so we don't rebuild the kernel.
-        inputs.nixos-raspberrypi.nixosModules.trusted-nix-caches
-      ];
+      imports =
+        [
+          # Overlays: bring in vendor + RPi-optimized packages and inject the
+          # `pkgs.rpi` namespace into the global scope.
+          inputs.nixos-raspberrypi.lib.inject-overlays
+          # Trust the upstream RPi binary cache so we don't rebuild the kernel.
+          inputs.nixos-raspberrypi.nixosModules.trusted-nix-caches
+          # Kernel, firmware and bootloader of the board. Its kernel is
+          # maintained upstream: do NOT override `boot.kernelPackages` with
+          # nixpkgs' `linux_rpi4`, a deprecated series slated for removal.
+          inputs.nixos-raspberrypi.nixosModules.${board}.base
+        ]
+        ++ lib.optional enableVc4 inputs.nixos-raspberrypi.nixosModules.raspberry-pi-4.display-vc4;
 
       nixpkgs.overlays = [
         (final: prev: {
@@ -111,12 +123,25 @@ in {
         })
       ];
 
-      # The `nixos-raspberrypi` package set stays on upstream's pinned
-      # `nixpkgs` (26.05) to match its binary cache, but that kernel predates
-      # the `kernel.target` attribute that our 26.11 module system reads for
-      # this option's default. Use the 26.05-era filename (`Image` on the
-      # aarch64 boards) instead of forcing a kernel rebuild.
-      system.boot.loader.kernelFile = lib.mkForce (config.boot.kernelPackages.kernel.target or "Image");
+      # A Pi usually has no battery-backed clock, so it boots with a wrong time. NixOS
+      # has nothing that delays `time-sync.target` until the time is right, so services
+      # ordered after it (e.g. `sys.grafana`) would start too early.
+      systemd.services.wait-for-clock-sync = {
+        description = "Wait until the system clock is synchronized";
+        wantedBy = ["time-sync.target"];
+        before = ["time-sync.target"];
+        after = ["systemd-timesyncd.service"];
+        wants = ["systemd-timesyncd.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${config.systemd.package}/lib/systemd/systemd-time-wait-sync";
+          TimeoutStartSec = "30s"; # don't hang boot forever if there's no network
+        };
+      };
+
+      # On by default upstream, so this also turns it off.
+      hardware.raspberry-pi.config.all.dt-overlays.vc4-kms-v3d.enable = enableVc4;
     };
   };
 }

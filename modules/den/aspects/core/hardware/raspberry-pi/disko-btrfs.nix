@@ -28,7 +28,7 @@ in {
     '';
 
     includes = [
-      den.aspects.core.hardware.raspberry-pi.common
+      den.aspects.core.hardware.raspberry-pi
       den.aspects.core.disks.disko
       den.aspects.core.disks.esp
       den.aspects.core.disks.root-btrfs

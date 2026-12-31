@@ -1,25 +1,32 @@
 {
   amanako,
   den,
-  lib,
   inputs,
+  lib,
   ...
 }: {
   den.aspects.core.hardware.raspberry-pi.sd-image = {
     description = ''
-      Fallback to `nixos-raspberrypi`'s `sd-image` module (classic ext4 root, firmware on
-      `/boot/firmware`) for cases where disko is not used. Prefer
+      SD card image from `nixos-raspberrypi`'s `sd-image` module (classic ext4 root,
+      firmware on `/boot/firmware`), for a Pi without disko. Prefer
       `raspberry-pi.disko-btrfs` for btrfs/impermanence.
     '';
 
-    # It imports the board's module, which declares options used here.
-    includes = [den.aspects.core.hardware.raspberry-pi.common];
+    includes = [den.aspects.core.hardware.raspberry-pi];
 
-    nixos = {host, ...}:
-      lib.optionalAttrs (!amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.disko) {
-        imports = [
-          inputs.nixos-raspberrypi.nixosModules.sd-image
-        ];
-      };
+    nixos = {host, ...}: let
+      withDisko = amanako.lib.includesAspect {inherit host;} den.aspects.core.disks.disko;
+    in {
+      # Both define the root filesystem. Leave the module out, so that the
+      # assertion is reported and not the conflict.
+      imports = lib.optional (!withDisko) inputs.nixos-raspberrypi.nixosModules.sd-image;
+
+      assertions = [
+        {
+          assertion = !withDisko;
+          message = "core.hardware.raspberry-pi.sd-image: host ${host.name} also includes core.disks.disko, and both define the root filesystem. Include only one.";
+        }
+      ];
+    };
   };
 }

@@ -36,9 +36,10 @@ Keep its `chrootSupport` on: without it they fail with a misleading `No such fil
 
 ### Host aspect and settings
 
-A Raspberry Pi host aspect includes `den.aspects.core.hardware.raspberry-pi.common`
-and `den.aspects.core.hardware.raspberry-pi.disko-btrfs`, while the host entry selects the
-board model and disk settings:
+A Raspberry Pi host aspect includes `den.aspects.core.hardware.raspberry-pi` and
+`den.aspects.core.hardware.raspberry-pi.disko-btrfs`. `den.aspects.core.disks.zram` is a sensible addition, as a Pi has
+little RAM. Without disko, include `den.aspects.core.hardware.raspberry-pi.sd-image` instead of `disko-btrfs`. The host
+entry selects the board model and disk settings:
 
 ```nix
 # modules/hosts/<pi-host>/entry/<pi-host>.nix
