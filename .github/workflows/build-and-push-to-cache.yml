@@ -106,3 +106,36 @@ jobs:
       SUCCESS: Every aspect works alone
       FAILURE: An aspect needs another one without including it
     steps: *report
+
+  # GitHub leaves runs started through its API out of a commit's tick, but counts
+  # statuses, so give the commit one for every job of this run.
+  report-to-github:
+    needs: [build-hosts, check-aspects, report, report-aspects]
+    if: always()
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+      statuses: write
+    steps:
+      - name: Set the status of every job
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          api() {
+            curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github+json" "$@"
+          }
+          repo="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+
+          # This job is still running, so it is left out.
+          api "$repo/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" > jobs.json
+          jq -c '.jobs[] | select(.status == "completed") | {
+            context: .name,
+            state: ({success: "success", failure: "failure"}[.conclusion] // "error"),
+            description: "The job ended with: \(.conclusion)",
+            target_url: .html_url
+          }' jobs.json > statuses.jsonl
+
+          while read -r status; do
+            api -o /dev/null -X POST "$repo/statuses/$COMMIT" -d "$status"
+          done < statuses.jsonl
