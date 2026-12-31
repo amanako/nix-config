@@ -2,14 +2,11 @@
   den.aspects.ashikaga = {
     includes = [
       den.aspects.ashikaga._
-      den.aspects.core.impermanence.btrfs
       den.aspects.core.impermanence.btrfs.prune-old-roots
       den.aspects.core.power-management.power-daemon
 
       den.aspects.security.ssh
-      den.aspects.security.sops
       den.aspects.security.sops.user-passwords
-      den.aspects.security.tailscale
       den.aspects.security.tailscale.with-authkey
 
       den.aspects.core.display-managers.ly

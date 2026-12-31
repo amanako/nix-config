@@ -13,7 +13,6 @@
 
       den.aspects.utilities.anki.fleet-sync
       den.aspects.utilities.localsend
-      den.aspects.utilities.fcitx5
       den.aspects.utilities.mpv
       den.aspects.utilities.youtube-tui
       den.aspects.utilities.wifitui
@@ -42,11 +41,7 @@
       den.aspects.dev.shells.bash
       den.aspects.dev.shells.fish
       den.aspects.dev.tools._
-      den.aspects.dev.tools.starship
-      den.aspects.dev.tools.jujutsu
-      den.aspects.dev.tools.git
 
-      den.aspects.ui.launchers.vicinae
       den.aspects.ui.launchers.vicinae.with-extensions
       den.aspects.utilities.pdf-viewers.zathura
       den.aspects.ui.bars.waybar
@@ -71,7 +66,6 @@
       zen-browser.sync.account
       niri.full
 
-      nixvim.entry
       nixvim.opts
       nixvim.keymaps
       nixvim.clipboard
@@ -94,7 +88,6 @@
 
       nixvim.plugins.blink-cmp
       nixvim.plugins.lsp-lines
-      nixvim.plugins.masm
       nixvim.plugins.masm.with-debugger
       nixvim.plugins.lsp
       nixvim.plugins.noice

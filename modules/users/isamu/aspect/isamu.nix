@@ -12,7 +12,6 @@
       zen-browser.search.nix
       zen-browser.search.wikis
 
-      den.aspects.ui.launchers.vicinae
       den.aspects.ui.launchers.vicinae.with-extensions
       den.aspects.ui.notifications.dunst
       den.aspects.isamu.fcitx5
@@ -34,7 +33,6 @@
       den.aspects.extra.gaming.steam
       den.aspects.extra.gaming.optimizations
 
-      nixvim.entry
       nixvim.opts
       nixvim.keymaps
       nixvim.clipboard
@@ -60,12 +58,10 @@
 
       nixvim.plugins.blink-cmp
       nixvim.plugins.lsp-lines
-      nixvim.plugins.masm
       nixvim.plugins.masm.with-debugger
       nixvim.plugins.lsp
       nixvim.plugins.noice
       nixvim.plugins.trouble
-      nixvim.plugins.lsp
       nixvim.plugins.toggleterm
 
       nixvim.plugins.oravim
@@ -88,7 +84,6 @@
       den.aspects.dev.terminal.claude-code
 
       den.aspects.dev.editors.passenger
-      den.aspects.dev.editors.vscodium
       den.aspects.dev.editors.vscodium.cpp
       den.aspects.dev.editors.vscodium.cpp.toolchain
       den.aspects.dev.editors.vscodium.dart.flutter

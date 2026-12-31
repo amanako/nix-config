@@ -4,14 +4,12 @@
 
     includes = [
       den.aspects.kintoru._
-      den.aspects.core.hardware.raspberry-pi
       den.aspects.core.hardware.facter
       den.aspects.core.hardware.raspberry-pi.usb-gadget-ether-device
 
       den.aspects.core.disks.esp
       den.aspects.core.disks.root-btrfs
       den.aspects.core.zram
-      den.aspects.core.impermanence.btrfs
       den.aspects.core.impermanence.btrfs.prune-old-roots
 
       den.aspects.core.nix.common
@@ -20,7 +18,6 @@
 
       den.aspects.security.sops
       den.aspects.security.ssh
-      den.aspects.security.tailscale
       den.aspects.security.tailscale.with-authkey
       den.aspects.core.hardware.static-ipv4
       den.aspects.sys.pi-hole.with-dhcp
