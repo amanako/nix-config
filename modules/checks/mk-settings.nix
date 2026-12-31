@@ -20,6 +20,7 @@
       namespaces ? {},
       included,
       extraKeys ? {},
+      values ? {},
     }: let
       generator = amanako.lib.mkSettings {
         inherit aspects namespaces extraKeys;
@@ -36,7 +37,14 @@
     in {
       inherit (generator) reservedKeys;
       inherit (settings) declarationsOf;
-      inherit (lib.evalModules {modules = [{options.settings = settings.option;}];}) config;
+      inherit (lib.evalModules {
+        modules = [
+          {
+            options.settings = settings.option;
+            config.settings = values;
+          }
+        ];
+      }) config;
     };
 
     valuesOf = args: (settingsOf args).config.settings;
@@ -119,6 +127,46 @@
           included = ["a" "a/b"];
         });
         expected = true;
+      };
+
+      # Pair with the passing cases above: the messages can't be read here.
+      testSettingOfAnAspectNotIncludedThrows = {
+        expr = throws (valuesOf {
+          aspects.group = {
+            used.hostSettings.size = option "1G";
+            unused.hostSettings.size = option "2G";
+          };
+          included = ["group/used"];
+          values.group.unused.size = "3G";
+        });
+        expected = true;
+      };
+
+      testUnknownSettingThrows = {
+        expr = throws (valuesOf {
+          aspects.a.hostSettings.x = option "x";
+          included = ["a"];
+          values.a.y = "y";
+        });
+        expected = true;
+      };
+
+      testValues = {
+        expr = valuesOf {
+          aspects.a = {
+            hostSettings.x = option "x";
+            b.hostSettings.y = option "y";
+          };
+          included = ["a/b"];
+          values.a = {
+            x = "1";
+            b.y = "2";
+          };
+        };
+        expected.a = {
+          x = "1";
+          b.y = "2";
+        };
       };
 
       testExtraKeys = {

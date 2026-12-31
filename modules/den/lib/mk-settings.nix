@@ -15,6 +15,40 @@
 
   show = lib.concatStringsSep ".";
 
+  # Fails on settings no option exists for, as the module system does, but tells
+  # when they belong to an aspect that isn't included. `path` is where the type
+  # is used, below `settings`. `aspectFor` gets the path and value of such a
+  # setting and returns the path of its aspect, or null.
+  noOtherSettings = {
+    path,
+    aspectFor,
+    known,
+  }:
+    lib.mkOptionType {
+      name = "noOtherSettings";
+      description = "no other settings";
+      merge = loc: defs: let
+        inherit (lib.head defs) value;
+        name = lib.head (lib.attrNames value);
+        aspect = aspectFor (path ++ [name]) value.${name};
+        settings = lib.take (lib.length loc - lib.length path) loc;
+      in
+        throw (
+          if aspect != null
+          then ''
+            `${show (settings ++ aspect)}` is set, but `${show aspect}` isn't included there.
+            Include it, or an aspect that brings it, or remove its settings.
+          ''
+          else ''
+            The option `${show (loc ++ [name])}` does not exist. ${
+              if known == []
+              then "There are no settings at `${show loc}`."
+              else "Settings at `${show loc}`: ${lib.concatStringsSep ", " known}."
+            }
+          ''
+        );
+    };
+
   # A settings block may be:
   #   - a plain options attrset ({ foo = mkOption {...}; })
   #   - module-shaped ({ imports; config; options; })
@@ -78,6 +112,42 @@ in {
       childAspects path node
       |> lib.filterAttrs (name: hasSettingsDeep (path ++ [name]));
 
+    # Every aspect, included or not.
+    allAspects =
+      aspects
+      // (namespaces
+        |> lib.mapAttrs (_: lib.filterAttrs (name: _: !(isStructuralKey name)))
+        |> lib.filterAttrs (_: namespace: namespace != {}));
+
+    # The aspect the settings in `value` at `path` would be of: the deepest one
+    # on the way to the first of them. Null when none declares any there.
+    aspectFor = let
+      find = done: node: rest: value: let
+        name =
+          if rest != []
+          then lib.head rest
+          else if builtins.isAttrs value
+          then lib.findFirst (name: children ? ${name}) null (lib.attrNames value)
+          else null;
+        children = settingsChildren done node;
+        deeper =
+          if name == null || !(children ? ${name})
+          then null
+          else
+            find (done ++ [name]) children.${name} (lib.drop 1 rest) (
+              if rest != []
+              then value
+              else value.${name}
+            );
+      in
+        if deeper != null
+        then deeper
+        else if rest == [] && declaresSettings node
+        then done
+        else null;
+    in
+      find [] allAspects;
+
     # `context` is passed to settings blocks that are functions. `included` are the
     # resolved aspects (`<entity>.aspects`) to keep settings of; their `identity`
     # is the slash-joined attrpath, e.g. "core/displayManagers/ly".
@@ -92,7 +162,15 @@ in {
         children = settingsChildren path node;
         shadowed = lib.attrNames (builtins.intersectAttrs children own.options);
       in {
-        inherit (own) config;
+        config = lib.mkMerge [
+          own.config
+          {
+            _module.freeformType = noOtherSettings {
+              inherit path aspectFor;
+              known = lib.naturalSort (lib.unique (lib.attrNames own.options ++ lib.attrNames children));
+            };
+          }
+        ];
 
         # Imported, so that one clashing with a setting of its own fails instead
         # of being replaced.
@@ -137,10 +215,7 @@ in {
         else null;
 
       tree = let
-        pruned = prune [] (aspects
-          // (namespaces
-            |> lib.mapAttrs (_: lib.filterAttrs (name: _: !(isStructuralKey name)))
-            |> lib.filterAttrs (_: namespace: namespace != {})));
+        pruned = prune [] allAspects;
       in
         if pruned == null
         then {}

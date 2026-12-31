@@ -90,8 +90,9 @@ den.hosts.<architecture>.<host> = {
 
 Namespaces are the same without `den.aspects`: `settings.niri.mirror.targetOutput`.
 
-Settings exist only while the aspect is included. "The option `settings.…` does not exist"
-usually means it isn't, or that it is included on the other side.
+Settings exist only while the aspect is included. Setting them without it fails with
+"`settings.…` is set, but … isn't included there": include the aspect, or check that it isn't
+included on the other side.
 [settings.md](settings.md) explains how this works.
 
 ## Changing what has no setting
