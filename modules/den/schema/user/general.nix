@@ -53,7 +53,7 @@ in {
           example = true;
           description = ''
             Whether this primary user can also decrypt the secrets of every host
-            whose `core.hardware.deviceType` is `server`, such as a machine only
+            whose `basic.machine.type` is `server`, such as a machine only
             reached over SSH.
           '';
         };

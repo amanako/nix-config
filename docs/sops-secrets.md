@@ -97,7 +97,7 @@ an OpenRouter API key as the example.
 |---|---|
 | `assets/users/<username>/secrets/` | That user. |
 | `assets/hosts/<hostname>/secrets/` | The host and its primary users (`isPrimaryUser`). |
-| The same, when the host's `core.hardware.deviceType` is `server` | Also primary users of other hosts who set `sops.managesServers = true`. |
+| The same, when the host's `basic.machine.type` is `server` | Also primary users of other hosts who set `sops.managesServers = true`. |
 
 The last row is for machines only reached over SSH, whose secrets are managed from
 another computer.

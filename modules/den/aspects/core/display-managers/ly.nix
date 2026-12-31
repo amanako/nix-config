@@ -24,7 +24,7 @@
 
     nixos = {host, ...}: let
       inherit (host.settings.core.display-managers.ly) batteryID;
-      isLaptop = lib.attrByPath ["core" "hardware" "deviceType"] null host.settings == "laptop";
+      isLaptop = host.settings.basic.machine.type == "laptop";
     in {
       warnings = lib.optional (isLaptop && batteryID == null) ''
         core.display-managers.ly: ${host.name} is a laptop but `batteryID` is unset, so ly shows no battery charge.

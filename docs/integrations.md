@@ -38,7 +38,7 @@ includes it instead.
 | Aspect | Together with | What changes |
 |---|---|---|
 | `core.nix.nh.deploy-target` | `security.tailscale` | A deploy doesn't restart Tailscale, which could cut its own connection. |
-| `core.hardware`, `extra.performance.cachyos-kernel` | `core.hardware.facter` | Device type, GPUs and CPU come from the hardware report. |
+| `basic.machine`, `extra.performance.cachyos-kernel` | `core.hardware.facter` | GPUs, CPU and whether the host is a laptop come from the hardware report. |
 | `core.hardware.facter.modules` | `core.hardware.nvidia` | Leaves the graphics driver to it. |
 | `security.sops` | `core.impermanence` | Looks for its key in the persistent directory. |
 | Services with `hostSecrets` (`sys.grafana`, `sys.harmonia`, ...) | `security.sops` | Secrets come from this repository instead of a file you name. |

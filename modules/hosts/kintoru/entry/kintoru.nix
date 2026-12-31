@@ -3,7 +3,10 @@
     defaultChannel = "nixpkgs-stable";
 
     settings = {
-      basic.time.timeZone = "Europe/Belgrade";
+      basic = {
+        machine.type = "server";
+        time.timeZone = "Europe/Belgrade";
+      };
 
       core = {
         disks = {
@@ -14,7 +17,6 @@
         # Needed for the rolling-root service when impermanence is enabled.
         impermanence.btrfs.disk-partition = "/dev/mmcblk0p2";
         hardware = {
-          deviceType = "server";
           static-ipv4 = {
             interface = "end0";
             address = "192.168.100.81";

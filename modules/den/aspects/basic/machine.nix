@@ -5,13 +5,6 @@
     types
     ;
 
-  # facter's `hardware.system.form_factor`, from the SMBIOS chassis type.
-  deviceTypes = {
-    laptop = "laptop";
-    desktop = "desktop";
-    server = "server";
-  };
-
   manufacturers = {
     "10de" = "nvidia";
     "1002" = "amd";
@@ -28,27 +21,51 @@
     if parts == null
     then
       throw ''
-        core.hardware.gpus: the facter report lists a ${manufacturer} GPU at "${sysfsBusId}", which is not a PCI address
-        (<domain>:<bus>:<device>.<function>). Set core.hardware.gpus in the host entry instead.''
+        basic.machine.gpus: the facter report lists a ${manufacturer} GPU at "${sysfsBusId}", which is not a PCI address
+        (<domain>:<bus>:<device>.<function>). Set basic.machine.gpus in the host entry instead.''
     else "PCI:${field 1}@${field 0}:${field 2}:${field 3}";
 
   reportOf = host: lib.attrByPath ["core" "hardware" "facter" "report"] {} host.settings;
 in {
-  den.aspects.core.hardware = {
+  den.aspects.basic.machine = {
+    description = ''
+      What kind of device the host is and which GPUs it has, for other aspects to
+      read. Every host has it. On hosts including `core.hardware.facter`, the
+      GPUs come from the hardware report, and so does the type of a laptop. Any
+      other host has to set its type.
+    '';
+
     hostSettings = {host, ...}: let
       hardware = (reportOf host).hardware or {};
     in {
-      deviceType = mkOption {
+      type = mkOption {
         type = types.enum [
-          "unspecified"
           "desktop"
           "laptop"
           "server"
         ];
-        default = deviceTypes.${hardware.system.form_factor or ""} or "unspecified";
-        defaultText = "the facter report's form factor (`core.hardware.facter`), else \"unspecified\"";
+        # The scanner behind facter only tells laptops from the rest: a server
+        # is a "desktop" to it too, and a Raspberry Pi has no form factor at all.
+        default =
+          if hardware.system.form_factor or "" == "laptop"
+          then "laptop"
+          else
+            throw ''
+              basic.machine.type isn't set for `${host.name}`. Set it to "desktop", "laptop" or "server" in the host entry.
+              Only laptops are recognised, by the report of `core.hardware.facter`.'';
+        defaultText = "\"laptop\" if the facter report (`core.hardware.facter`) says so, else it has to be set";
         example = "server";
-        description = "Device on which host resides.";
+        description = ''
+          What kind of device the host is. Has to be set, except on a laptop with
+          a facter report. Other aspects go by it:
+
+          - `server`: Tailscale offers SSH, an exit node and `advertiseRoutes`,
+            users don't get the programs from their preferences, and primary
+            users of other hosts can opt in to its secrets (`sops.managesServers`).
+          - `laptop`: `core.hardware.nvidia` turns the GPU off while unused, with
+            `open` and `primeMode = "offload"`, and `core.display-managers.ly`
+            warns about a missing `batteryID`.
+        '';
       };
 
       gpus = mkOption {
@@ -111,5 +128,8 @@ in {
         '';
       };
     };
+
+    # Fails without a type even if nothing else on the host reads it.
+    nixos = {host, ...}: builtins.seq host.settings.basic.machine.type {};
   };
 }

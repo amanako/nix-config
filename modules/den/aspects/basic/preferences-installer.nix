@@ -19,10 +19,6 @@
       pkgs,
       ...
     }: let
-      # Every user gets this aspect, but `core.hardware` is only there when the
-      # host includes it; fall back to that option's own default.
-      deviceType = lib.attrByPath ["core" "hardware" "deviceType"] "unspecified" host.settings;
-
       lookup = name: lib.attrByPath (lib.splitString "." name) null pkgs;
 
       toPackage = program: let
@@ -59,7 +55,7 @@
           else null);
     in {
       home.packages =
-        if (deviceType == "server")
+        if (host.settings.basic.machine.type == "server")
         then []
         else
           (lib.unique (

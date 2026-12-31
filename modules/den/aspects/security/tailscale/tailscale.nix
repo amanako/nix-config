@@ -12,14 +12,12 @@ in {
   den.aspects.security.tailscale = {
     description = "The easiest, most secure way to use WireGuard and 2FA.";
 
-    includes = [den.aspects.core.hardware];
-
     hostSettings = {host, ...}: let
       # One DNS label, as Tailscale writes machine and tailnet names.
       label = "[a-z0-9]([a-z0-9-]*[a-z0-9])?";
     in {
       exitNode = let
-        isServer = host: lib.attrByPath ["settings" "core" "hardware" "deviceType"] "" host == "server";
+        isServer = host: host.settings.basic.machine.type == "server";
         serverHosts =
           den.hosts
           |> lib.concatMapAttrs (_: hosts: hosts)
@@ -95,10 +93,9 @@ in {
       pkgs,
       ...
     }: let
-      inherit (host.settings.core) hardware;
       inherit (host.settings.security) tailscale;
 
-      isServer = hardware.deviceType == "server";
+      isServer = host.settings.basic.machine.type == "server";
 
       # Tailscale performance best practice for exit nodes/subnet routers:
       # GRO forwarded UDP packets instead of segmenting them, cutting the

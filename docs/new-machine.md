@@ -67,7 +67,10 @@ Then create four files. [using-aspects.md](using-aspects.md) explains how they w
     repoRoot = "/home/<user>/nix-config"; # where `just rs` finds the repository
 
     settings = {
-      basic.time.timeZone = "Europe/London";
+      basic = {
+        machine.type = "desktop"; # or "laptop" or "server"
+        time.timeZone = "Europe/London";
+      };
 
       core = {
         disks = {
@@ -130,9 +133,10 @@ disk is the exception, since it can't be added later without formatting: see
 
 ### Hardware report
 
-`core.hardware.facter` reads a [nixos-facter][facter] report of the machine. GPUs with their PCI bus IDs and
-the device type then come from the hardware instead of being copied by hand, where mistakes fail
-quietly. `core.hardware.facter.modules` also takes the kernel modules, CPU microcode and firmware from it, which
+`core.hardware.facter` reads a [nixos-facter][facter] report of the machine. GPUs with their PCI bus IDs then
+come from the hardware instead of being copied by hand, where mistakes fail quietly. It also
+recognises laptops, so they can leave out `basic.machine.type`. It can't tell a server from a
+desktop, so other machines always have to set it. `core.hardware.facter.modules` also takes the kernel modules, CPU microcode and firmware from it, which
 a `hardware-configuration.nix` would otherwise list. Without a module for its disk a machine
 doesn't boot, so don't skip this:
 

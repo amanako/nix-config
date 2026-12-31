@@ -41,7 +41,7 @@ installs `monofont.package` plus the nixpkgs package backing each role (honourin
 - If a set preference is **not** a nixpkgs attribute (for example `"zen-twilight"`),
   it is skipped on the assumption an aspect provides it.
 - If a **fallback** cannot be resolved in nixpkgs, evaluation throws.
-- On hosts with `core.hardware.deviceType == "server"`, `preferences-installer`
+- On hosts with `basic.machine.type == "server"`, `preferences-installer`
   installs nothing (`home.packages = []`) so headless servers do not pull GUI
   browsers or terminals.
 

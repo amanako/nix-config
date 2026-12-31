@@ -23,11 +23,11 @@
           // attrs.sops or {};
       };
 
-    mkHost = name: deviceType: users: {
+    mkHost = name: type: users: {
       inherit name;
       users = users |> map (user: lib.nameValuePair user.userName user) |> lib.listToAttrs;
       settings = {
-        core.hardware = {inherit deviceType;};
+        basic.machine = {inherit type;};
         security.sops.publicKey = "age1${name}";
       };
     };

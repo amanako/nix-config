@@ -11,8 +11,6 @@
 in {
   den.aspects.core.hardware.nvidia = {
     includes = [
-      # Declares `gpus` and `deviceType`.
-      den.aspects.core.hardware
       (den.batteries.unfree [
         "nvidia-x11"
         "nvidia-settings"
@@ -21,29 +19,28 @@ in {
 
     hostConflicts.assertions = [
       ({host, ...}: let
-        cfg = host.settings.core.hardware;
         manufacturers =
-          cfg.gpus
+          host.settings.basic.machine.gpus
           |> map (gpu: gpu.manufacturer);
       in [
         {
           subject = [
-            "core.hardware.gpus"
+            "basic.machine.gpus"
           ];
           target = [
             "core.hardware.nvidia.prime"
           ];
           assertion = manufacturers == lib.unique manufacturers;
           message = ''
-            core.hardware.gpus: each manufacturer may appear at most once.
+            basic.machine.gpus: each manufacturer may appear at most once.
             `hardware.nvidia.prime` has a single `<manufacturer>BusId` per
             manufacturer, so a duplicate would silently drop a bus ID.
           '';
         }
       ])
       ({host, ...}: let
-        cfg = host.settings.core.hardware;
-        emptyBusId = cfg.gpus |> lib.filter (g: g.busId == "");
+        inherit (host.settings.core.hardware.nvidia) primeMode;
+        emptyBusId = host.settings.basic.machine.gpus |> lib.filter (g: g.busId == "");
       in [
         {
           subject = [
@@ -52,11 +49,11 @@ in {
           target = [
             "core.hardware.nvidia.prime"
           ];
-          assertion = cfg.nvidia.primeMode == null || emptyBusId == [];
+          assertion = primeMode == null || emptyBusId == [];
           message = ''
-            primeMode is set to ${toString cfg.nvidia.primeMode}, however
+            primeMode is set to ${toString primeMode}, however
             `busId` has a value of "" for these GPUs: ${emptyBusId |> lib.concatMapStringsSep "," (g: g.manufacturer)}.
-            For configuration reference ${host.name}.settings.core.hardware.gpus option.
+            For configuration reference ${host.name}.settings.basic.machine.gpus option.
           '';
         }
       ])
@@ -151,7 +148,7 @@ in {
         example = "offload";
         description = ''
           PRIME mode for hybrid graphics (integrated GPU + discrete NVIDIA GPU).
-          Requires at least two GPUs declared in `core.hardware.gpus`; on
+          Requires at least two GPUs declared in `basic.machine.gpus`; on
           single-GPU hosts this option is read-only (left at `null`). The modes
           are mutually exclusive:
 
@@ -167,10 +164,10 @@ in {
           Keep the default to leave `hardware.nvidia.prime` untouched.
         '';
         readOnly = let
-          cfg = host.settings.core.hardware;
-          isHybrid = builtins.length cfg.gpus >= 2;
+          inherit (host.settings.basic.machine) gpus;
+          isHybrid = builtins.length gpus >= 2;
           hasNvidia =
-            cfg.gpus
+            gpus
             |> lib.any (el: el.manufacturer == "nvidia");
           isHybridNvidia = isHybrid && hasNvidia;
         in
@@ -183,9 +180,9 @@ in {
       config,
       ...
     }: let
-      cfg = host.settings.core.hardware;
-      isLaptop = cfg.deviceType == "laptop";
-      inherit (cfg.nvidia) primeMode package open;
+      inherit (host.settings.basic.machine) gpus type;
+      inherit (host.settings.core.hardware.nvidia) primeMode package open;
+      isLaptop = type == "laptop";
       gpuNames = {
         nvidia = {
           busIdKey = "nvidiaBusId";
@@ -202,7 +199,7 @@ in {
       };
 
       busIds =
-        cfg.gpus
+        gpus
         |> map (gpu: {
           name = gpuNames.${gpu.manufacturer}.busIdKey;
           value = gpu.busId;
@@ -232,8 +229,8 @@ in {
       };
     in {
       services.xserver.videoDrivers =
-        lib.mkIf (cfg.gpus != [])
-        (cfg.gpus |> map (g: gpuNames.${g.manufacturer}.videoDriver) |> lib.unique);
+        lib.mkIf (gpus != [])
+        (gpus |> map (g: gpuNames.${g.manufacturer}.videoDriver) |> lib.unique);
 
       hardware.nvidia =
         {

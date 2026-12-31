@@ -13,9 +13,12 @@
 
   resticServer = {
     den = {
-      hosts.x86_64-linux.probe-server.settings.sys.restic.server = {
-        listenAddress = "0.0.0.0";
-        endpoint = "http://backup.example.org:8200/";
+      hosts.x86_64-linux.probe-server.settings = {
+        basic.machine.type = "server";
+        sys.restic.server = {
+          listenAddress = "0.0.0.0";
+          endpoint = "http://backup.example.org:8200/";
+        };
       };
       aspects.probe-server.includes = [den.aspects.sys.restic.server];
     };

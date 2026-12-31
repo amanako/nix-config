@@ -15,7 +15,7 @@
   # all hosts; `all` lists everyone.
   amanako.lib.sopsRecipients = hosts: let
     hostKey = host: lib.attrByPath ["security" "sops" "publicKey"] null host.settings;
-    isServer = host: lib.attrByPath ["core" "hardware" "deviceType"] null host.settings == "server";
+    isServer = host: host.settings.basic.machine.type == "server";
 
     usersOf = host: host.users |> lib.attrValues |> lib.filter (user: user.sops.agePublicKey != null);
     users = hosts |> lib.concatMap usersOf;

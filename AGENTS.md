@@ -535,7 +535,8 @@ relevant `includes` (a host/user aspect or parent aspect).
 (see `docs/new-machine.md`) and include `core.hardware.facter` (and `.modules`)
 instead of hand-writing GPUs, kernel modules and microcode. Then add
 `modules/hosts/<host>/entry/<host>.nix` with
-`den.hosts.x86_64-linux.<host> = { settings = { ... }; }` and (optionally)
+`den.hosts.x86_64-linux.<host> = { settings = { ... }; }`, with
+`basic.machine.type` (only a laptop with a facter report can leave it out), and (optionally)
 `modules/hosts/<host>/aspect/<host>.nix` for its aspect includes. Set
 `repoRoot` (or rely on a primary user's `repoRoot`).
 

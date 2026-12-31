@@ -31,6 +31,7 @@
 
       hosts.x86_64-linux.${host} = {
         repoRoot = "/probe";
+        settings.basic.machine.type = "desktop";
         users = {
           stylix-keeps.isPrimaryUser = true;
           stylix-refuses.isPrimaryUser = false;

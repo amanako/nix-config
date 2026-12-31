@@ -36,7 +36,6 @@
       den.aspects.core.boot.tweaks.plymouth
       den.aspects.core.boot.tweaks.silent
       den.aspects.core.display-managers.lemurs
-      den.aspects.core.hardware
       den.aspects.core.hardware.wireless-iwd
       den.aspects.core.nix.gc
       den.aspects.core.power-management.thermald
@@ -267,7 +266,10 @@
         hosts.${probe.system or probeSystem}.${host} = {
           # Some aspects link files from the repository checkout.
           repoRoot = "/probe";
-          settings = probe.hostSettings or {};
+          settings = lib.mkMerge [
+            {basic.machine.type = lib.mkDefault "desktop";}
+            (probe.hostSettings or {})
+          ];
           users.probe =
             {
               isPrimaryUser = true;

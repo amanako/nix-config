@@ -1,11 +1,10 @@
 # Hardware, GPUs, and networking
 
-Aspects under `modules/den/aspects/core/hardware/` cover host device metadata,
+Aspects under `modules/den/aspects/core/hardware/` cover
 GPU/NVIDIA PRIME configuration, networking, audio, Bluetooth, and board support.
 
 | Aspect | Purpose |
 |---|---|
-| `den.aspects.core.hardware` | Declares `deviceType` and `gpus` host settings. |
 | `den.aspects.core.hardware.nvidia` | NVIDIA driver, open kernel module toggle, and PRIME hybrid graphics. |
 | `den.aspects.core.hardware.network` | Enables NetworkManager and persists `/etc/NetworkManager/system-connections`. |
 | `den.aspects.core.hardware.wireless-iwd` | Enables `iwd` (as NetworkManager Wi-Fi backend) + `dhcpcd` + `wifitui`. |
@@ -18,7 +17,6 @@ GPU/NVIDIA PRIME configuration, networking, audio, Bluetooth, and board support.
 
 <!-- toc -->
 
-- [Device type (`core.hardware.deviceType`)](#device-type-corehardwaredevicetype)
 - [GPUs and NVIDIA PRIME](#gpus-and-nvidia-prime)
   * [Finding PCI bus IDs](#finding-pci-bus-ids)
   * [PRIME modes and constraints](#prime-modes-and-constraints)
@@ -27,25 +25,13 @@ GPU/NVIDIA PRIME configuration, networking, audio, Bluetooth, and board support.
 
 <!-- tocstop -->
 
-## Device type (`core.hardware.deviceType`)
-
-`host.settings.core.hardware.deviceType` is an enum (`"unspecified"`,
-`"desktop"`, `"laptop"`, `"server"`). With `core.hardware.facter` it defaults to
-what the report says, otherwise to `"unspecified"`. Several aspects across the repository branch on it:
-
-- `"server"` — `security.tailscale` enables `--ssh`, `--advertise-exit-node`,
-  `advertiseRoutes`, and `tailscale-gro-forwarding`;
-  `basic.preferences-installer` skips installing user GUI packages.
-- `"laptop"` — `core.hardware.nvidia` enables fine-grained GPU power management
-  when `open = true` and `primeMode = "offload"`.
-
 ## GPUs and NVIDIA PRIME
 
 ### Finding PCI bus IDs
 
 With `core.hardware.facter` the report fills in `gpus`, bus IDs included, so
 there is nothing to look up. Without it, hybrid-graphics machines (such as
-Optimus/AMD+NVIDIA laptops) must declare every GPU with its PCI bus ID under `host.settings.core.hardware.gpus`.
+Optimus/AMD+NVIDIA laptops) must declare every GPU with its PCI bus ID under `host.settings.basic.machine.gpus`.
 
 1. List VGA/3D controllers with domain-prefixed PCI slots:
 
@@ -66,8 +52,8 @@ Optimus/AMD+NVIDIA laptops) must declare every GPU with its PCI bus ID under `ho
 
 ```nix
 # modules/hosts/<host>/entry/<host>.nix
-settings.core.hardware = {
-  gpus = [
+settings = {
+  basic.machine.gpus = [
     {
       manufacturer = "amd";
       busId = "PCI:5@0:0:0";
@@ -78,7 +64,8 @@ settings.core.hardware = {
     }
   ];
 
-  nvidia.primeMode = "offload"; # needs two GPUs, one of them "nvidia"
+  # Needs two GPUs, one of them "nvidia".
+  core.hardware.nvidia.primeMode = "offload";
 };
 ```
 

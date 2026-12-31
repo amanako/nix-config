@@ -127,7 +127,7 @@ exposure needs no firewall rule.
 `--set-path` (multiple mounts on one Funnel port) is not supported yet, so two
 services cannot share a port even with different paths.
 
-Port 22 fails the build on hosts with Tailscale SSH (`deviceType = "server"`), which answers there
+Port 22 fails the build on hosts with Tailscale SSH (`basic.machine.type = "server"`), which answers there
 itself. That isn't a `ports` claim, as OpenSSH works next to it: Tailscale answers on the tailnet
 address, OpenSSH on all others.
 

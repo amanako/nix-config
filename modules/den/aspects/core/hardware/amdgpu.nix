@@ -1,17 +1,13 @@
-{den, ...}: {
+{
   den.aspects.core.hardware.amdgpu = {
-    # Declares `gpus`.
-    includes = [den.aspects.core.hardware];
-
     nixos = {
       host,
       pkgs,
       lib,
       ...
     }: let
-      cfg = host.settings.core.hardware;
       hasAmdgpu =
-        cfg.gpus
+        host.settings.basic.machine.gpus
         |> map (gpu: gpu.manufacturer)
         |> lib.elem "amd";
     in

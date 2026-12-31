@@ -13,6 +13,7 @@
     includes = [
       den.batteries.hostname
       den.batteries.mutual-provider
+      den.aspects.basic.machine
       den.aspects.basic.time
       den.aspects.basic.home-backup
       den.aspects.basic.remove-login-timeout

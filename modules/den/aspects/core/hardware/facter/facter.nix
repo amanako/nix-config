@@ -12,10 +12,9 @@ in {
   den.aspects.core.hardware.facter = {
     description = ''
       Read this host's nixos-facter hardware report, so hardware settings that
-      would otherwise be looked up by hand (`core.hardware.gpus`,
-      `core.hardware.deviceType`) default to what the report found. Values
-      set in the host entry still win, and without this aspect (or a report)
-      those settings keep their plain defaults.
+      would otherwise be looked up by hand (`basic.machine.gpus`, and
+      `basic.machine.type` on laptops) default to what the report found. Values
+      set in the host entry still win.
 
       Generate a report with `sudo just facter <host>`. Including
       `core.hardware.facter.modules` also hands it to nixpkgs' own facter

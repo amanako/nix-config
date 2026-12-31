@@ -55,7 +55,7 @@ the target; pass `diff=auto` for the deploy that first brings it there.
 A switch stops changed services, then starts them again on the new system. If
 the SSH connection drops between the two, the switch dies with it: the new
 system is running, but the stopped services stay down and nh writes no boot
-entry. Hosts with `core.hardware.deviceType = "server"` run Tailscale SSH
+entry. Hosts with `basic.machine.type = "server"` run Tailscale SSH
 (`tailscale up --ssh`), whose sessions end whenever `tailscaled` restarts. So
 on those hosts:
 

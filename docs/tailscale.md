@@ -126,7 +126,7 @@ On the **Machines** page of the admin console, open the menu of the new machine:
 1. **Disable key expiry** on servers. Otherwise the login expires, by default after 180
    days, and the host drops off the tailnet until someone logs in on it again. Tagged
    machines don't expire.
-2. **Edit route settings** on hosts with `deviceType = "server"`: turn on *Use as exit node*, and
+2. **Edit route settings** on hosts with `basic.machine.type = "server"`: turn on *Use as exit node*, and
    approve each of the `advertiseRoutes`. Until then clients can't use them.
 
 Tailscale SSH, which servers turn on, is governed by the `ssh` rules of the access controls, not by
@@ -137,9 +137,9 @@ tag. This repository doesn't manage the policy.
 ## Roles and automatic flags
 
 The base aspect derives behavior from
-`host.settings.core.hardware.deviceType`:
+`host.settings.basic.machine.type`:
 
-| Role | `deviceType` | Automatic flags and behavior |
+| Role | `basic.machine.type` | Automatic flags and behavior |
 |---|---|---|
 | Server | `"server"` | `--ssh`, `--advertise-exit-node`, and `--advertise-routes=<list>` when routes are set. Enables the `tailscale-gro-forwarding` oneshot. |
 | Client | anything else | No server flags. |
@@ -151,7 +151,7 @@ server that also uses one gets `"both"`. Hosts with neither role get `"none"`.
 Servers run `tailscale-gro-forwarding` at boot, which turns on
 `rx-udp-gro-forwarding` and turns off `rx-gro-list` on the default-route
 interface. This cuts per-packet WireGuard cost for forwarded traffic (needs
-Linux 6.2+ and Tailscale 1.54+). It is only installed for `deviceType =
+Linux 6.2+ and Tailscale 1.54+). It is only installed for `basic.machine.type =
 "server"` hosts.
 
 ## Exit node
@@ -191,7 +191,7 @@ an exit node:
 settings.security.tailscale.advertiseRoutes = ["192.0.2.0/24"];
 ```
 
-The flag is only added for `deviceType = "server"` hosts. On a client the
+The flag is only added for `basic.machine.type = "server"` hosts. On a client the
 setting has no effect and no warning: the value is silently ignored, because
 routing features would not enable IP forwarding anyway.
 
@@ -241,7 +241,7 @@ delete the machine in the admin console.
 - **`--ssh` opens the port; the ACL decides who can use it.** See
   [tailscale-exposure.md](tailscale-exposure.md) for exposing web services
   instead of shell access.
-- **The GRO oneshot is server-only.** Hosts with another `deviceType` never get
+- **The GRO oneshot is server-only.** Hosts with another `basic.machine.type` never get
   it, even if they forward traffic through Tailscale.
 
 [Tailscale]: https://tailscale.com
