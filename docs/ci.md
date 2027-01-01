@@ -43,8 +43,8 @@ On a push to `dev`, `main` or a lock update branch, everything runs in order:
    `main` is fast-forwarded to `dev`.
 3. GitHub reports the results back. They appear on Codeberg as the statuses `github/build-hosts` and
    `github/check-aspects` of the commit, next to the checks, and link to the run.
-   The commit on GitHub gets a status for every job once all have finished, as its tick leaves out runs that were
-   started by request.
+   The commit on GitHub also gets a status for every job, as its tick leaves out runs that were started by request.
+   They are pending from the start and get their results once all jobs have finished.
 
 Pull requests from other branches only get the checks: starting a build takes a secret. Run the rest
 yourself before merging one: see [Testing a pull request](#testing-a-pull-request).
