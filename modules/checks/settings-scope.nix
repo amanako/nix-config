@@ -22,7 +22,11 @@
     userSettings.u = option "user";
   };
 
-  scopeModule = {den, ...}: {
+  scopeModule = {
+    den,
+    niri,
+    ...
+  }: {
     den = {
       aspects = {
         scope-on-host = both;
@@ -32,9 +36,25 @@
         # Settings blocks that are functions get the entity's host too.
         scope-host-name.userSettings = {host, ...}: {name = option host.name;};
 
+        # A dot in the name isn't a level of the path.
+        "scope.dotted" = {
+          hm = {};
+          "nested.dotted".hm = {};
+        };
+
         scope-host.includes = [den.aspects.scope-on-host den.aspects.scope-to-users];
-        scope-user.includes = [den.aspects.scope-on-user den.aspects.scope-to-hosts den.aspects.scope-host-name];
+        scope-user.includes = [
+          den.aspects.scope-on-user
+          den.aspects.scope-to-hosts
+          den.aspects.scope-host-name
+          den.aspects."scope.dotted"
+          den.aspects."scope.dotted"."nested.dotted"
+          niri.cursor
+          niri."scope.dotted"
+        ];
       };
+
+      ful.niri."scope.dotted".hm = {};
 
       hosts.x86_64-linux.scope-host = {
         repoRoot = "/probe";
@@ -53,6 +73,11 @@
 
   scoped = den.hosts.x86_64-linux.scope-host;
 
+  userIncludes = amanako.lib.includesAspect {
+    host = scoped;
+    entity = scoped.users.scope-user;
+  };
+
   # The settings of the test aspects only.
   ofScope = settings: settings |> lib.filterAttrs (name: _: lib.hasPrefix "scope-" name);
 in {
@@ -61,7 +86,7 @@ in {
     system,
     ...
   }: let
-    inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests;
+    inherit (import ./_lib.nix {inherit lib pkgs;}) mkEvalTests throws;
   in {
     checks = lib.optionalAttrs (system == "x86_64-linux") {
       settings-scope = mkEvalTests "settings-scope" {
@@ -95,15 +120,43 @@ in {
                 entity = user;
               }
               den.aspects.scope-on-user;
-            # Not supported yet: throws instead of answering false.
-            namespace = (builtins.tryEval (includes {host = scoped;} den.ful.niri.full)).success;
           };
           expected = {
             hostOwn = true;
             hostFromUser = false;
             userOwn = true;
-            namespace = false;
           };
+        };
+
+        testIncludesNamespaceAspect = {
+          expr = let
+            inherit (den.ful.niri) cursor entry full;
+          in {
+            # `entry` is brought by `cursor`.
+            user = [cursor entry full] |> map userIncludes;
+            host = amanako.lib.includesAspect {host = scoped;} cursor;
+          };
+          expected = {
+            user = [true true false];
+            host = false;
+          };
+        };
+
+        testIncludesAspectWithDots = {
+          expr =
+            [
+              den.aspects."scope.dotted"
+              den.aspects."scope.dotted"."nested.dotted"
+              den.ful.niri."scope.dotted"
+            ]
+            |> map userIncludes;
+          expected = [true true true];
+        };
+
+        # A group or an inline aspect has no path to look for.
+        testIncludesAspectNeedsPath = {
+          expr = [den.ful.niri._ {nixos = {};}] |> map (aspect: throws (userIncludes aspect));
+          expected = [true true];
         };
       };
     };

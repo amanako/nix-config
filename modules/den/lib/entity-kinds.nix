@@ -106,9 +106,12 @@
     then null
     else if lib.hasPrefix "den.aspects." name
     then lib.removePrefix "den.aspects." name
-    # The top level of a namespace, e.g. `den.ful.niri.entry`.
+    # The top level of a namespace, e.g. `den.ful.niri.entry`. Any further dot is
+    # part of the aspect's own name.
     else if lib.hasPrefix "den.ful." name
-    then lib.replaceStrings ["."] ["/"] (lib.removePrefix "den.ful." name)
+    then let
+      parts = name |> lib.removePrefix "den.ful." |> lib.splitString ".";
+    in "${lib.head parts}/${parts |> lib.tail |> lib.concatStringsSep "."}"
     else null;
 
   # Shared by all hosts, so the aspects are walked once.

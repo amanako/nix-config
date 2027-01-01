@@ -74,8 +74,8 @@ Some aspects exclude each other instead, and the build says so: two bars or two 
 
    Leave out `entity` to ask about the host. If the other aspect also declares the
    option you set, use `lib.optionalAttrs`, as `extra.gaming.steam` does: it leaves the option out
-   entirely, while `lib.mkIf false` still mentions it and fails with "option does not exist". Namespace aspects aren't supported by `includesAspect` yet, so use
-   `user.hasAspect` for those.
+   entirely, while `lib.mkIf false` still mentions it and fails with "option does not exist". Namespace aspects work the same, as in
+   `includesAspect {...} niri.cursor`.
 
 Don't infer the aspect from what it leaves behind:
 

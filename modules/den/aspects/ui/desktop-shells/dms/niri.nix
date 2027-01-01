@@ -2,6 +2,7 @@
   amanako,
   den,
   dms,
+  niri,
   ...
 }: {
   dms.niri = {
@@ -18,15 +19,13 @@
       lib,
       ...
     }: let
-      cursorSettings = lib.attrByPath ["niri" "cursor"] {} user.settings;
+      includes = amanako.lib.includesAspect {
+        inherit host;
+        entity = user;
+      };
 
       colors =
-        if
-          amanako.lib.includesAspect {
-            inherit host;
-            entity = user;
-          }
-          den.aspects.extra.stylix
+        if includes den.aspects.extra.stylix
         then config.lib.stylix.colors.withHashtag
         else {
           base03 = "#948f99";
@@ -72,8 +71,8 @@
           hide-when-typing = true;
           hide-after-inactive-ms = 4004;
         }
-        // lib.optionalAttrs ((cursorSettings.name or null) != null) {
-          theme = cursorSettings.name;
+        // lib.optionalAttrs (includes niri.cursor && user.settings.niri.cursor.name != null) {
+          theme = user.settings.niri.cursor.name;
         };
 
       window-rules = [

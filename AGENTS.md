@@ -196,8 +196,8 @@ host includes an aspect itself:
   whether the user includes it, counting what its host sends it through
   `provides.to-users`.
 - A renamed or moved aspect fails at the call site instead of answering `false`.
-- Namespace aspects (`den.ful.*`, e.g. `noctalia.entry`) aren't supported yet
-  and throw; keep `user.hasAspect` for those.
+- Namespace aspects (`noctalia.entry`) work the same. Groups (`._`) and inline
+  aspects have no path, so asking for one throws.
 
 Don't use the `settings` tree as a membership test
 (`lib.hasAttrByPath [...] host.settings`): an aspect without settings has no
