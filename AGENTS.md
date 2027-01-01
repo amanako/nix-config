@@ -196,6 +196,15 @@ host includes an aspect itself:
   whether the user includes it, counting what its host sends it through
   `provides.to-users`.
 - A renamed or moved aspect fails at the call site instead of answering `false`.
+- Use it for users too, rather than `user.hasAspect`, which only counts aspects whose
+  content landed in the user: it is `false` in `hm` for an included aspect with only
+  `userSettings`, `includes` or `provides.to-hosts`.
+- The one place for `user.hasAspect` is the condition of a `den.lib.policy.when`, where the
+  includes aren't complete yet and `includesAspect` can't work. Only ask there
+  whether an aspect **is** included (`dev.shells.nushell.zellij`). Den asks again after
+  a "no", but not after a "yes", so `!user.hasAspect X` can hold before den has seen `X`.
+  Decide that in the class lambda with `includesAspect` instead. If it decides over an
+  include, make the condition fail the first time, as `dev.shells` does for its fallback shell.
 - Namespace aspects (`noctalia.entry`) work the same. Groups (`._`) and inline
   aspects have no path, so asking for one throws.
 

@@ -37,15 +37,6 @@
       It is recommended to use this version.
     '';
 
-    # Don't enable bar for users who don't include corresponding aspect
-    includes = [
-      (
-        den.lib.policy.when ({user, ...}: !user.hasAspect noctalia.bar) {
-          hm.programs.noctalia.settings.bar.default.enabled = false;
-        }
-      )
-    ];
-
     persistUser = {
       directories = [
         ".local/state/noctalia/clipboard"
@@ -66,7 +57,12 @@
         inputs.noctalia.homeModules.default
       ];
 
-      programs.noctalia.enable = true;
+      programs.noctalia = {
+        enable = true;
+
+        # Noctalia's own bar. `noctalia.bar` sets up another one, `main`.
+        settings.bar.default.enabled = false;
+      };
     };
   };
 }

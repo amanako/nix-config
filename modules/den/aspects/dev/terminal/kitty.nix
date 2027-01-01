@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -46,6 +47,7 @@ in {
     };
 
     hm = {
+      host,
       user,
       lib,
       pkgs,
@@ -61,7 +63,12 @@ in {
       programs.kitty = {
         enable = true;
 
-        enableGitIntegration = user.hasAspect den.aspects.dev.tools.git;
+        enableGitIntegration =
+          amanako.lib.includesAspect {
+            inherit host;
+            entity = user;
+          }
+          den.aspects.dev.tools.git;
         shellIntegration.mode = "enabled";
 
         font = {

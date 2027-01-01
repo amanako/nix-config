@@ -6,7 +6,7 @@ user's login shell.
 
 | Aspect | Purpose |
 |---|---|
-| `den.aspects.dev.shells` | Tracks `activeShells`, configures `defaultShell`, includes `default-shell-setter`, and falls back to `bash` if no shell is included. |
+| `den.aspects.dev.shells` | Tracks `activeShells`, configures `defaultShell`, includes `default-shell-setter`, and falls back to `bash` if no shell is included. Every user has it. |
 | `den.aspects.dev.shells.default-shell-setter` | Sets `user.shell`, enables every included shell on NixOS, and enables `programs.nix-your-shell`. |
 | `den.aspects.dev.shells.bash` | Enables `bash` and persists `.bash_history`. |
 | `den.aspects.dev.shells.fish` | Enables `fish` (plugins, `bat`/`eza`/`batman` aliases, `nix-your-shell`) and persists `.local/share/fish/fish_history`. |
@@ -22,12 +22,12 @@ user's login shell.
 
 ## Choosing shells
 
-Include `den.aspects.dev.shells` together with the shells you want. It provides
-`settings.dev.shells.defaultShell`, the login shell, which defaults to the first shell
-you include.
+Include the shells you want, such as `den.aspects.dev.shells.fish`. Every user already has
+`dev.shells` itself, which provides `settings.dev.shells.defaultShell`: the login shell. It defaults to the
+alphabetically first shell you include.
 
-If you include **no** shell subaspect at all, `dev.shells` automatically
-includes `dev.shells.bash` and sets `defaultShell = "bash"`.
+If you include **no** shell at all, `dev.shells` includes the fallback shell for you: `dev.shells.bash`,
+set by `fallbackShell` in `shells.nix`.
 
 ## Nushell integrations
 

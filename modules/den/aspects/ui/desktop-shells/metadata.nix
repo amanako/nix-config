@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -10,7 +11,11 @@
       react to their presence (e.g. claim keybinds only when no shell does).
     '';
 
-    userSettings = {user, ...}: let
+    userSettings = {
+      host,
+      user,
+      ...
+    }: let
       # The `.niri` sub-aspect of each shell is what claims the compositor
       # keybinds, so it is the marker for "this shell is active": the same
       # list the launchers conflict-manager uses to detect shell launchers.
@@ -33,7 +38,12 @@
         type = lib.types.listOf lib.types.str;
         default =
           shells
-          |> lib.filter (shell: user.hasAspect shell.aspect)
+          |> lib.filter (shell:
+            amanako.lib.includesAspect {
+              inherit host;
+              entity = user;
+            }
+            shell.aspect)
           |> map (shell: shell.name);
         description = "Names of the desktop shells active for the current user.";
         readOnly = true;

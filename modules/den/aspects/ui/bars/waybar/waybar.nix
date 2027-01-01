@@ -60,11 +60,16 @@
       inherit (user.preferences.effective) term;
       termCmd = cmd: "${term} -e ${cmd}";
 
-      hasBtop = user.hasAspect den.aspects.utilities.btop;
-      hasBluetui = user.hasAspect den.aspects.utilities.bluetui;
-      hasWifitui = user.hasAspect den.aspects.utilities.wifitui;
+      includes = amanako.lib.includesAspect {
+        inherit host;
+        entity = user;
+      };
+      hasNoctalia = includes noctalia.entry;
+      hasBtop = includes den.aspects.utilities.btop;
+      hasBluetui = includes den.aspects.utilities.bluetui;
+      hasWifitui = includes den.aspects.utilities.wifitui;
     in {
-      services.playerctld.enable = !user.hasAspect noctalia.entry;
+      services.playerctld.enable = !hasNoctalia;
 
       programs.waybar = {
         enable = true;
@@ -97,7 +102,7 @@
                   "tray"
                   "battery"
                 ]
-                ++ lib.optional (!user.hasAspect noctalia.entry) "mpris";
+                ++ lib.optional (!hasNoctalia) "mpris";
 
               modules-center = [
                 "clock"
@@ -320,7 +325,7 @@
               # standard MPRIS players). When noctalia is active, media is surfaced by noctalia
               # itself; this module is therefore omitted to avoid a permanently-empty slot.
             }
-            // lib.optionalAttrs (!user.hasAspect noctalia.entry) {
+            // lib.optionalAttrs (!hasNoctalia) {
               "mpris" = {
                 format = "  {dynamic}";
                 format-paused = " {status_icon} {dynamic}";

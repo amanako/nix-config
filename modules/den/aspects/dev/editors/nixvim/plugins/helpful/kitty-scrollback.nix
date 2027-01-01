@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   nixvim,
   ...
@@ -7,6 +8,7 @@
     includes = [nixvim.entry];
 
     hm = {
+      host,
       user,
       pkgs,
       lib,
@@ -20,7 +22,11 @@
         kitty = {
           # Since both aspects configure same settings for kitty in different ways.
           # Let kitty-scrollback only use this recommended settings when user doesn't enable direnv.
-          settings = lib.mkIf (!user.hasAspect den.aspects.dev.tools.direnv) {
+          settings = lib.mkIf (!(amanako.lib.includesAspect {
+              inherit host;
+              entity = user;
+            }
+            den.aspects.dev.tools.direnv)) {
             allow_remote_control = "socket-only";
             listen_on = "unix:/tmp/kitty";
           };

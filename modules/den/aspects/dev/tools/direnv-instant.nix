@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   inputs,
   ...
@@ -16,6 +17,7 @@
     ];
 
     hm = {
+      host,
       user,
       lib,
       ...
@@ -27,7 +29,12 @@
 
         programs.direnv-instant = {
           enable = true;
-          enableKittyIntegration = user.hasAspect den.aspects.dev.terminal.kitty;
+          enableKittyIntegration =
+            amanako.lib.includesAspect {
+              inherit host;
+              entity = user;
+            }
+            den.aspects.dev.terminal.kitty;
         };
       } {
         # The cached environment is replayed on every prompt, which overwrites

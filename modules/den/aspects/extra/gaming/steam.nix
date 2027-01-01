@@ -32,7 +32,12 @@
       lib,
       config,
       ...
-    }: {
+    }: let
+      includes = amanako.lib.includesAspect {
+        inherit host;
+        entity = user;
+      };
+    in {
       programs = {
         # Optional but useful packages.
         gamemode = {
@@ -61,7 +66,7 @@
 
             extraCompatPackages = let
               pkg =
-                if (user.hasAspect den.aspects.extra.bleeding-edge.chaotic)
+                if includes den.aspects.extra.bleeding-edge.chaotic
                 then pkgs.proton-cachyos-bin_edge
                 else pkgs.proton-ge-bin;
             in [
@@ -70,11 +75,7 @@
           }
           # `optimizations` also declares this option. Without it, even a
           # `lib.mkIf false` here fails with "option does not exist".
-          // lib.optionalAttrs (amanako.lib.includesAspect {
-              inherit host;
-              entity = user;
-            }
-            den.aspects.extra.gaming.optimizations) {
+          // lib.optionalAttrs (includes den.aspects.extra.gaming.optimizations) {
             platformOptimizations.enable = true;
           };
       };
