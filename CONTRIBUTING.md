@@ -28,8 +28,9 @@ a mirror that gets overwritten, with disabled pull requests and issues so if pos
 
 Some things the checks will ask of you:
 
-- **An aspect no host or user includes** needs a probe in
-  [`modules/checks/probes.nix`](modules/checks/probes.nix), so that it keeps being evaluated.
+- **Every aspect has to work alone.** If yours needs a setting or filesystem that only the host or user can provide, add it
+  to [`modules/checks/_aspects-alone.nix`](modules/checks/_aspects-alone.nix). An aspect doing something different next to another
+  one, or without it, also deserves a probe in [`modules/checks/probes.nix`](modules/checks/probes.nix).
 - **`flake.nix` is generated.** Declare inputs in the module using them and
   run `just fwrite`.
 

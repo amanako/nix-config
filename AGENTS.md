@@ -355,7 +355,8 @@ Besides evaluating every host, `flake check` runs the checks in
 - **Collector unit tests** (`*-collector.nix`): call a collector's class lambda
   with synthetic quirk data via `mkEvalTests` (`_lib.nix`). No host is
   evaluated.
-- **Probes** (`probes.nix`): aspects no real host or user includes are
+- **Probes** (`probes.nix`): what neither a real host nor `check-aspects` covers
+  (aspects together, other settings, or one without those it integrates with) is
   evaluated on throwaway hosts `probe-<name>`, each in its own second
   evaluation of the flake, so they never reach real outputs. A probe
   forces the system's `drvPath` (evaluates everything, builds nothing).
@@ -365,9 +366,9 @@ Besides evaluating every host, `flake check` runs the checks in
 - **`niri-config`**: builds every real user's niri config, which runs
   `niri validate` on it. The other checks only evaluate, so they miss values
   that have the right type but that niri rejects.
-- **`aspect-coverage`**: every aspect must be reached by a real host or user,
-  by a probe, or be listed in `ignored` with a reason. When an aspect becomes
-  unused, add it to a probe (with any settings it requires) or delete it.
+- **`aspect-coverage`**: every aspect must be evaluated somewhere. `check-aspects` does
+  that for all but parts (`partOf`), which a real host or user or a probe has to get, and those
+  listed in `ignored` with a reason. Also checks rules for aspects, such as no parametric ones.
 - **`reserved-keys`**: an aspect spread over several files may set each reserved
   key (`hostSettings`, `userSettings`, `hostSecrets`, `partOf`, `entityKinds`) in
   one of them only. Den keeps the last definition and drops the others silently.

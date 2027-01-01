@@ -1,7 +1,10 @@
-# Probe evaluations: aspects that no real host or user includes are evaluated
-# on throwaway hosts, so options that went stale upstream, or dependencies an
-# aspect assumes but never includes, fail in CI instead of on the next machine
-# that includes them.
+# Probe evaluations: aspects are evaluated on throwaway hosts, so options that
+# went stale upstream, or dependencies an aspect assumes but never includes, fail
+# in CI instead of on the next machine that includes them.
+#
+# Every aspect is evaluated alone (`aspectsAlone`). `probes` are for what that
+# can't show and no real host has: aspects together, other settings, or one
+# without the aspects it integrates with.
 #
 # Probe hosts exist only in a second evaluation of this flake (`probed`), so
 # they never reach the real outputs (`nixosConfigurations`, `packages.hosts`,
@@ -29,35 +32,12 @@
   probes = {
     den,
     dms,
-    nixvim,
     niri,
     noctalia,
     noctalia-shell,
     zen-browser,
     ...
   }: {
-    # Small host features that don't conflict, evaluated together.
-    host-extras.host = [
-      den.aspects.core.boot.tweaks.plymouth
-      den.aspects.core.boot.tweaks.silent
-      den.aspects.core.display-managers.lemurs
-      den.aspects.core.hardware.wireless-iwd
-      den.aspects.core.nix.gc
-      den.aspects.core.power-management.thermald
-      den.aspects.core.power-management.auto-cpufreq
-    ];
-
-    facter = {
-      host = [den.aspects.core.hardware.facter];
-      hostSettings.core.hardware.facter.reportPath = ../../assets/hosts/kusunoki/facter.json;
-    };
-
-    raspberry-pi-sd-image = {
-      system = "aarch64-linux";
-      host = [den.aspects.core.hardware.raspberry-pi.sd-image];
-      hostSettings.core.hardware.raspberry-pi.board = "raspberry-pi-4";
-    };
-
     luks = {
       host = [
         den.aspects.core.disks.esp
@@ -73,17 +53,6 @@
         den.aspects.core.disks.root-ext4
       ];
       hostSettings.core.disks.devicePath = "/dev/probe";
-    };
-
-    tailscale-forgejo = {
-      host = [
-        den.aspects.sys.tailscale-exposure.forgejo
-        den.aspects.sys.tailscale-exposure.forgejo-ssh
-      ];
-      hostSettings = {
-        sys.forgejo.user = "git";
-        security.tailscale.tailnet = "tail000000.ts.net";
-      };
     };
 
     # Reached directly, without any exposure.
@@ -178,16 +147,6 @@
       ];
       userSettings.ui.bars.waybar.location = "London, UK";
     };
-
-    neovim.user = [den.aspects.dev.editors.neovim];
-
-    nixvim-plugins.user = [
-      nixvim.plugins.competitest
-      nixvim.plugins.easy-dotnet
-      nixvim.plugins.luasnip
-      nixvim.plugins.mini-files
-      nixvim.plugins.undotree
-    ];
 
     zen-examples.user = [
       zen-browser.full
@@ -492,7 +451,15 @@ in {
 
     probeEntities = probeHosts |> lib.mapAttrsToList (name: probed: probed.den.hosts.${probesOutline.${name}.system or probeSystem}."probe-${name}");
 
-    covered = lib.genAttrs (resolvedBy realHosts ++ resolvedBy probeEntities ++ lib.attrNames ignored) (_: true);
+    # Parts of another aspect aren't evaluated alone, so something has to bring them.
+    covered =
+      lib.genAttrs (
+        resolvedBy realHosts
+        ++ resolvedBy probeEntities
+        ++ (aspectsAlone |> lib.attrValues |> lib.concatMap lib.attrNames)
+        ++ lib.attrNames ignored
+      )
+      (_: true);
   in {
     legacyPackages = {
       aspectsAlone = lib.optionalAttrs (system == probeSystem) aspectsAlone;
@@ -517,7 +484,8 @@ in {
     # a top-level shape that depends on `system` makes that probe fail.
     checks = lib.optionalAttrs (system == probeSystem) {
       aspect-coverage = mkEvalTests "aspect-coverage" {
-        # A new aspect nothing includes must get a probe or an `ignored` reason.
+        # A part (`partOf`) no host, user or probe gets is never evaluated: add a probe
+        # with the aspect it belongs to, or delete it.
         testEveryAspectIsCovered = {
           expr = allAspects |> lib.filter (aspect: !(covered ? ${aspect}));
           expected = [];
