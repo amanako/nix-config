@@ -367,6 +367,9 @@ Besides evaluating every host, `flake check` runs the checks in
 - **`aspect-coverage`**: every aspect must be reached by a real host or user,
   by a probe, or be listed in `ignored` with a reason. When an aspect becomes
   unused, add it to a probe (with any settings it requires) or delete it.
+- **`reserved-keys`**: an aspect spread over several files may set each reserved
+  key (`hostSettings`, `userSettings`, `hostSecrets`, `partOf`, `entityKinds`) in
+  one of them only. Den keeps the last definition and drops the others silently.
 
 `just check-aspects [path]` evaluates every aspect as the only one of a host or user, so
 one that needs another aspect without including it fails. It takes about 20

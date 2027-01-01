@@ -43,6 +43,9 @@ purely a _declaration_ — it has no behavior on its own.
 `userSettings` is effectively a **typed, tree-addressable config bus**: any
 aspect can read any `user.settings.<path>`, not just the one that declared it.
 
+An aspect may be spread over several files, but each of these keys has to be in one of them only:
+den keeps the last definition and drops the others. The `reserved-keys` check fails on that.
+
 ### `hostSettings` vs `userSettings`
 
 The only difference between `hostSettings` and `userSettings` is **scope, not
