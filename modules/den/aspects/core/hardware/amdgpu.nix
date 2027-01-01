@@ -1,38 +1,39 @@
-{
+{amanako, ...}: {
   den.aspects.core.hardware.amdgpu = {
-    nixos = {
-      host,
-      pkgs,
-      lib,
-      ...
-    }: let
-      hasAmdgpu =
-        host.settings.basic.machine.gpus
-        |> map (gpu: gpu.manufacturer)
-        |> lib.elem "amd";
-    in
-      lib.optionalAttrs hasAmdgpu {
-        environment.systemPackages = [
-          pkgs.lact
-        ];
-        systemd.packages = [pkgs.lact];
-        systemd.services.lactd.wantedBy = ["multi-user.target"];
-        services.lact.enable = true;
+    description = ''
+      AMD GPUs: loads the driver early in boot, and adds 32-bit graphics libraries
+      and LACT for monitoring and tuning.
+    '';
 
-        hardware = {
-          graphics = {
-            enable = true;
-            enable32Bit = true;
-          };
+    hostConflicts.warnings = [
+      (amanako.lib.missingGpuWarning {
+        aspect = "core.hardware.amdgpu";
+        manufacturer = "amd";
+      })
+    ];
 
-          amdgpu = {
-            initrd.enable = true;
-          };
+    nixos = {pkgs, ...}: {
+      environment.systemPackages = [
+        pkgs.lact
+      ];
+      systemd.packages = [pkgs.lact];
+      systemd.services.lactd.wantedBy = ["multi-user.target"];
+      services.lact.enable = true;
 
-          firmware = [
-            pkgs.linux-firmware
-          ];
+      hardware = {
+        graphics = {
+          enable = true;
+          enable32Bit = true;
         };
+
+        amdgpu = {
+          initrd.enable = true;
+        };
+
+        firmware = [
+          pkgs.linux-firmware
+        ];
       };
+    };
   };
 }

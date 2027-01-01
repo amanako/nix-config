@@ -1,4 +1,5 @@
 {
+  amanako,
   den,
   lib,
   ...
@@ -17,12 +18,38 @@ in {
       ])
     ];
 
+    hostConflicts.warnings = [
+      (amanako.lib.missingGpuWarning {
+        aspect = "core.hardware.nvidia";
+        manufacturer = "nvidia";
+      })
+    ];
+
     hostConflicts.assertions = [
       ({host, ...}: let
+        inherit (host.settings.core.hardware.nvidia) primeMode;
         manufacturers =
           host.settings.basic.machine.gpus
           |> map (gpu: gpu.manufacturer);
       in [
+        {
+          subject = [
+            "core.hardware.nvidia"
+          ];
+          target = [
+            "basic.machine.gpus"
+          ];
+          assertion = primeMode == null || (lib.length manufacturers >= 2 && lib.elem "nvidia" manufacturers);
+          message = ''
+            core.hardware.nvidia.primeMode: "${toString primeMode}" needs at least two GPUs
+            in basic.machine.gpus of ${host.name}, one of them from nvidia. It lists: ${
+              if manufacturers == []
+              then "none"
+              else lib.concatStringsSep ", " manufacturers
+            }.
+            Include `core.hardware.facter` to have them detected, or list them in the host entry.
+          '';
+        }
         {
           subject = [
             "basic.machine.gpus"
@@ -30,9 +57,9 @@ in {
           target = [
             "core.hardware.nvidia.prime"
           ];
-          assertion = manufacturers == lib.unique manufacturers;
+          assertion = primeMode == null || manufacturers == lib.unique manufacturers;
           message = ''
-            basic.machine.gpus: each manufacturer may appear at most once.
+            basic.machine.gpus: each manufacturer may appear at most once with `primeMode`.
             `hardware.nvidia.prime` has a single `<manufacturer>BusId` per
             manufacturer, so a duplicate would silently drop a bus ID.
           '';
@@ -80,7 +107,7 @@ in {
       ])
     ];
 
-    hostSettings = {host, ...}: {
+    hostSettings = {
       # Every channel nixpkgs knows of; whether the host's kernel package set
       # provides the chosen one is asserted in the `nixos` lambda, where that
       # kernel is known.
@@ -148,9 +175,8 @@ in {
         example = "offload";
         description = ''
           PRIME mode for hybrid graphics (integrated GPU + discrete NVIDIA GPU).
-          Requires at least two GPUs declared in `basic.machine.gpus`; on
-          single-GPU hosts this option is read-only (left at `null`). The modes
-          are mutually exclusive:
+          Requires at least two GPUs in `basic.machine.gpus`, one of them from
+          nvidia. The modes are mutually exclusive:
 
           - `offload` renders on the integrated GPU and keeps the discrete GPU
             asleep until explicitly requested via the generated `nvidia-offload`
@@ -163,15 +189,6 @@ in {
 
           Keep the default to leave `hardware.nvidia.prime` untouched.
         '';
-        readOnly = let
-          inherit (host.settings.basic.machine) gpus;
-          isHybrid = builtins.length gpus >= 2;
-          hasNvidia =
-            gpus
-            |> lib.any (el: el.manufacturer == "nvidia");
-          isHybridNvidia = isHybrid && hasNvidia;
-        in
-          !isHybridNvidia;
       };
     };
 
@@ -228,9 +245,12 @@ in {
         powerManagement.finegrained = true;
       };
     in {
+      # NixOS only installs the driver if `nvidia` is listed here, which `gpus`
+      # doesn't ensure: it may be empty without a facter report.
       services.xserver.videoDrivers =
-        lib.mkIf (gpus != [])
-        (gpus |> map (g: gpuNames.${g.manufacturer}.videoDriver) |> lib.unique);
+        gpus
+        |> map (gpu: gpuNames.${gpu.manufacturer}.videoDriver)
+        |> (drivers: lib.unique (drivers ++ ["nvidia"]));
 
       hardware.nvidia =
         {

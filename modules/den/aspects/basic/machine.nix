@@ -124,7 +124,7 @@ in {
           Each entry specifies a GPU manufacturer and its PCI bus ID.
           This option is transformed and passed to `services.xserver.videoDrivers` so it should represent order of trial of gpus on boot.
           On laptops it is recommended keeping nvidia last.
-          Mainly made for laptops. Desktop users may just include `den.aspects.core.hardware.nvidia` aspect.
+          Only needed for `core.hardware.nvidia.primeMode`. Other hosts may just include the aspect of their GPU.
         '';
       };
     };

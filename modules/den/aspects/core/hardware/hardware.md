@@ -6,6 +6,7 @@ GPU/NVIDIA PRIME configuration, networking, audio, Bluetooth, and board support.
 | Aspect | Purpose |
 |---|---|
 | `den.aspects.core.hardware.nvidia` | NVIDIA driver, open kernel module toggle, and PRIME hybrid graphics. |
+| `den.aspects.core.hardware.amdgpu` | AMD graphics from early boot, 32-bit libraries, and LACT. |
 | `den.aspects.core.hardware.network` | Enables NetworkManager and persists `/etc/NetworkManager/system-connections`. |
 | `den.aspects.core.hardware.wireless-iwd` | Enables `iwd` (as NetworkManager Wi-Fi backend) + `dhcpcd` + `wifitui`. |
 | `den.aspects.core.hardware.static-ipv4` | Static IPv4 address for one interface through `dhcpcd`. |
@@ -71,8 +72,8 @@ settings = {
 
 The order in `gpus` is passed to `services.xserver.videoDrivers`; on laptops,
 listing the integrated GPU alongside NVIDIA keeps the iGPU driver available. Each
-`manufacturer` (`"nvidia"`, `"amd"`, `"intel"`) may appear **at most once**
-(enforced by `hostConflicts`).
+`manufacturer` (`"nvidia"`, `"amd"`, `"intel"`) may appear **at most once** with
+`primeMode` (enforced by `hostConflicts`).
 
 ### PRIME modes and constraints
 
@@ -99,8 +100,9 @@ listing the integrated GPU alongside NVIDIA keeps the iGPU driver available. Eac
 
 ## Caveats
 
-- **Desktop single-GPU NVIDIA hosts** only need to include `core.hardware.nvidia`
-  (leave `gpus` empty and `primeMode` at `null`).
+- **Without `primeMode`**, as on desktops, including `core.hardware.nvidia` or
+  `core.hardware.amdgpu` is enough: `gpus` can stay empty. With a hardware report or a
+  filled-in `gpus`, including the one for a GPU the host doesn't have gives a warning.
 - **Pre-Turing GPUs** (GTX 10xx and older) fail to load with `open = true`; set
   `settings.core.hardware.nvidia.open = false`.
 
