@@ -89,4 +89,4 @@ Don't infer the aspect from what it leaves behind:
 by a name from the settings.
 
 Then add a row above. To make sure the aspect still works alone, add it to the
-`without-integrations` probe in `modules/checks/probes.nix`.
+`without-integrations` probe in `modules/checks/probes.nix` and run `just check-aspects probes`.

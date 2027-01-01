@@ -2,9 +2,12 @@
 # Evaluate every aspect as the only one its host or user includes, to find the
 # ones that need another aspect without including it. What an aspect needs from
 # its entity (settings, a filesystem) is in modules/checks/_aspects-alone.nix.
+# Also evaluates the probes (modules/checks/probes.nix), aspects tried together
+# or without one they integrate with, as `probes.<name>`.
 #
 # Usage: check-aspects.sh [path]
-#   path        Only aspects whose path starts with it, e.g. `nixvim.plugins`.
+#   path        Only aspects whose path starts with it, e.g. `nixvim.plugins`,
+#               or only the probes with `probes`.
 #   JOBS=n      Evaluate n at once. Each takes about 2 GB of memory.
 #   SHARD=i/n   Evaluate only the i-th of n parts, as CI does.
 set -euo pipefail
@@ -21,13 +24,19 @@ if [ -z "${JOBS:-}" ]; then
   JOBS=$((JOBS < 1 ? 1 : JOBS))
 fi
 
-output=".#legacyPackages.x86_64-linux.aspectsAlone"
+packages=".#legacyPackages.x86_64-linux"
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
-export output logs
+export packages logs
 
-all=$(nix --accept-flake-config eval --raw "$output" --apply \
-  'kinds: builtins.concatStringsSep "" (builtins.concatMap (kind: map (aspect: "${kind} ${aspect}\n") (builtins.attrNames kinds.${kind})) (builtins.attrNames kinds))')
+all=$(nix --accept-flake-config eval --raw "$packages" --apply \
+  '{aspectsAlone, probes, ...}: let
+    lines = kind: prefix: set: map (name: "${kind} ${prefix}${name}\n") (builtins.attrNames set);
+  in
+    builtins.concatStringsSep "" (
+      lines "probe" "probes/" probes
+      ++ builtins.concatMap (kind: lines kind "" aspectsAlone.${kind}) (builtins.attrNames aspectsAlone)
+    )')
 
 aspects=$(awk -v prefix="$prefix" -v shard="${shard%/*}" -v shards="${shard#*/}" \
   'index($2, prefix) == 1 && n++ % shards == shard - 1' <<<"$all")
@@ -40,7 +49,11 @@ fi
 check() {
   local kind="$1" aspect="$2"
   local log="$logs/$kind-${aspect//\//.}"
-  if nix --accept-flake-config eval --raw "$output.$kind.\"$aspect\"" >/dev/null 2>"$log"; then
+  local output="aspectsAlone.$kind.\"$aspect\""
+  if [ "$kind" = probe ]; then
+    output="probes.\"${aspect#probes/}\""
+  fi
+  if nix --accept-flake-config eval --raw "$packages.$output" >/dev/null 2>"$log"; then
     echo "ok      $kind ${aspect//\//.}"
     rm "$log"
   else
@@ -49,18 +62,22 @@ check() {
 }
 export -f check
 
-echo "Evaluating $(wc -l <<<"$aspects") aspects alone, $JOBS at once."
+echo "Evaluating $(grep -vc '^probe ' <<<"$aspects") aspects alone and $(grep -c '^probe ' <<<"$aspects") probes, $JOBS at once."
 xargs -P "$JOBS" -L 1 bash -c 'check "$@"' _ <<<"$aspects"
 
 failed=("$logs"/*)
 if [ ! -e "${failed[0]}" ]; then
-  echo "Every aspect works alone."
+  echo "Everything works."
   exit 0
 fi
 
 for log in "${failed[@]}"; do
   name="${log##*/}"
-  printf '\n== %s (as the only aspect of a %s)\n' "${name#*-}" "${name%%-*}"
+  if [[ $name == probe-* ]]; then
+    printf '\n== %s (modules/checks/probes.nix)\n' "${name#*-}"
+  else
+    printf '\n== %s (as the only aspect of a %s)\n' "${name#*-}" "${name%%-*}"
+  fi
   # The last error is the cause, the ones before it only lead there.
   tac "$log" | awk '{print} /^ *error:/ {exit}' | tac
 done

@@ -313,7 +313,7 @@ that the generated flake is unchanged.
 | `secret name_or_path`              |       | Create or edit an encrypted secret; without one, list them |
 | `anki-sync-secret user@host`       |       | Create a user's account secrets for the Anki sync server |
 | `restic-secret host`               |       | Create the password a host logs in to its restic server with |
-| `check-aspects path`               |       | Check that every aspect (or those under `path`) works alone |
+| `check-aspects path`               |       | Check that every aspect works alone, and the probes (or only those under `path`) |
 | `secrets-sync`                     |       | `files` + update who can decrypt existing secrets     |
 | `repl`                             | `r`   | `nix repl` on this flake                              |
 | `fwrite`                           | `fw`  | Regenerate `flake.nix` from `flake-file` inputs       |
@@ -357,10 +357,11 @@ Besides evaluating every host, `flake check` runs the checks in
   evaluated.
 - **Probes** (`probes.nix`): aspects no real host or user includes are
   evaluated on throwaway hosts `probe-<name>`, each in its own second
-  evaluation of the flake, so they never reach real outputs. A probe check
+  evaluation of the flake, so they never reach real outputs. A probe
   forces the system's `drvPath` (evaluates everything, builds nothing).
-  `knownFailure = "<reason>"` marks a probe expected to fail; its check fails
-  once the probe evaluates, so remove the marker then.
+  `knownFailure = "<reason>"` marks a probe expected to fail; it fails
+  once the probe evaluates, so remove the marker then. They take too long for
+  `flake check`, which doesn't run them: use `just check-aspects probes`.
 - **`niri-config`**: builds every real user's niri config, which runs
   `niri validate` on it. The other checks only evaluate, so they miss values
   that have the right type but that niri rejects.
@@ -374,7 +375,7 @@ Besides evaluating every host, `flake check` runs the checks in
 `just check-aspects [path]` evaluates every aspect as the only one of a host or user, so
 one that needs another aspect without including it fails. It takes about 20
 minutes for all of them, so it isn't part of `flake check`: run it for the aspects you add or
-change (`just check-aspects nixvim.plugins`). Fix a failure with an include. Only what
+change (`just check-aspects nixvim.plugins`). Without a path it also evaluates the probes. Fix a failure with an include. Only what
 the entity itself has to provide (a required setting, a filesystem) goes into
 `modules/checks/_aspects-alone.nix`. An aspect that evaluates but does nothing passes.
 

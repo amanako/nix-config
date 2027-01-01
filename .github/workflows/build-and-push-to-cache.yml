@@ -45,8 +45,8 @@ jobs:
           nix run nixpkgs#cachix -- push amanako \
             $(cat /tmp/out-paths.txt)
 
-  # Every aspect as the only one of a host or user (`just check-aspects`). Here
-  # rather than in Woodpecker, as it takes over an hour of CPU time.
+  # Every aspect as the only one of a host or user, and the probes
+  # (`just check-aspects`). Here rather than in Woodpecker, as it takes over an hour of CPU time.
   check-aspects:
     runs-on: ubuntu-26.04
     strategy:
@@ -63,7 +63,7 @@ jobs:
           ref: ${{ env.COMMIT }}
       - uses: samueldr/lix-gha-installer-action@a0fee77b2a98bb7c5c0ed7ae6d6ad4903dbdad0d
 
-      - name: Evaluate every aspect alone
+      - name: Evaluate every aspect alone and the probes
         env:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: ./scripts/check-aspects.sh
@@ -103,8 +103,8 @@ jobs:
     env:
       CONTEXT: github/check-aspects
       RESULT: ${{ needs.check-aspects.result }}
-      SUCCESS: Every aspect works alone
-      FAILURE: An aspect needs another one without including it
+      SUCCESS: Every aspect works alone, and so do the probes
+      FAILURE: An aspect fails alone, or a probe fails
     steps: *report
 
   # GitHub leaves runs started through its API out of a commit's tick, but counts

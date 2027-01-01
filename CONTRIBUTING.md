@@ -22,7 +22,9 @@ a mirror that gets overwritten, with disabled pull requests and issues so if pos
    - [AGENTS.md](AGENTS.md): written for AI agents, but also represents the most complete list of pitfalls.
 4. `git add` new files, as Nix ignores untracked ones without saying so.
 5. Run `just fcheck`. It evaluates every host and needs none of the secrets.
-6. Open a pull request into `dev`. CI runs the same checks.
+6. Run `just check-aspects <path>` for the aspects you changed, such as `just check-aspects nixvim.plugins`, and
+   `just check-aspects probes`, which takes a few minutes. CI doesn't run these for pull requests.
+7. Open a pull request into `dev`. CI runs the checks of step 5.
 
 Some things the checks will ask of you:
 

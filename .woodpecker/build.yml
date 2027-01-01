@@ -1,4 +1,4 @@
-# Start the build of every host and the check of every aspect alone on GitHub
+# Start the build of every host and the check of every aspect alone (and the probes) on GitHub
 # (.github/workflows/build-and-push-to-cache.yml) once a commit passes the
 # checks. GitHub reports both results back as statuses of the commit. Never runs for pull requests, since it uses secrets.
 when:
@@ -82,5 +82,5 @@ steps:
               -H "Content-Type: application/json" -d @-
         }
         pending github/build-hosts "Building every host"
-        pending github/check-aspects "Evaluating every aspect alone"
+        pending github/check-aspects "Evaluating every aspect alone and the probes"
         echo "Started the build of ${CI_COMMIT_SHA}."

@@ -10,6 +10,7 @@ for it to work. The workflow files show the steps themselves.
   * [Mirror to GitHub](#mirror-to-github)
   * [Woodpecker](#woodpecker)
   * [GitHub Actions](#github-actions)
+- [Testing a pull request](#testing-a-pull-request)
 - [Lock file updates](#lock-file-updates)
 - [Releases](#releases)
 - [When something fails](#when-something-fails)
@@ -23,15 +24,16 @@ The repository lives on Codeberg, which pushes every change on to a mirror on Gi
 | | Woodpecker (Codeberg) | GitHub Actions |
 |---|---|---|
 | Files | [`.woodpecker/`](../.woodpecker) | [`.github/workflows/`](../.github/workflows) |
-| Does | Checks, starting the builds, lock file updates, releases | Builds every host, fills the [binary cache](../README.md#binary-cache) and evaluates every aspect alone |
+| Does | Checks, starting the builds, lock file updates, releases | Builds every host, fills the [binary cache](../README.md#binary-cache), evaluates every aspect alone and the probes |
 | Runs for pull requests | yes | no |
 
 GitHub is there for its x86 and ARM runners: the checks evaluate the hosts but don't build
 them, so a package that fails to build passes them and only shows up in GitHub's build.
 
 It also evaluates every aspect as the only one of a host or user, which finds those needing another
-aspect without including it. That takes over an hour of CPU time, too much for Codeberg's shared runners. A newer push
-to the same branch cancels it.
+aspect without including it, and the probes in [`modules/checks/probes.nix`](../modules/checks/probes.nix): aspects tried
+together, or without one they integrate with. That takes over an hour of CPU time, too much for Codeberg's shared
+runners. A newer push to the same branch cancels it.
 
 On a push to `dev`, `main` or a lock update branch, everything runs in order:
 
@@ -44,7 +46,8 @@ On a push to `dev`, `main` or a lock update branch, everything runs in order:
    The commit on GitHub gets a status for every job once all have finished, as its tick leaves out runs that were
    started by request.
 
-Pull requests from other branches only get the checks: starting a build takes a secret.
+Pull requests from other branches only get the checks: starting a build takes a secret. Run the rest
+yourself before merging one: see [Testing a pull request](#testing-a-pull-request).
 
 Never merge or push on GitHub. The next sync overwrites it.
 
@@ -99,6 +102,32 @@ actions. Keep it that way.
 
 GitHub only starts workflows by request if they also exist on its default branch.
 
+## Testing a pull request
+
+`check` and `lint` have run on it already, but nothing from GitHub has. Read the changes first, above all to `flake.nix`,
+`scripts/` and the `justfile`: the commands below run them on your machine and accept the Nix settings in `flake.nix`.
+
+Then get the pull request into a folder of its own, which leaves your working copy alone (also with jj):
+
+```bash
+git fetch origin pull/<number>/head
+git worktree add --detach ../pr-<number> FETCH_HEAD
+cd ../pr-<number>
+```
+
+Run what GitHub would:
+
+```bash
+just check-aspects                             # every aspect alone and the probes, about 20 minutes
+nix --accept-flake-config build .#hosts        # builds the hosts of this machine's architecture
+```
+
+For a small change, `just check-aspects <path>` (the aspects it touches) and `just check-aspects probes` (a few
+minutes) are usually enough. If the branch is far behind `dev`, run `git merge origin/dev` in the folder first, to test what
+merging would give you.
+
+Afterwards remove the folder with `git worktree remove ../pr-<number>`. Once it is merged, the push to `dev` runs everything again.
+
 ## Lock file updates
 
 Every two weeks Woodpecker updates `flake.lock` on a new `flake-lock-update/<date>` branch and
@@ -124,7 +153,7 @@ has to be tagged by hand.
 |---|---|
 | `check` | `just fcheck` |
 | `lint` | `pre-commit run --all-files` in the dev shell |
-| `github/check-aspects` | `just check-aspects`, or `just check-aspects <path>` for the aspects it names |
+| `github/check-aspects` | `just check-aspects`, or `just check-aspects <path>` for the aspects it names (`probes.<name>` for a probe) |
 | `github/build-hosts` | `nix --accept-flake-config build .#hosts` (hosts of this machine's architecture) |
 
 - **`bump-flake` fails to push or open the pull request, or `release` fails:** usually an expired

@@ -20,7 +20,7 @@ fupdate *inputs:
 fcheck:
     nix flake check -L --accept-flake-config --show-trace --all-systems
 
-# Check that every aspect works as the only one its host or user includes, or only those whose path starts with `path`
+# Check that every aspect works alone, and the probes; only those whose path starts with `path` (`probes` for the probes)
 [group('flake')]
 check-aspects path="":
     ./scripts/check-aspects.sh "{{ path }}"

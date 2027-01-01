@@ -5,8 +5,13 @@
 #
 # Probe hosts exist only in a second evaluation of this flake (`probed`), so
 # they never reach the real outputs (`nixosConfigurations`, `packages.hosts`,
-# images, deploy apps, cross-host policies). A probe check forces the probe
-# system's drvPath: everything is evaluated, nothing is built.
+# images, deploy apps, cross-host policies). A probe forces the probe system's
+# drvPath: everything is evaluated, nothing is built.
+#
+# Together they take several times as long as all other checks, so they aren't
+# part of `flake check`. `just check-aspects` evaluates them, next to every aspect
+# alone, and GitHub runs it on every push; `just check-aspects probes` evaluates
+# only them.
 {
   config,
   inputs,
@@ -19,8 +24,8 @@
   # `host`/`user` list the aspects included at either scope; `hostSettings`/
   # `userSettings` supply settings those aspects require, and `userEntry` other
   # attributes of the user's entry. `knownFailure`
-  # (a reason) marks a probe expected to fail: its check passes while the
-  # evaluation fails, and fails once it succeeds, so the marker gets removed.
+  # (a reason) marks a probe expected to fail: it passes while the evaluation
+  # fails, and fails once that succeeds, so the marker gets removed.
   probes = {
     den,
     dms,
@@ -489,71 +494,66 @@ in {
 
     covered = lib.genAttrs (resolvedBy realHosts ++ resolvedBy probeEntities ++ lib.attrNames ignored) (_: true);
   in {
-    legacyPackages.aspectsAlone = lib.optionalAttrs (system == probeSystem) aspectsAlone;
+    legacyPackages = {
+      aspectsAlone = lib.optionalAttrs (system == probeSystem) aspectsAlone;
+
+      # `{<name> = <drvPath>;}`, throwing for a probe that fails.
+      probes = lib.optionalAttrs (system == probeSystem) (
+        probeHosts
+        |> lib.mapAttrs (name: probed: let
+          drvPath = probeDrvPath name probed;
+          knownFailure = probesOutline.${name}.knownFailure or null;
+        in
+          if knownFailure == null
+          then drvPath
+          else if throws drvPath
+          then "fails as expected: ${knownFailure}"
+          else throw "The probe `${name}` evaluates now, so remove its `knownFailure`.")
+      );
+    };
 
     # Only the value is conditional: flake-parts probes perSystem without a
     # valid `system` to decide whether `formatter` exists for every system, and
     # a top-level shape that depends on `system` makes that probe fail.
-    checks = lib.optionalAttrs (system == probeSystem) (
-      (probeHosts
-        |> lib.mapAttrs' (name: probed: let
-          host = "probe-${name}";
-          drvPath = probeDrvPath name probed;
-          knownFailure = probesOutline.${name}.knownFailure or null;
-        in {
-          name = host;
-          value =
-            if knownFailure == null
-            then pkgs.runCommandLocal host {inherit drvPath;} ''echo "$drvPath" > $out''
-            else
-              mkEvalTests host {
-                # Failing means the probe evaluates now: remove its `knownFailure`.
-                testStillFails = {
-                  expr = throws drvPath;
-                  expected = true;
-                };
-              };
-        }))
-      // {
-        aspect-coverage = mkEvalTests "aspect-coverage" {
-          # A new aspect nothing includes must get a probe or an `ignored` reason.
-          testEveryAspectIsCovered = {
-            expr = allAspects |> lib.filter (aspect: !(covered ? ${aspect}));
-            expected = [];
-          };
-
-          # Take `host` or `user` in a class, quirk or settings instead: see
-          # "Static aspects" in docs/design.md.
-          testNoParametricAspects = {
-            expr = lib.subtractLists (lib.attrNames ignored) parametricAspects;
-            expected = [];
-          };
-
-          # Declare them on the aspect named by `partOf` instead: users never
-          # include a part by name, so its path in `settings` is odd to them.
-          testPartsHaveNoSettings = {
-            expr = partsWithSettings;
-            expected = [];
-          };
-
-          # Add `includes = [<namespace>.entry];` to them.
-          testNamespaceAspectsIncludeEntry = {
-            expr = withoutEntry;
-            expected = [];
-          };
-
-          # Remove the repeated include: see "Naming subaspects" in docs/design.md.
-          testNoRedundantIncludes = {
-            expr = redundantIncludes;
-            expected = [];
-          };
-
-          testIgnoredAspectsExist = {
-            expr = ignored |> lib.attrNames |> lib.filter (aspect: !(lib.elem aspect allAspects));
-            expected = [];
-          };
+    checks = lib.optionalAttrs (system == probeSystem) {
+      aspect-coverage = mkEvalTests "aspect-coverage" {
+        # A new aspect nothing includes must get a probe or an `ignored` reason.
+        testEveryAspectIsCovered = {
+          expr = allAspects |> lib.filter (aspect: !(covered ? ${aspect}));
+          expected = [];
         };
-      }
-    );
+
+        # Take `host` or `user` in a class, quirk or settings instead: see
+        # "Static aspects" in docs/design.md.
+        testNoParametricAspects = {
+          expr = lib.subtractLists (lib.attrNames ignored) parametricAspects;
+          expected = [];
+        };
+
+        # Declare them on the aspect named by `partOf` instead: users never
+        # include a part by name, so its path in `settings` is odd to them.
+        testPartsHaveNoSettings = {
+          expr = partsWithSettings;
+          expected = [];
+        };
+
+        # Add `includes = [<namespace>.entry];` to them.
+        testNamespaceAspectsIncludeEntry = {
+          expr = withoutEntry;
+          expected = [];
+        };
+
+        # Remove the repeated include: see "Naming subaspects" in docs/design.md.
+        testNoRedundantIncludes = {
+          expr = redundantIncludes;
+          expected = [];
+        };
+
+        testIgnoredAspectsExist = {
+          expr = ignored |> lib.attrNames |> lib.filter (aspect: !(lib.elem aspect allAspects));
+          expected = [];
+        };
+      };
+    };
   };
 }
