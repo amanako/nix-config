@@ -1,6 +1,6 @@
 # Tests for `dev.shells`, which every user has: it includes the fallback shell
 # only for users without any other shell, no matter in which order or through
-# what they include theirs.
+# what they include theirs. Which one that is, is up to the host.
 # Evaluated on a throwaway host in a second evaluation of this flake, like the
 # probes, so it never reaches the real outputs.
 {
@@ -20,11 +20,12 @@
         shells-parent-first.includes = [shells shells.fish];
         shells-parent-last.includes = [shells.fish shells];
         shells-nested.includes = [shells den.aspects.shells-group];
-        shells-both.includes = [shells shells.nushell shells.bash];
+        shells-both.includes = [shells shells.bash shells.fish];
       };
 
       hosts.x86_64-linux.shells-host = {
         repoRoot = "/probe";
+        dev.shells.fallback = "nushell";
         users =
           ["none" "only-fish" "parent-first" "parent-last" "nested" "both"]
           |> map (name: lib.nameValuePair "shells-${name}" {isPrimaryUser = false;})
@@ -55,8 +56,8 @@ in {
     checks = lib.optionalAttrs (system == "x86_64-linux") {
       shells = mkEvalTests "shells" {
         testFallbackWithoutShell = {
-          expr = lib.length activeShells.shells-none;
-          expected = 1;
+          expr = activeShells.shells-none;
+          expected = ["nushell"];
         };
 
         testNoFallbackNextToOtherShells = {
@@ -66,7 +67,7 @@ in {
             shells-parent-first = ["fish"];
             shells-parent-last = ["fish"];
             shells-nested = ["fish"];
-            shells-both = ["bash" "nushell"];
+            shells-both = ["bash" "fish"];
           };
         };
       };

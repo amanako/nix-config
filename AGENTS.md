@@ -89,6 +89,9 @@ Consequences that are easy to get wrong:
   appear; remove it and they vanish from the type. To know what a host includes
   itself, use `amanako.lib.ownAspects {inherit host;}` (or
   `amanako.lib.includesAspect` for one aspect), not `host.aspects`.
+- **Never read `settings` in an `includes`** (host's or user's): they are generated from
+  the includes, so it recurses infinitely. A value deciding an include is an option of the
+  entity instead (`host.dev.shells.fallback`, see `docs/settings.md`).
 - **Declaration is decoupled from consumption.** An aspect that sets
   `userSettings`/`hostSettings` does **not** have to read it back, and does not
   have to do so inside an `hm`/`nixos` lambda. Any aspect can read any

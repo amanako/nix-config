@@ -18,6 +18,7 @@ writing aspects.
 - [What `userSettings` / `hostSettings` are](#what-usersettings--hostsettings-are)
   * [`hostSettings` vs `userSettings`](#hostsettings-vs-usersettings)
 - [How den builds the namespace](#how-den-builds-the-namespace)
+  * [Settings can't decide what is included](#settings-cant-decide-what-is-included)
 - [Namespace aspects (`den.ful`)](#namespace-aspects-denful)
 - [Reading settings (decoupled from declaration)](#reading-settings-decoupled-from-declaration)
 - [Settings vs. quirks](#settings-vs-quirks)
@@ -96,6 +97,23 @@ and a setting called like a sub-aspect that has settings itself.
 
 Because pruning is by _inclusion_, not by _who reads it_, an aspect can declare
 settings that some **other** aspect consumes.
+
+### Settings can't decide what is included
+
+Since the options depend on the includes, an include that reads any `settings`, of the host or the user, fails
+with "infinite recursion encountered". Settings of _every_ aspect would avoid that, but then setting
+one of an aspect that isn't included would silently do nothing, and reading it would return its default.
+
+If a value has to decide an include, declare it as an option of the entity itself, at the aspect's path and in
+its file, as `dev.shells` does:
+
+```nix
+den.schema.host.options.dev.shells.fallback = mkOption {...};
+```
+
+Entries then set `dev.shells.fallback` next to `settings`. Use this only for such a value. An option that
+merely has to be there without the rest of its aspect belongs in the `userSettings` or `hostSettings` of a smaller
+aspect.
 
 ## Namespace aspects (`den.ful`)
 

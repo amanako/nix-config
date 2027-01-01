@@ -26,8 +26,15 @@ Include the shells you want, such as `den.aspects.dev.shells.fish`. Every user a
 `dev.shells` itself, which provides `settings.dev.shells.defaultShell`: the login shell. It defaults to the
 alphabetically first shell you include.
 
-If you include **no** shell at all, `dev.shells` includes the fallback shell for you: `dev.shells.bash`,
-set by `fallbackShell` in `shells.nix`.
+If you include **no** shell at all, `dev.shells` includes the host's fallback shell for you: bash, unless
+its entry sets another one:
+
+```nix
+den.hosts.x86_64-linux.<host>.dev.shells.fallback = "fish";
+```
+
+This is an option of the host itself and not under `settings`, which only has the settings of included
+aspects. This one decides what gets included.
 
 ## Nushell integrations
 
