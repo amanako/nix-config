@@ -42,8 +42,8 @@
       den.aspects.core.power-management.auto-cpufreq
     ];
 
-    facter-modules = {
-      host = [den.aspects.core.hardware.facter.modules];
+    facter = {
+      host = [den.aspects.core.hardware.facter];
       hostSettings.core.hardware.facter.reportPath = ../../assets/hosts/kusunoki/facter.json;
     };
 

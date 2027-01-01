@@ -532,7 +532,7 @@ hostSettings?/userSettings?, quirks..., description? }`. Then add it to the
 relevant `includes` (a host/user aspect or parent aspect).
 
 **New host:** optionally generate a hardware report with `sudo just facter <host>`
-(see `docs/new-machine.md`) and include `core.hardware.facter` (and `.modules`)
+(see `docs/new-machine.md`) and include `core.hardware.facter`
 instead of hand-writing GPUs, kernel modules and microcode. Then add
 `modules/hosts/<host>/entry/<host>.nix` with
 `den.hosts.x86_64-linux.<host> = { settings = { ... }; }`, with

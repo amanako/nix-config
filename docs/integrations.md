@@ -39,7 +39,7 @@ includes it instead.
 |---|---|---|
 | `core.nix.nh.deploy-target` | `security.tailscale` | A deploy doesn't restart Tailscale, which could cut its own connection. |
 | `basic.machine`, `extra.performance.cachyos-kernel` | `core.hardware.facter` | GPUs, CPU and whether the host is a laptop come from the hardware report. |
-| `core.hardware.facter.modules` | `core.hardware.nvidia` | Leaves the graphics driver to it. |
+| `core.hardware.facter` | `core.hardware.nvidia` | Leaves the graphics driver to it. |
 | `security.sops` | `core.impermanence` | Looks for its key in the persistent directory. |
 | Services with `hostSecrets` (`sys.grafana`, `sys.harmonia`, ...) | `security.sops` | Secrets come from this repository instead of a file you name. |
 | `sys.prometheus`, `.node-exporter` | `security.tailscale` | Metrics are fetched over the tailnet, with no port opened. |

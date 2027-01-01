@@ -63,7 +63,7 @@ in
       }
     ];
 
-    "core.hardware.facter.modules".hostSettings.core.hardware.facter.reportPath = ../../assets/hosts/kusunoki/facter.json;
+    "core.hardware.facter".hostSettings.core.hardware.facter.reportPath = ../../assets/hosts/kusunoki/facter.json;
 
     "core.hardware.raspberry-pi" = {
       system = "aarch64-linux";

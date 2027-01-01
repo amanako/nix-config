@@ -2,7 +2,7 @@
   den.aspects.kusunoki.hardware = {
     includes = [
       den.aspects.core.hardware.common
-      den.aspects.core.hardware.facter.modules
+      den.aspects.core.hardware.facter
       den.aspects.core.hardware.nvidia
       den.aspects.core.disks.esp
       den.aspects.core.disks.root-btrfs

@@ -94,7 +94,7 @@ Then create four files. [using-aspects.md](using-aspects.md) explains how they w
 {den, ...}: {
   den.aspects.<host>.includes = [
     den.aspects.core.hardware.common
-    den.aspects.core.hardware.facter.modules
+    den.aspects.core.hardware.facter
     den.aspects.core.disks.esp
     den.aspects.core.disks.root-btrfs
     den.aspects.core.disks.swap
@@ -133,12 +133,11 @@ disk is the exception, since it can't be added later without formatting: see
 
 ### Hardware report
 
-`core.hardware.facter` reads a [nixos-facter][facter] report of the machine. GPUs with their PCI bus IDs then
-come from the hardware instead of being copied by hand, where mistakes fail quietly. It also
-recognises laptops, so they can leave out `basic.machine.type`. It can't tell a server from a
-desktop, so other machines always have to set it. `core.hardware.facter.modules` also takes the kernel modules, CPU microcode and firmware from it, which
-a `hardware-configuration.nix` would otherwise list. Without a module for its disk a machine
-doesn't boot, so don't skip this:
+`core.hardware.facter` configures the machine from a [nixos-facter][facter] report of it. That covers the
+kernel modules, CPU microcode and firmware, which a `hardware-configuration.nix` would otherwise list, and
+GPUs with their PCI bus IDs, where copying mistakes fail quietly. It also recognises laptops, so they can
+leave out `basic.machine.type`. It can't tell a server from a desktop, so other machines always have to
+set it. Without a module for its disk a machine doesn't boot, so don't skip this:
 
 ```bash
 just facter <host>

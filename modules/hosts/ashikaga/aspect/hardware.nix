@@ -2,7 +2,7 @@
   den.aspects.ashikaga.hardware = {
     includes = [
       den.aspects.core.hardware.common
-      den.aspects.core.hardware.facter.modules
+      den.aspects.core.hardware.facter
       den.aspects.core.disks.esp
       den.aspects.core.disks.root-btrfs
       den.aspects.core.disks.swap
