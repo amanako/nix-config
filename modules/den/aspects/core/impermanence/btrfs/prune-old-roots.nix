@@ -98,10 +98,11 @@ in {
       systemd.services.impermanence-prune-old-roots = {
         description = "Pruning old archived BTRFS root subvolumes.";
 
+        unitConfig.RequiresMountsFor = [cfg.persistenceDir];
+
         serviceConfig = {
           Type = "oneshot";
           TimeoutStartSec = "10min";
-          RequiresMountsFor = cfg.persistenceDir;
           StandardOutput = "journal";
           StandardError = "journal";
         };
